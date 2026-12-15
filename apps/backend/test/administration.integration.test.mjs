@@ -305,6 +305,16 @@ test(
       assert.ok(spec.paths["/api/usuarios"]);
       assert.ok(spec.paths["/api/empleados"]);
       assert.ok(spec.paths["/api/usuarios/{id}/password"]);
+      // Las operaciones confirmadas se auditan en la misma transacción.
+      const audit = await (await call(`/auditoria?actorId=${admin.id}&module=usuarios&pageSize=50`)).json();
+      for (const action of ["crear", "editar", "activar", "desactivar", "restablecer_password"])
+        assert.ok(audit.items.some((event) => event.action === action), action);
+      assert.equal(audit.items.filter((event) => event.action === "crear").length, 2,
+        "El alta duplicada y la carrera revertida no dejan eventos fantasma");
+      const passwordEvent = audit.items.find((event) => event.action === "restablecer_password");
+      const passwordDetail = await (await call(`/auditoria/${passwordEvent.id}`)).json();
+      assert.deepEqual(passwordDetail.detail, { before: null, after: null });
+      assert.ok(!JSON.stringify(passwordDetail).includes(nextPassword));
     } finally {
       await app?.close();
       // Solo identidades con prefijo generado por esta prueba, nunca cuentas reales.
@@ -314,6 +324,7 @@ test(
       );
       for (const user of remainingUsers) users.add(user.Id);
       for (const id of users) {
+        await db.execute("DELETE FROM auditoria_eventos WHERE actor_id=?", [id]);
         await db.execute("DELETE FROM sesiones WHERE usuario_id=?", [id]);
         await db.execute("DELETE FROM usuario_seguridad WHERE usuario_id=?", [
           id,

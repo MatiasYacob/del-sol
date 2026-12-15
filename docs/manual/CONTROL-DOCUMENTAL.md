@@ -1,30 +1,27 @@
 # Control documental
 
-Edición 1.2 didáctica integrada — 14 de diciembre de 2026.
+Edición 1.4 - Productos y stock.
 
-## Cambios de esta edición
+## Cambios integrados
 
-Integración de Usuarios, Empleados y Roles en el capítulo 13 del manual principal. Actualización de arquitectura por capas, permisos, sesiones, contratos API, acceso a datos, instalación, pruebas y próximos hitos. Renumeración de capítulos posteriores y actualización del índice enlazado.
+Manual de 45 páginas, 20 capítulos y 106 apartados. Nuevo capítulo 14 Productos marcas y stock por local; capítulos posteriores renumerados y referencias de estado, permisos, migraciones y pruebas actualizadas. Se conserva el contenido técnico y los ejemplos de tecnologías.
 
-La entrega contiene 38 páginas, 19 capítulos y 97 apartados. HTML y PDF se generan de la misma fuente Markdown. La edición anterior se conserva en historial/.
+La migración 006 agrega Marca, Produto, Stock_Producto y producto_estado. Se conserva la grafía y campos originales; excepciones aprobadas: precios DECIMAL(22,2) y estado técnico separado. FK, código único y producto/local único aseguran integridad. No se agregó relación a proveedor, categoría ni asignación de usuario a local. La consulta de auditoría se amplía a productos/marcas/stock; los eventos guardan solo campos permitidos.
 
-## Verificación documental
+## Evidencia de funcionamiento
 
-Se verificaron los 19 enlaces del índice y la correspondencia con las páginas del PDF, la búsqueda y navegación HTML, y la ausencia de desbordamiento horizontal en móvil. Se renderizaron las páginas del capítulo ampliado y se revisaron visualmente portada, índice, tablas, código y pies. La comprobación de márgenes no encontró texto fuera del área horizontal prevista.
+Compilación y revisión de tipos backend/frontend correctas. Diecisiete pruebas backend aprobadas, incluidas precisión máxima, validaciones, roles y CSRF, egresos concurrentes, carrera entre baja e ingreso, idempotencia, rollback ante fallo de auditoría, paginación y regresión de identidad. READ COMMITTED y bloqueos evitan leer un saldo o estado anterior a una espera.
 
-Se actualizaron el índice de páginas asociado al hash de la fuente y el inventario SHA-256 de archivos seleccionados. No se incorporaron .env, credenciales, respaldos ni datos reales de usuarios.
+Recorrido real en navegador aprobado: marca de una segunda página, precios con coma, alta/edición, ingreso/egreso, mínimo, filtros, historial, baja con stock rechazada, baja/reactivación y móvil sin desborde ni errores JavaScript. Se comprobaron además ocultamiento del módulo para una cuenta sin rol y recuperación tras un fallo HTTP de consulta simulado; el resto del recorrido usó API y MySQL reales.
 
-## Evidencia y límites
+El instalador limpio fue ejecutado en una base temporal separada: diez tablas, tres roles y cero usuarios; esa base se eliminó después. La migración 006 se aplicó a la base de desarrollo conservando sus registros. Verificación final: un usuario, un empleado, treinta eventos demo de auditoría y catálogo/stock sin registros temporales. El .env y los permisos de la cuenta de aplicación se conservaron. No se incluyeron credenciales en archivos versionables.
 
-Las nueve pruebas automatizadas, compilaciones y verificaciones de interfaz citadas corresponden a la implementación del módulo de identidad realizada previamente. Esta actualización editorial no repite esas pruebas ni modifica la base de datos. Las funciones comerciales siguen pendientes y no se certifica un despliegue productivo.
+## Verificación de la documentación
 
-Persiste la incidencia registrada: faltan README.md, package.json, package-lock.json y .gitignore en la raíz del proyecto, y .git está vacío. No se reconstruyeron durante esta tarea. Los comandos documentados desde cada aplicación se distinguen de los comandos históricos de la raíz.
+HTML y PDF generados de la misma fuente. Índice enlazado de veinte capítulos con páginas recalculadas. Búsqueda, navegación y diseño móvil comprobados; sin texto fuera de márgenes horizontales. Se renderizaron y revisaron visualmente índice y páginas del nuevo capítulo. Inventario SHA-256 de fuentes actualizado, excluyendo el propio manual.
 
-## Mantenimiento
+## Límites y mantenimiento
 
-Editar fuente/Manual-del-sistema.md, regenerar HTML y PDF, recalcular el índice de páginas y revisar la salida antes de publicar otra edición. Documentar cambios del modelo original de 2026 y conservar las versiones anteriores.
+No se ejecutó una reinstalación de dependencias con npm ci ni pruebas de carga productiva. Compras/ventas aún no están conectadas, no hay transferencias ni reservas, y la edición de catálogo no tiene control optimista. No se definió limpieza del historial: sus eventos conservan claves de idempotencia y requieren una política antes de purgarlos. No hay recuperación de transacciones sin conexión ni política de backups completa.
 
-
-## Ampliación didáctica 1.2
-
-Se incorporaron 16 apartados en el capítulo 3 con ejemplos del código local y explicación de TypeScript, React/JSX, CSS, Vite, Node/npm, NestJS, HTTP/Swagger, configuración/CORS, MySQL, mysql2, transacciones, Argon2id/crypto, sesiones, Throttler y pruebas. Cada ejemplo identifica su archivo de origen y las omisiones. Se corrigió el escape de comillas en código en línea y la división de rutas largas en móvil. No se modificó el código de la aplicación ni la base de datos.
+Editar fuente/Manual-del-sistema.md y regenerar ambas salidas, recalcular el índice y revisar antes de publicar una edición. Conservar las versiones anteriores. Auditoría y productos/stock permanecen como cambios locales pendientes de commit y push.

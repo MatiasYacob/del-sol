@@ -4,7 +4,7 @@ Sistema de gestión para los tres locales de Distribuidora Del Sol, basado en el
 
 ## Estado
 
-Frontend React y API NestJS con login, sesiones MySQL y menú lateral. Las funcionalidades comerciales todavía no están implementadas.
+Frontend React y API NestJS con login, sesiones MySQL, gestión de usuarios y empleados, auditoría y Productos y stock (catálogo, marcas, mínimos y movimientos por local). Los demás módulos comerciales siguen pendientes.
 
 MySQL es obligatorio. NestJS y React con TypeScript están instalados; el ORM está pendiente de selección. Las versiones exactas están fijadas en los package.json y package-lock.json.
 
@@ -38,7 +38,7 @@ La ruta de salud solo comprueba que la API responde; no comprueba conexión con 
 
 Se verificó la conexión a `del_sol_dev` en MySQL Community Server 8.0.45. La instalación de XAMPP corresponde a MariaDB y no es la base elegida para este proyecto.
 
-El módulo DatabaseModule administra conexiones mediante mysql2. Las migraciones incluyen usuarios, roles, locales y sesiones. Aplicarlas en orden con una cuenta administradora en Workbench. Consultar [configuración y migraciones](database/README.md) y [alta del administrador](docs/LOGIN.md). El ORM continúa pendiente de selección.
+El módulo DatabaseModule administra conexiones mediante mysql2. El esquema vigente conserva Usuario, Empleado y Rol del modelo original, junto con Marca, Produto y Stock_Producto, más las tablas técnicas de seguridad, sesiones, auditoría y estado de producto. Para una base vacía usar el instalador limpio; para una base existente revisar las migraciones pendientes con una cuenta administradora en Workbench. Consultar [configuración y migraciones](database/README.md) y [alta del administrador](docs/LOGIN.md). El ORM continúa pendiente de selección.
 
 Copiar `apps/backend/.env.example` a `apps/backend/.env` y completar las credenciales locales antes de iniciar la API. Nunca subir ese archivo ni contraseñas al repositorio. La API utiliza estas variables para acceder a MySQL.
 
@@ -49,6 +49,10 @@ Copiar `apps/backend/.env.example` a `apps/backend/.env` y completar las credenc
 - [Login y alta del primer administrador](docs/LOGIN.md)
 - [Política de sesiones](docs/SEGURIDAD.md)
 - [Correspondencia con el modelo original de 2026](docs/MODELO-ORIGINAL.md)
+- [Gestión de usuarios y empleados](docs/USUARIOS-EMPLEADOS.md)
+- [Auditoría de operaciones](docs/AUDITORIA.md)
+- [Productos y stock](docs/PRODUCTOS-STOCK.md)
+- [Manual técnico integrado](docs/manual/manual.html)
 
 ## Trabajo con Git
 

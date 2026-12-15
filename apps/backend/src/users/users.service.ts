@@ -1,6 +1,7 @@
 // #==========# REGLAS DE CUENTAS Y ROL ÚNICO #==========#
 import { BadRequestException, Injectable } from "@nestjs/common";
 import * as argon2 from "argon2";
+import { writeAudit } from "../audit/audit.writer.js";
 import { ROLE_CODES } from "../auth/roles.js";
 import { AdministrationRepository } from "../administration/administration.repository.js";
 import {
@@ -41,13 +42,33 @@ export class UsersService {
         ? await this.repository.insertEmployee(connection, input.employee)
         : input.employeeId!;
       await this.repository.employee(employeeId, connection);
-      return this.repository.insertUser(
+      if (input.employee)
+        await writeAudit(
+          connection,
+          actorId,
+          "empleados",
+          "crear",
+          employeeId,
+          undefined,
+          input.employee as unknown as Record<string, unknown>,
+        );
+      const result = await this.repository.insertUser(
         connection,
         input.username,
         hash,
         employeeId,
         input.roleId,
       );
+      await writeAudit(
+        connection,
+        actorId,
+        "usuarios",
+        "crear",
+        result.id,
+        undefined,
+        result as unknown as Record<string, unknown>,
+      );
+      return result;
     });
   }
 
@@ -81,6 +102,15 @@ export class UsersService {
       ) {
         await this.repository.revokeSessions(connection, userId);
       }
+      await writeAudit(
+        connection,
+        actorId,
+        "usuarios",
+        "editar",
+        userId,
+        current as unknown as Record<string, unknown>,
+        result as unknown as Record<string, unknown>,
+      );
       return result;
     });
   }
@@ -105,6 +135,16 @@ export class UsersService {
         active,
       );
       if (!active) await this.repository.revokeSessions(connection, userId);
+      if (current.active !== active)
+        await writeAudit(
+          connection,
+          actorId,
+          "usuarios",
+          active ? "activar" : "desactivar",
+          userId,
+          current as unknown as Record<string, unknown>,
+          result as unknown as Record<string, unknown>,
+        );
       return result;
     });
   }
@@ -117,6 +157,13 @@ export class UsersService {
       await this.repository.user(userId, connection);
       await this.repository.resetPassword(connection, userId, hash);
       await this.repository.revokeSessions(connection, userId);
+      await writeAudit(
+        connection,
+        actorId,
+        "usuarios",
+        "restablecer_password",
+        userId,
+      );
     });
   }
 }

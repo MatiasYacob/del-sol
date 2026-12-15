@@ -9,6 +9,9 @@ La fuente es `TALLER 2026/Diagramas/Diagrama de Base de datos/Diagrama BD.drawio
 | Usuario | Id, Nombre, Contraseña, Id_empleado, Id_Rol |
 | Empleado | Id, Nombre, Apellido, Num_Documento, Teléfono |
 | Rol | Id, Descripción |
+| Marca | Id, Descripción |
+| Produto | Id, Código, Nombre, Id_Marca, Precio_Minorista, Precio_Mayorista, Precio_Compra |
+| Stock_Producto | Id, Id_Producto, Stock, Stock_Minimo, Local |
 
 Usuario.Nombre es el identificador del login. El nombre y apellido de la persona corresponden a Empleado. Cada Usuario tiene una única referencia Id_Rol y una referencia Id_empleado; ya no se utiliza una relación de varios roles. Los identificadores son INT, como indica el diagrama.
 
@@ -22,6 +25,12 @@ El campo se llama Contraseña como en el modelo, pero utiliza VARCHAR(255) ASCII
 
 - `usuario_seguridad`: estado activo y fechas, separados de las columnas del modelo de negocio.
 - `sesiones`: identificadores protegidos y tiempos del login. Su clave foránea apunta a Usuario.Id.
+- `auditoria_eventos`: historial de operaciones confirmadas con proyecciones sin secretos.
+- `producto_estado`: baja lógica de Produto sin agregar campos al modelo de negocio.
+
+## Productos y stock: decisiones aprobadas
+
+Se conserva incluso la grafía `Produto` del diagrama físico. El usuario aprobó `DECIMAL(22,2)` en los tres precios, en lugar del FLOAT original, y la tabla técnica de estado. Se mantienen columnas, longitudes, nulabilidad y cantidades INT restantes. Se agregan autoincrementos, FK e índices únicos de código y producto/local como precisiones técnicas de integridad. No se inventan categorías, relación a proveedor, entidad Local ni asignaciones de usuarios a locales. Los valores habilitados del campo Local original se configuran con STOCK_LOCALS, por defecto 1,2,3. Detalles, discrepancias con el informe y reglas en [PRODUCTOS-STOCK.md](PRODUCTOS-STOCK.md).
 
 La respuesta de la API conserva `roles` como arreglo de cero o un elemento por compatibilidad con el frontend. Esto no representa una relación de varios roles. `locales` se devuelve vacío hasta implementar el modelo correspondiente; no se presupone una asignación de usuarios a locales ausente en el modelo original.
 

@@ -10,6 +10,7 @@ export const homeOptions = [
   { id: 'compras', name: 'Órdenes de compra', description: 'Pedidos de mercadería a proveedores.', group: 'Operaciones' },
   { id: 'reportes', name: 'Reportes', description: 'Información de ventas, stock y deudas.', group: 'Administración' },
   { id: 'usuarios', name: 'Usuarios y permisos', description: 'Accesos y roles del equipo.', group: 'Administración' },
+  { id: 'auditoria', name: 'Auditoría', description: 'Historial de actividad, usuarios y cambios del sistema.', group: 'Administración' },
   { id: 'chatbot', name: 'Asistente de consultas', description: 'Consultas de productos y clientes.', group: 'Administración' },
 ] as const;
 

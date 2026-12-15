@@ -6,6 +6,8 @@ import { HealthModule } from "./health/health.module.js";
 import { AuthModule } from "./auth/auth.module.js";
 import { UsersModule } from "./users/users.module.js";
 import { EmployeesModule } from "./employees/employees.module.js";
+import { AuditModule } from "./audit/audit.module.js";
+import { ProductsModule } from "./products/products.module.js";
 
 // #==========# MÓDULO PRINCIPAL #==========#
 // Carga las variables locales antes de inicializar la conexión y los módulos.
@@ -17,6 +19,8 @@ import { EmployeesModule } from "./employees/employees.module.js";
     AuthModule,
     UsersModule,
     EmployeesModule,
+    AuditModule,
+    ProductsModule,
   ],
 })
 export class AppModule {}

@@ -1,5 +1,5 @@
 {
-  "fuente_sha256": "84b45cbee1c0c9ef210336e43275d1383ed144168cdf8cea12f689787dfe2077",
+  "fuente_sha256": "27b6095e2db550c40694c4d99d24f4b3e90d2d1dc54bb5b192d3dc37acc02bd3",
   "paginas": {
     "1-alcance-y-estado-del-sistema": 3,
     "2-arquitectura-general-por-capas": 4,
@@ -14,11 +14,12 @@
     "11-migraciones-y-conservacion-de-datos": 23,
     "12-decisiones-de-arquitectura-y-sus-consecuencias": 25,
     "13-gestion-de-usuarios-empleados-y-roles": 26,
-    "14-modulos-comerciales-previstos": 30,
-    "15-instalacion-y-operacion-local": 32,
-    "16-pruebas-y-calidad": 33,
-    "17-mantenimiento-y-diagnostico": 34,
-    "18-despliegue-y-escalabilidad-futura": 36,
-    "19-trazabilidad-y-mantenimiento-del-manual": 37
+    "14-productos-marcas-y-stock-por-local": 34,
+    "15-modulos-comerciales-previstos": 38,
+    "16-instalacion-y-operacion-local": 39,
+    "17-pruebas-y-calidad": 41,
+    "18-mantenimiento-y-diagnostico": 42,
+    "19-despliegue-y-escalabilidad-futura": 43,
+    "20-trazabilidad-y-mantenimiento-del-manual": 44
   }
 }

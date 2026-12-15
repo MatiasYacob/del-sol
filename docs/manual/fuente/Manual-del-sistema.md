@@ -2,13 +2,13 @@
 
 Arquitectura por capas, tecnologías y procedimientos de mantenimiento
 
-Edición 1.2 didáctica integrada · 14 de diciembre de 2026
+Edición 1.4 · Productos y stock
 
-Este manual permite comprender, mantener y continuar el sistema de gestión de Distribuidora Del Sol. Describe autenticación, administración de usuarios y empleados, conexión MySQL, interfaz y relación con los modelos académicos de 2026. Explica las decisiones tomadas y establece los límites que deben respetarse al incorporar operaciones comerciales. La edición 1.2 integra el módulo de identidad en el cuerpo del manual; no requiere consultar un anexo separado.
+Este manual permite comprender, mantener y continuar el sistema de gestión de Distribuidora Del Sol. Describe autenticación, administración de usuarios y empleados, conexión MySQL, interfaz y relación con los modelos académicos de 2026. Explica las decisiones tomadas y establece los límites que deben respetarse al incorporar operaciones comerciales. La edición 1.4 integra identidad, auditoría y productos/stock en el cuerpo del manual; no requiere consultar anexos separados.
 
-El sistema está en desarrollo. Están implementados el login, las sesiones, el menú y la gestión de usuarios, empleados y roles. Ventas, productos, stock, caja y los demás módulos comerciales todavía están pendientes. El manual cubre el alcance identificado distinguiendo funciones existentes y futuras; no es una certificación de una aplicación comercial terminada.
+El sistema está en desarrollo. Están implementados el login, las sesiones, el menú y la gestión de usuarios, empleados y roles y la consulta de auditoría administrativa. El catálogo, las marcas y el stock manual por local están implementados. Ventas, compras, caja y los demás módulos comerciales siguen pendientes. El manual cubre el alcance identificado distinguiendo funciones existentes y futuras; no es una certificación de una aplicación comercial terminada.
 
-Lectores previstos: integrantes del proyecto, docentes, desarrolladores que se incorporen y responsables de mantenimiento. Para operar una venta o administrar stock será necesario ampliar los capítulos correspondientes cuando esas funciones estén implementadas.
+Lectores previstos: integrantes del proyecto, docentes, desarrolladores que se incorporen y responsables de mantenimiento. Las futuras ventas y compras deberán integrarse con las reglas transaccionales de stock ya implementadas.
 
 ## 1 Alcance y estado del sistema
 
@@ -28,18 +28,18 @@ La aprobación del informe académico no acredita una aplicación terminada ni d
 
 | Área | Situación documentada | Límite actual |
 | --- | --- | --- |
-| Frontend | React, login, menú y formularios de identidad | Las opciones comerciales son vistas de preparación |
-| Backend | NestJS, salud, autenticación, usuarios, empleados y roles | No existen controladores de ventas, stock o caja |
-| Datos | Identidad del modelo original y sesiones | Resto del modelo de negocio pendiente |
+| Frontend | React, login, menú y formularios de identidad | Productos, marcas y stock implementados; demás opciones comerciales pendientes |
+| Backend | NestJS, salud, autenticación, usuarios, empleados y roles | Productos y stock disponibles; ventas y caja pendientes |
+| Datos | Identidad original, catálogo/stock, sesiones y auditoría técnica | Resto del modelo de negocio pendiente |
 | Seguridad | Hash, cookie, CSRF, expiración y rol administrador | Permisos comerciales por operación pendientes |
 | Documentación | Swagger, SQL y archivos Markdown | Este manual amplía la explicación por capas |
 | Operación | Desarrollo local previsto | Sin despliegue productivo documentado |
 
-### 1.4 Incidencia local al cierre de esta edición
+### 1.4 Recuperación del entorno y estado de esta edición
 
-La inspección del 14 de diciembre encontró el código de backend y frontend y sus manifiestos, pero no README.md, package.json, package-lock.json ni .gitignore en la raíz de del-sol. La carpeta .git está presente y vacía; Git no reconoce ese directorio como repositorio. No se ha determinado la causa y no corresponde atribuirla automáticamente a OneDrive.
+La inspección inicial encontró los manifiestos de raíz ausentes y .git vacío. Después se recuperó el historial desde el repositorio existente MatiasYacob/del-sol y se restauraron los cuatro archivos raíz desde HEAD, conservando el código de trabajo. El commit 5938ab8 se publicó en main. Los comandos de raíz volvieron a estar disponibles. Las referencias históricas a esa incidencia describen el estado anterior a la recuperación.
 
-Por esta razón no se afirma que funcionen los comandos de la raíz ni que el árbol local esté sincronizado con GitHub. Sí se verificaron compilación y pruebas ejecutadas desde las carpetas de backend y frontend al implementar el módulo de identidad. Se documentan esos resultados por separado de la incidencia Git. Esta actualización del manual no modifica bases ni sustituye las comprobaciones de un despliegue productivo.
+La edición 1.4 incorpora el catálogo, marcas y stock por local. La migración 006 agrega cuatro tablas: conserva la grafía Produto y los campos del diagrama; los cambios aprobados son DECIMAL(22,2) para precios y estado técnico separado. El capítulo 14 documenta transacciones, permisos, reintentos y alcance. La aplicación no crea tablas al iniciar.
 
 ## 2 Arquitectura general por capas
 
@@ -84,7 +84,7 @@ Este recorrido describe desarrollo local. Vite es un servidor de herramientas de
 
 ### 2.4 Separación existente y evolución prevista
 
-AuthService conserva SQL además de la coordinación de autenticación. El módulo de administración sí separa controladores, servicios y AdministrationRepository. La arquitectura combina esas dos etapas de evolución; no debe describirse como una arquitectura hexagonal completa ni como una separación por repositorios de todo el backend.
+AuthService conserva SQL además de la coordinación de autenticación. Administración separa controladores, servicios y AdministrationRepository; auditoría agrega su propio AuditRepository de lectura y un escritor transaccional compartido. La arquitectura combina esas dos etapas de evolución; no debe describirse como una arquitectura hexagonal completa ni como una separación por repositorios de todo el backend.
 
 Al ampliar los módulos comerciales se seguirá la separación ya aplicada a identidad: controladores HTTP, servicios de reglas y repositorios de datos. Las reglas de ventas, stock y cuentas deberán conservar el modelo aprobado y evitar que un componente React decida por sí solo un saldo contable.
 
@@ -92,7 +92,7 @@ Al ampliar los módulos comerciales se seguirá la separación ya aplicada a ide
 
 ### 3.1 Inventario verificable
 
-Las versiones siguientes provienen de los package.json de las aplicaciones. Son versiones declaradas en el proyecto, no recomendaciones de versiones actuales. El archivo de bloqueo de la raíz no está disponible en esta inspección, por lo que no se certifica la resolución exacta de todas las dependencias transitivas.
+Las versiones siguientes provienen de los package.json de las aplicaciones. Son versiones declaradas en el proyecto, no recomendaciones de versiones actuales. El archivo de bloqueo de la raíz fue recuperado desde el historial Git antes de esta edición; las versiones declaradas siguen distinguiéndose de una certificación completa de dependencias transitivas.
 
 | Tecnología | Versión declarada | Uso concreto |
 | --- | --- | --- |
@@ -405,6 +405,7 @@ del-sol/
     src/users/
     src/employees/
     src/administration/
+    src/audit/
     src/middlewares/
     src/config/swagger.config.ts
     scripts/create-admin.mjs
@@ -426,7 +427,7 @@ Los directorios dist y node_modules son resultados de compilación y dependencia
 
 main.ts importa reflect-metadata, crea AppModule, obtiene ConfigService y habilita los hooks de cierre. Registra setupMiddlewares desde la carpeta middlewares, fija el prefijo api, invoca setupSwagger y escucha en 127.0.0.1. CORS está separado en cors.middleware.ts y conserva el origen autorizado con credenciales. El puerto procede de PORT y usa 3000 como valor predeterminado.
 
-AppModule importa ConfigModule global, DatabaseModule, HealthModule, AuthModule, UsersModule y EmployeesModule. ConfigModule lee el .env desde el directorio de trabajo, por lo que los comandos del backend se ejecutan en apps/backend. Arrancar directamente el JavaScript compilado desde otra carpeta puede dejar la configuración sin cargar.
+AppModule importa ConfigModule global, DatabaseModule, HealthModule, AuthModule, UsersModule, EmployeesModule AuditModule y ProductsModule. ConfigModule lee el .env desde el directorio de trabajo, por lo que los comandos del backend se ejecutan en apps/backend. Arrancar directamente el JavaScript compilado desde otra carpeta puede dejar la configuración sin cargar.
 
 ### 4.3 Configuración de módulos
 
@@ -531,7 +532,7 @@ La descripción del rol se transforma mediante un mapa en los códigos administr
 
 AuthGuard es global y exige sesión salvo que exista el metadato Public. Para métodos que cambian estado exige además el origen permitido y el token CSRF. Adjunta la sesión a request.auth para los controladores protegidos.
 
-AuthGuard autentica, controla CSRF y aplica los metadatos Roles a los controladores administrativos. Solo Administrador del sistema accede a usuarios, empleados y roles; las escrituras revalidan al actor dentro de la transacción. Los permisos de ventas, caja, stock y proveedores siguen pendientes hasta construir esos módulos. Ocultar opciones en el menú complementa, pero no sustituye, la comprobación del servidor.
+AuthGuard autentica, controla CSRF y aplica los metadatos Roles a los controladores administrativos. Solo Administrador del sistema accede a usuarios, empleados y roles; las escrituras revalidan al actor dentro de la transacción. Productos y stock habilita los tres roles originales, interpretando la jerarquía de actores de los casos de uso; también revalida al actor en cada escritura. Los permisos de ventas, caja y proveedores siguen pendientes hasta construir esos módulos. Ocultar opciones en el menú complementa, pero no sustituye, la comprobación del servidor.
 
 ## 8 Política de seguridad y sesiones
 
@@ -562,7 +563,7 @@ La sesión vence cuando se cumple cualquiera de los dos límites, incluyendo la 
 
 Throttler aplica un límite general de 120 solicitudes por minuto y un límite particular de cinco solicitudes por minuto al login. En la implementación actual el contador es local al proceso y por IP; reiniciarlo reinicia el contador. Las solicitudes malformadas o de origen rechazado también pueden consumir el cupo de login.
 
-No hay almacenamiento distribuido del contador, CAPTCHA ni auditoría persistente de accesos. Se implementó revocación de las sesiones de una cuenta al desactivarla, restablecer su contraseña o cambiar nombre de acceso, rol o vínculo. Para producción siguen pendientes TLS, proxy confiable, cabeceras, secretos, monitoreo y autorización detallada de las operaciones comerciales.
+No hay almacenamiento distribuido del contador, CAPTCHA ni auditoría persistente de accesos. La auditoría de operaciones administrativas está implementada y se explica en 13.11. Se implementó revocación de las sesiones de una cuenta al desactivarla, restablecer su contraseña o cambiar nombre de acceso, rol o vínculo. Para producción siguen pendientes TLS, proxy confiable, cabeceras, secretos, monitoreo y autorización detallada de las operaciones comerciales.
 
 ## 9 Capa de acceso a datos
 
@@ -642,8 +643,10 @@ sesiones contiene token_hash como PK de 64 caracteres, usuario_id como FK INT, c
 | 002_sessions.sql | Incorporar sesiones | Estado anterior a la corrección del modelo |
 | 003_original_identity.sql | Ajustar al modelo original | Conserva datos y archiva tablas anteriores |
 | 004_remove_legacy.sql | Borrar tablas archivadas | Destructiva; requiere comprobar respaldo y estado |
+| 005_audit.sql | Agregar auditoria_eventos | Una vez con permiso CREATE en una base existente; no altera el modelo original |
+| 006_products_stock.sql | Catálogo y stock por local | Cuatro tablas, DECIMAL y estado técnico aprobados; ejecutar una vez |
 
-No se reescribieron 001 y 002 para ocultar el cambio de diseño. Una base histórica se evalúa mediante sus migraciones pendientes. Para una instalación nueva vacía se dispone de setup-fresh-development.sql, que crea directamente las cinco tablas vigentes y los tres roles. No se ejecutan después 001 a 004 sobre esa instalación limpia. Aún no existe tabla de control ni ejecutor automático de migraciones.
+No se reescribieron 001 y 002 para ocultar el cambio de diseño. Una base histórica se evalúa mediante sus migraciones pendientes. Para una instalación nueva vacía se dispone de setup-fresh-development.sql, que crea directamente las diez tablas vigentes, incluidos auditoría y catálogo/stock, y los tres roles. No se ejecutan después 001 a 006 sobre esa instalación limpia. Aún no existe tabla de control ni ejecutor automático de migraciones.
 
 ### 11.2 Procedimiento de la migración 003
 
@@ -692,7 +695,7 @@ Tailwind y un ORM siguen sin adoptarse. El CSS actual permite mantener la paleta
 ## 13 Gestión de usuarios empleados y roles
 
 
-El módulo utiliza el esquema original de 2026 sin nuevas tablas ni migraciones.
+La gestión de identidad conserva el esquema original de 2026. La auditoría agrega únicamente una tabla técnica mediante la migración 005, como se explica en 13.11.
 
 ### 13.1 Propósito y alcance
 
@@ -825,17 +828,179 @@ Las pruebas de reglas cubren validación, protección del último administrador 
 
 También se ejecuta la regresión del login. La verificación del navegador utiliza API y base reales con cuentas temporales, prueba formularios y vinculación existente, y comprueba móvil sin desborde ni errores JavaScript. No se modifican cuentas existentes durante las pruebas.
 
-Los permisos de ventas, caja, stock y proveedores siguen pendientes hasta implementar esos módulos. No hay una pantalla para inventar permisos o roles personalizados, ni borrado de empleados, ni control de versión de formularios para resolver ediciones simultáneas: las escrituras se serializan y la última edición válida se conserva. Las copias de seguridad del caso de uso son un módulo distinto y no forman parte de esta entrega.
+Los permisos de ventas, caja y proveedores siguen pendientes hasta implementar esos módulos. No hay una pantalla para inventar permisos o roles personalizados, ni borrado de empleados, ni control de versión de formularios para resolver ediciones simultáneas: las escrituras se serializan y la última edición válida se conserva. Las copias de seguridad del caso de uso son un módulo distinto y no forman parte de esta entrega.
 
-## 14 Módulos comerciales previstos
+### 13.11 Auditoría de operaciones administrativas
 
-### 14.1 Alcance funcional completo
+#### Alcance y fuente
 
-Los módulos de esta tabla pertenecen al alcance documentado, pero todavía no tienen implementación comercial. Usuarios, empleados y roles ya están implementados y se explican en el capítulo anterior. La tabla identifica preguntas pendientes sin fijar nuevas entidades ni modificar el diagrama aprobado.
+El informe original de 2026 (Grupo0_Informe.pdf, página 9, Registro y trazabilidad de las operaciones) requiere conservar qué se hizo, cuándo y quién lo hizo. La ubicación en MySQL y la pantalla administrativa son decisiones de implementación aprobadas durante el desarrollo.
+
+El módulo registra operaciones confirmadas por la API: creación y edición de usuarios y empleados, activación/desactivación, cambios de rol o vinculación y restablecimiento de contraseña. Productos, marcas, ingresos/egresos y cambios de mínimo también se auditan con proyecciones explícitas; el capítulo 14 explica su alcance. El alta combinada genera un evento para el empleado y otro para el usuario dentro de la misma transacción. Una edición o cambio de estado sin cambios efectivos no agrega un evento. Los cambios de rol se registran como edición con el ID anterior y posterior.
+
+No registra solicitudes de lectura, login/logout, rechazos, errores técnicos, SQL ejecutado en Workbench ni asistentes de consola de recuperación/alta inicial. Esas fuentes requieren instrumentación adicional; este módulo no pretende ser un registro de absolutamente todo lo ocurrido. No reconstruye actividad previa.
+
+#### Instalación
+
+En una base existente, ejecutar una sola vez `database/migrations/005_audit.sql` con una cuenta que tenga permiso CREATE, antes de usar la versión del backend que escribe auditoría. No ejecutar de nuevo el instalador limpio. Error 1142 con `CREATE command denied` significa que la conexión de Workbench no tiene ese permiso: usar una conexión administradora; no cambiar las credenciales del .env por root.
+
+Para una base nueva vacía, `database/setup-fresh-development.sql` ya incluye la tabla: diez tablas en total y tres roles. No ejecutar 005 después. No se modificaron columnas ni relaciones de Usuario, Empleado o Rol.
+
+El backend no crea tablas al iniciar. Si la tabla falta o no se puede escribir, la operación administrativa falla y se revierte. Esto evita confirmar un cambio que no puede auditarse.
+
+#### Capas y transacciones
+
+| Capa | Archivo | Responsabilidad |
+| --- | --- | --- |
+| Interfaz | apps/frontend/src/audit/AuditPage.tsx | Filtros, paginación, detalle y estados |
+| HTTP | apps/backend/src/audit/audit.controller.ts | GET y documentación Swagger; solo administrador |
+| Aplicación | audit.service.ts y audit.query.ts | Validación de filtros, IDs y fechas |
+| Persistencia | audit.repository.ts | SQL parametrizado de consulta |
+| Escritura | audit.writer.ts | Proyección permitida y evento dentro de la transacción de negocio |
+
+UsersService y EmployeesService llaman a writeAudit con la conexión recibida de AdministrationRepository.transaction. Si la escritura del evento falla, se ejecuta rollback de los datos y de los eventos previos de la misma operación. El actor proviene de la sesión y su acceso administrativo vuelve a comprobarse dentro de la transacción. El navegador no elige el actor ni puede insertar eventos.
+
+#### Tabla técnica auditoria_eventos
+
+| Columna | Contenido |
+| --- | --- |
+| id | INT autoincremental, identidad del evento |
+| fecha_ms | BIGINT UNSIGNED, instante UTC en milisegundos |
+| actor_id / actor_nombre | ID y copia del nombre de acceso en el momento del evento |
+| modulo / accion | Catálogos controlados por el servidor |
+| registro_id | ID del usuario o empleado afectado |
+| detalle | JSON con before y after de campos explícitamente permitidos |
+
+No hay claves foráneas hacia actor o registro: el historial no depende de que esas filas continúen existiendo. El nombre histórico se conserva aunque luego se renombre la cuenta. Los índices cubren fecha/ID, actor/fecha e identificación de módulo/acción/fecha. Las búsquedas parciales con LOCATE, especialmente dentro del JSON, pueden recorrer filas; acotar fechas mejora la consulta y habrá que medir antes de escalar volúmenes grandes.
+
+Los datos de usuario conservados son username, roleId, employeeId y active. Los del empleado son name, surname, document y phone. No se serializa el body HTTP ni las sesiones. Restablecer una contraseña solo registra la acción y el ID, con before/after nulos: nunca contraseña, hash, cookie ni token CSRF.
+
+#### Acceso desde la ventana principal
+
+Ingresar como Administrador del Sistema y abrir Administración → Auditoría. La opción se oculta a los otros dos roles y ambos endpoints también rechazan esos accesos con 403. La tabla muestra fecha y hora, usuario actor, módulo, actividad, registro afectado y resultado Confirmado. Los detalles muestran valores anteriores y posteriores; no permiten editar ni eliminar eventos.
+
+La búsqueda aplica al pulsar Buscar o Enter. Los filtros se combinan con AND: texto libre, nombre del actor, desde/hasta, módulo y tipo de actividad. El texto libre consulta nombres, códigos de módulo/acción, IDs de registro y datos permitidos del detalle. El filtro de usuario busca al que realizó la acción, no a la cuenta afectada. Hay accesos Hoy, Últimos 7 días y Este mes, y Limpiar filtros.
+
+Se muestran diez eventos por página, más recientes primero con desempate por ID. No se carga todo el historial al navegador. Incluye carga, vacío, error, reintento y actualización manual; cancela consultas obsoletas. En móvil la tabla tiene desplazamiento horizontal dentro de su contenedor. Ver detalle mueve el foco al encabezado del panel; Cerrar detalle lo devuelve al botón de origen.
+
+#### API y fechas
+
+- `GET /api/auditoria`: items, total, page y pageSize. Sin JSON de detalle en el listado.
+- `GET /api/auditoria/:id`: evento y detail.before/detail.after; 404 si no existe.
+- Ambos requieren sesión de administrador y responden Cache-Control: no-store. No existen POST, PATCH ni DELETE públicos para auditoría.
+
+Filtros: search (máximo 100 caracteres), user (nombre parcial, máximo 50), actorId (ID exacto opcional por API), module (usuarios/empleados/productos/marcas/stock), action (crear/editar/activar/desactivar/restablecer_password/ingreso/egreso), from/to (AAAA-MM-DD), page y pageSize (1 a 50, predeterminado 10). Page no supera 1.000.000. Se rechazan campos desconocidos, parámetros repetidos como arreglos, fechas imposibles y rangos invertidos.
+
+Las fechas corresponden a Argentina UTC-03:00. El día final es inclusivo: from=2026-12-14 y to=2026-12-14 equivalen a fecha_ms >= 2026-12-14T03:00:00Z y < 2026-12-15T03:00:00Z. La respuesta usa ISO UTC; la pantalla la presenta con America/Argentina/Buenos_Aires. Los accesos rápidos usan esa misma zona, no la del equipo del visitante.
+
+#### Pruebas y límites
+
+Compilar backend y ejecutar `node --test test/audit.rules.test.mjs test/audit.integration.test.mjs` desde apps/backend; `npm test` ejecuta además la regresión completa. La integración requiere MySQL de desarrollo y migración 005 aplicada. Crea cuentas temporales con prefijo aleatorio y elimina únicamente sus eventos y registros; nunca ejecutarla en producción.
+
+Se comprueban permisos en listado y detalle, caché, filtros combinados, SQL como texto literal, paginación, bordes exactos del día argentino, nombre histórico, ausencia de secretos, datos anteriores/posteriores y rollback ante fallo del evento. La integración administrativa verifica las cinco actividades y que altas revertidas no creen eventos fantasma.
+
+La API es de solo lectura; esto no vuelve el historial inalterable frente a un administrador de MySQL o quien tenga acceso a las credenciales de escritura. Aún no se implementaron firma de eventos, exportación, limpieza automática, política de retención ni respaldo del historial. La tabla debe incorporarse al futuro módulo de backups. Los logs técnicos del servidor siguen siendo un mecanismo separado.
+
+## 14 Productos marcas y stock por local
+
+
+### 14.1 Alcance y correspondencia original
+
+Fuentes: Diagrama BD.drawio y DER Del Sol.drawio de TALLER 2026, informe final y casos de uso Administrativo de Ventas V7. Se implementan catálogo, marcas, existencias por local, mínimos, ingresos/egresos manuales y consulta de movimientos. Ventas, compras, facturación, transferencias y valorización de inventario no forman parte de esta entrega.
+
+Se conserva el nombre Produto, tal como aparece en el diagrama físico. La API y la interfaz hablan de productos. No se agregan categorías, tipos, relación a proveedor, asignaciones de usuarios a locales ni una entidad Local ausentes en ese modelo físico. El informe menciona tipo y proveedor; esa diferencia queda pendiente de resolver al desarrollar las relaciones correspondientes, sin inventar columnas.
+
+### 14.2 Tablas y ajustes aprobados
+
+| Tabla | Columnas |
+| --- | --- |
+| Marca | Id INT, Descripción CHAR(50), admite NULL como en el original |
+| Produto | Id INT, Código CHAR(20), Nombre CHAR(100), Id_Marca INT, Precio_Minorista, Precio_Mayorista y Precio_Compra |
+| Stock_Producto | Id INT, Id_Producto INT, Stock INT, Stock_Minimo INT, Local INT(1) |
+| producto_estado | producto_id INT como PK/FK y activo BOOLEAN; tabla técnica |
+
+El usuario aprobó sustituir los tres FLOAT(22,2) del diagrama por DECIMAL(22,2) y separar el estado en producto_estado. Los precios mantienen la nulabilidad original. Se usan autoincrementos, código único, FK a marca y producto, y unicidad de producto/local como precisiones técnicas de integridad. CHECK impide precios, saldos y mínimos negativos. No hay borrado físico en la API.
+
+La baja lógica responde al caso de uso Cambiar estado del producto aunque el diagrama físico no tenga Estado. Solo se permite cuando no hay existencias en ningún local, incluso uno retirado de la configuración. Se conserva el producto, su marca, el stock y su historial. La reactivación permite operar de nuevo. Una edición de catálogo no cambia las existencias.
+
+### 14.3 Migración y configuración
+
+La migración 006_products_stock.sql crea solo estas cuatro tablas en la base existente. Se ejecutó con acceso administrador, conservando las seis tablas anteriores, las identidades y los eventos demo. MySQL confirma DDL por sentencia; no repetir una migración parcial sin inspeccionar el estado. El backend no crea ni sincroniza tablas al iniciar.
+
+El instalador setup-fresh-development.sql incorpora el esquema completo de diez tablas y tres roles para una base nueva vacía. Fue comprobado en una base temporal independiente, luego eliminada. No ejecutar 001 a 006 sobre una instalación nueva hecha con ese archivo.
+
+STOCK_LOCALS define los valores habilitados del campo Local original, por defecto 1,2,3. Se admiten entre uno y veinte IDs distintos, enteros positivos dentro de INT. INT(1) conserva el tipo original y su ancho de presentación histórico: no limita el valor a un solo dígito. No existe una asignación de usuarios a locales; los roles habilitados trabajan sobre los locales configurados.
+
+Al crear un producto se crean filas de Stock_Producto con saldo y mínimo cero para cada local habilitado. Un local agregado después se inicializa en cero al registrar su primer movimiento desde el producto o desde otro registro de stock. Retirar un local de STOCK_LOCALS no borra sus existencias: se sigue viendo en Todos los locales y deberá volver a habilitarse para moverlas. El control de baja incluye todos los locales persistidos.
+
+### 14.4 Precios exactos
+
+El servidor recibe y devuelve los importes como cadenas decimales, por ejemplo "1234.56". No utiliza Number ni parseFloat para almacenar o formatear dinero. La validación acepta hasta veinte enteros y dos decimales, normaliza ceros y completa los centavos. Rechaza negativos, exponentes, miles, más decimales y números JSON que ya podrían haber perdido precisión. Vacío, ausencia o null significan precio no definido, no cero.
+
+La pantalla admite coma o punto decimal y los envía normalizados con punto. Muestra moneda argentina mediante separación textual de miles y centavos, conservando incluso 99999999999999999999.99. Los campos vacíos se muestran como Sin precio. Todavía no se calculan impuestos, márgenes ni totales de venta.
+
+### 14.5 Transacciones, concurrencia y reintentos
+
+ProductsRepository abre una transacción READ COMMITTED solo para esa operación, revalida que el actor siga activo y pertenezca a uno de los roles habilitados, y toma bloqueos en el orden actor → producto → stock. No modifica el aislamiento por defecto del pool ni el de otros módulos.
+
+READ COMMITTED evita conservar una instantánea anterior a la espera por el bloqueo de producto. Es necesario, por ejemplo, si una baja espera a un ingreso concurrente: al obtener el bloqueo debe ver las nuevas existencias. También evita que un movimiento lea el producto como activo después de que otra operación lo haya dado de baja. La prueba de integración verifica que baja e ingreso simultáneos no puedan confirmarse ambos.
+
+Ingresos y egresos requieren producto, local, cantidad entera positiva y motivo de hasta 200 caracteres. El servidor comprueba producto activo, rango INT y saldo suficiente antes de escribir. No existe una operación pública que reemplace directamente el saldo. El cambio de mínimo se valida por separado y conserva las existencias. No se crean compras, remitos, facturas ni movimientos de caja con una entrada manual.
+
+Saldo y evento de auditoría se escriben con la misma conexión y transacción. Si falla el evento, ambos se revierten. Dos egresos simultáneos no pueden consumir las mismas unidades. Duplicados, falta de saldo y conflictos de bloqueo se responden con 409; entradas inválidas con 400.
+
+Cada movimiento incluye requestId UUID v4 generado en el formulario. Bajo el bloqueo del actor, el servidor busca ese identificador en los eventos de stock de ese mismo actor. Reintentar los mismos datos devuelve el resultado confirmado con replayed=true y no cambia otra vez el saldo ni crea otro evento. Reusar la clave con datos diferentes responde 409. La garantía se limita al mismo actor y a eventos conservados; no debe purgarse el historial sin definir antes la retención de estas claves.
+
+Si hay un error de red o un 5xx, el formulario conserva el UUID y el payload, bloquea su edición y ofrece Reintentar mismo movimiento. Un error de validación o conflicto permite corregir los datos. Antes de abandonar un intento sin confirmación e iniciar otro, el usuario debe consultar el historial. No existe una cola de movimientos sin conexión.
+
+### 14.6 Permisos y API
+
+Gestionar Productos corresponde a Administrativo de Ventas. Se habilita también a Administrativo General y Administrador del Sistema según la jerarquía de actores del material de 2026. AuthGuard comprueba estos roles y las escrituras revalidan al actor dentro de la transacción. No se agregan roles ni se altera el permiso de administración de cuentas o de auditoría general.
+
+| Método y ruta | Función |
+| --- | --- |
+| GET /api/productos/opciones | Locales habilitados |
+| GET /api/productos | Catálogo paginado con búsqueda, marca y estado |
+| GET /api/productos/:id | Detalle de producto y precios exactos |
+| POST /api/productos | Alta, estado activo y filas de stock cero |
+| PATCH /api/productos/:id | Datos originales y precios |
+| PATCH /api/productos/:id/status | Baja lógica o reactivación |
+| GET /api/marcas | Búsqueda paginada de marcas |
+| POST /api/marcas | Alta de marca |
+| PATCH /api/marcas/:id | Edición de descripción |
+| GET /api/stock | Stock por producto y local |
+| PATCH /api/stock/:id/minimo | Cambiar Stock_Minimo de esa fila |
+| GET /api/stock/movimientos | Historial exclusivo de stock |
+| POST /api/stock/movimientos | Ingreso o egreso manual idempotente |
+
+Listados: page predeterminado 1, pageSize predeterminado 10 y máximo 50, page hasta 1.000.000. Las búsquedas son parametrizadas con LOCATE. Código y nombre admiten búsqueda parcial; marca se filtra por texto o brandId exacto en la API. Stock permite local, active y level=all/low/out. low significa Stock < Stock_Minimo; out significa Stock=0. Los filtros se combinan con AND.
+
+Movimientos permite código/nombre, local, usuario actor, desde/hasta y actividad ingreso/egreso/editar (cambio de mínimo). Las fechas usan el mismo límite inclusivo UTC-03 de auditoría y se presentan en hora argentina. Rechaza module, actorId y cualquier parámetro ajeno a esa consulta: no expone auditoría de usuarios o empleados a los otros roles. Todas las rutas requieren sesión; escrituras además Origin y X-CSRF-Token. Las respuestas llevan Cache-Control: no-store. Swagger documenta cuerpos, tipos y filtros.
+
+### 14.7 Interfaz, capas y auditoría
+
+Desde Operaciones → Productos y stock se accede a Productos, Stock por local, Marcas y Movimientos. La selección de marca del formulario tiene búsqueda y paginación; no se limita a las primeras diez marcas. Incluye estados de carga, error y reintento, vacío, mensajes de confirmación y controles de foco. Cada listado mantiene su identidad al cambiar de pestaña para evitar interpretar marcas como productos durante una carga. Las tablas se desplazan dentro de su contenedor en móvil.
+
+La capa HTTP está en products.controller.ts; contratos Swagger en products.api-models.ts; validaciones en products.validation.ts; configuración en products.config.ts; reglas en products.service.ts y SQL/transacciones en products.repository.ts. Frontend separa ProductsPage, ProductForms, BrandPicker y contratos/request/formato en api.ts. Conserva la paleta y los tamaños de controles existentes.
+
+La auditoría general incorpora módulos productos, marcas y stock, y acciones ingreso/egreso. Registra quién creó o modificó el catálogo y el estado, con proyecciones permitidas; el detalle de stock incluye producto, código, nombre, local, mínimo, cantidad, motivo, saldo antes/después y requestId. El historial de movimientos se consulta desde esa misma tabla técnica, sin inventar una nueva entidad de negocio. No se almacenan contraseñas ni tokens. La auditoría general continúa exclusiva del administrador; el historial de stock se comparte solo con los roles del módulo.
+
+### 14.8 Verificaciones y límites
+
+La suite tiene diecisiete pruebas backend. Las nuevas cubren precisión máxima DECIMAL, campos originales y límites, locales configurables, actor revocado, permisos de los tres roles, CSRF, código duplicado, stock inicial por local, mínimo y filtros, reintentos, egresos concurrentes, baja con existencias, carrera baja/ingreso, rollback de catálogo y stock ante fallo de auditoría, paginación y Swagger. Se ejecutan con registros temporales propios y se limpian al finalizar; nunca contra producción.
+
+El recorrido real de navegador con MySQL verifica marca fuera de la primera página, precios con coma, creación/edición, ingreso y egreso, mínimo, filtros e historial, rechazo de baja con stock, baja/reactivación, acceso del rol de ventas y escritorio/móvil sin errores JavaScript. El instalador limpio fue probado aparte. No se certifica carga productiva ni una reinstalación de dependencias mediante npm ci.
+
+Pendientes: relación con proveedores y tipos mencionados en el informe, compras y recepciones vinculadas a comprobantes, ventas y devoluciones, transferencias entre locales, reportes de valorización, reservas de stock, edición optimista de catálogo y políticas de conservación del historial. Las ediciones simultáneas de catálogo se serializan y prevalece la última confirmada; no existe control de versión de formulario. La futura venta deberá reutilizar la regla transaccional de stock, no descontar unidades desde el navegador.
+
+## 15 Módulos comerciales previstos
+
+### 15.1 Alcance funcional completo
+
+Los módulos de esta tabla pertenecen al alcance documentado y siguen pendientes de implementación. Usuarios, empleados, auditoría, productos y stock ya están implementados y se explican en los capítulos anteriores. La tabla identifica preguntas pendientes sin fijar nuevas entidades ni modificar el diagrama aprobado.
 
 | Módulo | Resultado previsto | Reglas que faltan cerrar |
 | --- | --- | --- |
-| Productos y stock | Catálogo y disponibilidad | Unidades, movimientos, mínimos y transferencias |
 | Clientes | Datos y cuenta corriente | Saldos iniciales, pagos parciales y ajustes |
 | Ventas | Minorista, mayorista y remitos | Numeración, precios, anulaciones y efectos |
 | Caja | Cobros y cierre | Turnos, retiros, medios de pago y diferencias |
@@ -845,33 +1010,33 @@ Los módulos de esta tabla pertenecen al alcance documentado, pero todavía no t
 | Reportes | Ventas, stock y deudas | Filtros, conciliación y exportación |
 | Asistente | Consultas de productos y clientes | Autorización, canal y comprensión de texto |
 
-### 14.2 Integridad entre módulos
+### 15.2 Integridad entre módulos
 
 El informe establece que un presupuesto no debe modificar stock, caja ni deuda. Esa independencia deberá probarse. Para una venta real es necesario definir qué entidad registra la operación y cuándo produce un movimiento de stock o cuenta corriente; no basta con restar una cantidad desde el navegador.
 
 La recepción de mercadería no debe confundirse con emitir una orden de compra. El pedido expresa una intención; la recepción confirma cantidades efectivas. El diseño deberá contrastar esa diferencia con las tablas originales antes de representar ambos hechos en una única operación.
 
-### 14.3 Concurrencia y consistencia pendiente
+### 15.3 Concurrencia y consistencia pendiente
 
-Debe decidirse cómo impedir que dos usuarios vendan simultáneamente la última unidad disponible. El modelo y el aislamiento de transacciones deberán definir bloqueo o actualización condicionada, reversión e identificación de reintentos. No hay todavía una solución implementada para ese problema.
+Debe decidirse cómo impedir que dos usuarios vendan simultáneamente la última unidad disponible. El modelo y el aislamiento de transacciones deberán definir bloqueo o actualización condicionada, reversión e identificación de reintentos. Los movimientos manuales ya bloquean producto y stock con READ COMMITTED y validan saldo; las futuras ventas deberán reutilizar esa protección.
 
 Los importes, descuentos y redondeos también requieren reglas explícitas. El diagrama original contiene tipos monetarios que deben revisarse con el usuario si pueden producir pérdida de precisión. Respetar la fuente implica explicar una propuesta de ajuste, no modificarla sin validación.
 
-### 14.4 Chatbot y canales
+### 15.4 Chatbot y canales
 
 La propuesta actual es un asistente de consulta de precios, stock e información de clientes. Los diagramas describen un menú y estados conversacionales. No se implementó un proveedor de modelos de IA ni se eligió un servicio externo.
 
 WhatsApp aparece en el material como canal de colaboración con el mandatario; no prueba que el chatbot deba vivir en WhatsApp. El asistente deberá aplicar los mismos permisos que una consulta por pantalla, y no convertirse en una vía alternativa para leer cuentas corrientes sin autorización.
 
-## 15 Instalación y operación local
+## 16 Instalación y operación local
 
-### 15.1 Comprobaciones previas
+### 16.1 Comprobaciones previas
 
 La ruta local registrada es C:\Users\matia\OneDrive\Desktop\Proyecto Juan\del-sol. Antes de instalar dependencias debe verificarse la integridad de los archivos de raíz. No ejecutar git init para disimular una pérdida de metadatos ni generar otro package.json que pueda contradecir la versión remota.
 
-El repositorio utilizado durante el desarrollo fue https://github.com/MatiasYacob/del-sol y se cambió a público. El último push registrado en la conversación fue ea2afe0. No se verificó el estado remoto actual ni se descargó código para generar este manual.
+El repositorio utilizado durante el desarrollo fue https://github.com/MatiasYacob/del-sol y se cambió a público. El commit 5938ab8 se publicó en main tras recuperar el historial. Los cambios de auditoría de esta edición son locales y todavía no se publicaron con commit/push.
 
-### 15.2 Configuración sin secretos
+### 16.2 Configuración sin secretos
 
 | Variable | Finalidad | Ejemplo no secreto |
 | --- | --- | --- |
@@ -886,11 +1051,11 @@ El repositorio utilizado durante el desarrollo fue https://github.com/MatiasYaco
 
 No mezclar localhost y 127.0.0.1 sin ajustar el origen. Son nombres distintos para el navegador y la comprobación es exacta. El proxy de Vite envía /api al backend y evita escribir su URL en cada componente. CORS no reemplaza ese proxy y tampoco autentica una solicitud.
 
-### 15.3 Comandos del proyecto
+### 16.3 Comandos del proyecto
 
-Una vez recuperados y verificados los manifiestos de raíz y el archivo de bloqueo, el flujo previsto desde del-sol era npm ci, npm run dev y npm run build. Su disponibilidad actual está bloqueada por la incidencia descrita. No se incluyen archivos inventados para hacer que esos comandos aparenten funcionar.
+Los manifiestos y el archivo de bloqueo se recuperaron desde GitHub. Desde del-sol se dispone de npm ci, npm run dev y npm run build. npm run dev inicia backend y frontend mediante los scripts originales. No reinstalar dependencias si no es necesario para la tarea.
 
-Los manifiestos de cada aplicación conservan sus comandos: backend dev ejecuta compilación y supervisión, build ejecuta tsc, start ejecuta dist/main.js y test:auth compila y prueba. Frontend dev inicia Vite, build ejecuta tsc y vite build, y typecheck ejecuta tsc sin emitir archivos. La herramienta concurrently era una dependencia de la raíz y debe restaurarse con el conjunto original.
+Los manifiestos de cada aplicación conservan sus comandos: backend dev ejecuta compilación y supervisión, build ejecuta tsc, start ejecuta dist/main.js y test:auth compila y prueba. Frontend dev inicia Vite, build ejecuta tsc y vite build, y typecheck ejecuta tsc sin emitir archivos. La herramienta concurrently se conserva en las dependencias de desarrollo de la raíz recuperada.
 
 Para desarrollo, abrir dos terminales. Desde la carpeta del proyecto, ejecutar en la primera:
 
@@ -906,17 +1071,17 @@ cd apps/frontend
 npm run dev
 ```
 
-Mantener MySQL80 iniciado y abrir http://127.0.0.1:5173. No ejecutar npm run dev desde la raíz mientras falte su package.json.
+Mantener MySQL80 iniciado y abrir http://127.0.0.1:5173. También puede usarse npm run dev desde la raíz después de la recuperación documentada.
 
-### 15.4 Alta administrativa y acceso
+### 16.4 Alta administrativa y acceso
 
 El procedimiento histórico desde la raíz es npm run create-admin -w @del-sol/backend. El archivo ejecutado es apps/backend/scripts/create-admin.mjs y puede invocarse desde esa carpeta con node scripts/create-admin.mjs cuando la instalación está completa. Carga el .env mediante una ruta relativa al propio script.
 
 Solicita nombre, apellido, usuario y contraseña confirmada, sin mostrarla. Crea Empleado, Usuario y usuario_seguridad dentro de una transacción y asigna el rol Administrador del sistema. No asigna locales ni reemplaza una cuenta existente. Completar documento y teléfono del empleado es una tarea distinta.
 
-## 16 Pruebas y calidad
+## 17 Pruebas y calidad
 
-### 16.1 Pruebas disponibles
+### 17.1 Pruebas disponibles
 
 | Archivo | Cobertura real | Necesita MySQL |
 | --- | --- | --- |
@@ -929,25 +1094,25 @@ Solicita nombre, apellido, usuario y contraseña confirmada, sin mostrarla. Crea
 
 La prueba de integración crea una cuenta y un empleado temporales con nombres aleatorios. Levanta NestJS en un puerto asignado por el sistema y elimina las filas temporales al finalizar. No debe ejecutarse en producción ni suponerse completamente de solo lectura.
 
-### 16.2 Casos cubiertos por autenticación
+### 17.2 Casos cubiertos por autenticación
 
 Se comprueba acceso anónimo rechazado, contraseña incorrecta, origen no autorizado, cookie HttpOnly y SameSite, rol del administrador y ausencia del hash en la respuesta. También se prueba que /me no actualice la actividad, que activity la actualice sin cambiar la creación y que logout invalide el identificador.
 
 Se simulan ambos vencimientos modificando marcas de tiempo de sesiones temporales. Se cubre usuario desactivado y límite de intentos. Esas pruebas validan lógica y consultas relevantes, pero no sustituyen una prueba de seis horas reales, un análisis de carga o una evaluación completa de seguridad.
 
-### 16.3 Evidencia y límites de la edición
+### 17.3 Evidencia y límites de la edición
 
-Las verificaciones recientes incluyeron compilación de frontend y backend y nueve pruebas automatizadas: autenticación, restablecimiento local y administración. Se comprobó la interfaz contra API y MySQL reales con registros temporales. El recorrido cubrió alta combinada, edición, contraseña, estado y vinculación de empleado existente, con vista móvil sin desborde ni errores JavaScript.
+Las verificaciones recientes incluyeron compilación de frontend y backend y las pruebas automatizadas de identidad: autenticación, restablecimiento local y administración (nueve pruebas antes de incorporar auditoría). La edición actual agrega tres pruebas de auditoría y verifica doce en total. Se comprobó la interfaz contra API y MySQL reales con registros temporales. El recorrido cubrió alta combinada, edición, contraseña, estado y vinculación de empleado existente, con vista móvil sin desborde ni errores JavaScript.
 
-Las pruebas se ejecutaron desde las aplicaciones y con herramientas ya instaladas; no prueban una instalación limpia desde la raíz, cuyos manifiestos siguen ausentes. Los registros temporales fueron eliminados y al finalizar permanecieron un usuario y un empleado, como antes de la prueba. Esta actualización editorial no repite pruebas de datos ni certifica rendimiento, carga o disponibilidad productiva.
+Las pruebas se ejecutaron con las dependencias instaladas. También se compiló desde la raíz recuperada; no se hizo una reinstalación limpia con npm ci. Los registros temporales fueron eliminados y al finalizar permanecieron un usuario y un empleado, como antes de la prueba. La ampliación de productos y stock lleva la suite a diecisiete pruebas, además de comprobar el instalador limpio y el recorrido real de navegador. No certifica rendimiento, carga ni disponibilidad productiva.
 
-### 16.4 Calidad pendiente
+### 17.4 Calidad pendiente
 
 No se encontraron en la raíz actual configuración verificable de integración continua, reglas de formato o un pipeline de publicación. Las pruebas futuras deberán cubrir autorización de cada módulo, transacciones concurrentes, idempotencia y recuperación de errores. Cada nuevo requisito debe vincularse con una prueba que compruebe comportamiento y no solo copie la implementación.
 
-## 17 Mantenimiento y diagnóstico
+## 18 Mantenimiento y diagnóstico
 
-### 17.1 Problemas habituales
+### 18.1 Problemas habituales
 
 | Síntoma | Comprobación | Acción prevista |
 | --- | --- | --- |
@@ -959,7 +1124,7 @@ No se encontraron en la raíz actual configuración verificable de integración 
 | Tabla no encontrada | Estado de migraciones | Inspeccionar esquema antes de aplicar scripts |
 | Git no reconoce carpeta | Metadatos y archivos de raíz | Recuperar desde una copia o remoto sin sobrescribir trabajo |
 
-### 17.2 Consultas de inspección
+### 18.2 Consultas de inspección
 
 ```sql
 SELECT VERSION(), @@version_comment, @@port;
@@ -980,43 +1145,43 @@ LEFT JOIN Empleado e ON e.Id = u.Id_empleado
 LEFT JOIN Rol r ON r.Id = u.Id_Rol;
 ```
 
-### 17.3 Respaldos y recuperación
+### 18.3 Respaldos y recuperación
 
-Una copia de respaldo debe incluir estructura y datos necesarios para restaurar consistencia. La evidencia disponible es una copia local de tablas legacy creada antes de borrarlas; no demuestra una política de backups del sistema completo. Falta definir frecuencia, retención, ubicación separada, cifrado y prueba de restauración.
+Una copia de respaldo debe incluir estructura y datos necesarios para restaurar consistencia, incluida la nueva tabla auditoria_eventos. La evidencia disponible es una copia local de tablas legacy creada antes de borrarlas; no demuestra una política de backups del sistema completo. Falta definir frecuencia, retención, ubicación separada, cifrado y prueba de restauración.
 
 Si una migración se interrumpe, no eliminar datos para poder ejecutarla otra vez. Primero determinar qué sentencias se aplicaron, guardar una copia y preparar un procedimiento concreto. Las filas de sesiones y los hashes no deben publicarse como material de diagnóstico.
 
-### 17.4 Cambios documentados
+### 18.4 Cambios documentados
 
 Para cada cambio registrar problema, comportamiento esperado, archivos afectados, impacto en datos, pruebas y forma de recuperación. Los cambios al modelo deben identificar el diagrama correspondiente y la aprobación obtenida. Las modificaciones de base se realizan mediante archivos versionados, no solo mediante clics en Workbench sin registro.
 
-## 18 Despliegue y escalabilidad futura
+## 19 Despliegue y escalabilidad futura
 
-### 18.1 Situación de publicación
+### 19.1 Situación de publicación
 
 La escucha actual del backend está limitada a 127.0.0.1 y el frontend utiliza el servidor de Vite en desarrollo. No se documentó un dominio, hosting, certificado o servidor productivo. Cambiar la escucha para aceptar conexiones externas no constituye por sí solo un despliegue seguro.
 
 Para publicar se deben resolver servicio de aplicación, gestión de procesos, archivos estáticos, HTTPS, origen del navegador, secretos y respaldo MySQL. NODE_ENV=production activa Secure, de modo que una cookie de producción no funcionará correctamente si el acceso continúa por HTTP.
 
-### 18.2 Crecimiento por etapas
+### 19.2 Crecimiento por etapas
 
 La primera escala consiste en medir consultas y ajustar índices y límites del pool. Los reportes grandes podrían necesitar trabajo en segundo plano, pero no hay un mecanismo de colas elegido. Varias instancias de NestJS pueden compartir las sesiones MySQL, aunque el contador de intentos actual no se comparte y debe resolverse antes de ese cambio.
 
 El aumento de locales exige modelar correctamente disponibilidad y permisos, no solamente agregar servidores. La aplicación todavía no tiene entidades comerciales ni reglas para sincronizar stock entre sucursales. Más infraestructura no corrige una regla de negocio ambigua.
 
-### 18.3 Operación sin internet
+### 19.3 Operación sin internet
 
 El funcionamiento desconectado es una decisión abierta. No existe almacenamiento local de ventas, cola de sincronización ni resolución de conflictos. La arquitectura descrita requiere comunicación con el backend para autenticar y operar.
 
 Si se exige vender durante cortes, debe definirse qué acciones se permiten, cómo se numeran comprobantes y cómo se reconcilian existencias y cobros al reconectar. Esa capacidad debe tratarse como un cambio arquitectónico con pruebas propias, no como una propiedad automática de React.
 
-### 18.4 Docker
+### 19.4 Docker
 
 Docker puede incorporarse posteriormente para empaquetar API, frontend y entorno MySQL, conservando los contratos actuales. Harán falta imágenes reproducibles, persistencia de datos mediante volúmenes, redes y tratamiento de secretos. No se debe guardar la base dentro de una imagen ni asumir que eliminar un contenedor elimina de forma segura todo dato persistente.
 
-## 19 Trazabilidad y mantenimiento del manual
+## 20 Trazabilidad y mantenimiento del manual
 
-### 19.1 Fuentes de esta edición
+### 20.1 Fuentes de esta edición
 
 La fuente principal es el código local inspeccionado y las migraciones SQL presentes. Se consultaron auth.controller.ts, auth.guard.ts, auth.service.ts, session-policy.ts, database.service.ts, main.ts, los módulos NestJS, AuthApp.tsx, HomePage.tsx, home-options.ts, los tsconfig y los manifiestos de cada aplicación.
 
@@ -1024,23 +1189,28 @@ Las fuentes documentales incluyen LOGIN.md, SEGURIDAD.md, MODELO-ORIGINAL.md, US
 
 La carpeta TALLER 2026 contiene el informe final, dictamen, diagrama de base, DER, casos de uso y diagramas del chatbot. El inventario que acompaña este manual registra rutas relativas y huellas de archivos seleccionados, sin copiar .env, backups, sesiones ni información real de usuarios.
 
-### 19.2 Cómo ampliar cada capítulo
+### 20.2 Cómo ampliar cada capítulo
 
 Para documentar un módulo nuevo incluir propósito, actores, entradas, salidas, reglas, permisos, tablas originales utilizadas, contrato de API, estados de error, transacciones, pruebas y límites. Explicar qué decisión se tomó, qué alternativa se descartó y qué consecuencia debe conocer quien mantenga el código.
 
 Un cambio no queda documentado solo por agregar una captura de pantalla. Debe poder seguirse su recorrido desde la interacción del usuario hasta la base. Si falta un módulo, mantenerlo como pendiente con las preguntas abiertas, en lugar de escribir instrucciones de operación ficticias.
 
-### 19.3 Criterio de actualización
+### 20.3 Criterio de actualización
 
 Incrementar la edición cuando cambien contratos, esquema, política de acceso o procedimientos de instalación. Registrar fecha, responsable de revisión y referencia de commit cuando Git vuelva a estar disponible. Regenerar el HTML y el PDF desde la fuente para evitar dos descripciones incompatibles.
 
 El control documental de esta entrega está en CONTROL-DOCUMENTAL.md. El contenido editable está en fuente/Manual-del-sistema.md. Los formatos HTML y PDF son representaciones de esa misma fuente. Mantener las credenciales y los datos de operación fuera de la documentación, incluso si la carpeta del manual permanece solo en el escritorio.
 
-### 19.4 Próximos hitos
+### 20.4 Próximos hitos
 
-1. Recuperar y verificar manifiestos de raíz y metadatos Git sin sobrescribir los archivos presentes.
-2. Confirmar estado real de migraciones y limpieza legacy en MySQL.
+1. Conservar la integridad del repositorio recuperado y registrar cada módulo con sus verificaciones.
+2. Conservar y verificar las migraciones aplicadas y los respaldos del esquema vigente.
 3. Revisar los datos del personal y definir los permisos de las futuras operaciones comerciales.
-4. Implementar productos y stock conforme al modelo y con reglas verificables.
+4. Integrar compras y ventas con las reglas de stock transaccional existentes.
 5. Incorporar clientes, proveedores, ventas, caja y cuentas con pruebas transaccionales.
 6. Actualizar este manual al cerrar cada módulo y antes de cualquier despliegue.
+
+
+La edición 1.3 verifica la migración 005 aplicada y el acceso con la cuenta de aplicación sin ampliar sus permisos. Al finalizar las pruebas se conservaron las identidades originales y se eliminaron exclusivamente los registros temporales de comprobación.
+
+Esta edición verifica el catálogo y stock manual por local; sus cambios y la auditoría previa permanecen locales hasta un nuevo commit y push.

@@ -2,7 +2,7 @@
 -- Abrir en Workbench con una cuenta administradora del servidor de pruebas.
 -- Solo sirve para una base sin tablas; no borra ni reemplaza datos existentes.
 -- Este archivo sustituye la secuencia histórica 001 a 004 en instalaciones nuevas.
--- No ejecutar después esas migraciones sobre la base creada aquí.
+-- No ejecutar después esas migraciones ni 005 ni 006 sobre la base creada aquí.
 CREATE DATABASE IF NOT EXISTS del_sol_dev
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE del_sol_dev;
@@ -65,6 +65,68 @@ BEGIN
     CONSTRAINT fk_sesiones_modelo_usuario FOREIGN KEY (usuario_id) REFERENCES Usuario (Id)
   ) ENGINE=InnoDB;
 
+
+CREATE TABLE auditoria_eventos (
+  id INT NOT NULL AUTO_INCREMENT,
+  fecha_ms BIGINT UNSIGNED NOT NULL,
+  actor_id INT NOT NULL,
+  actor_nombre VARCHAR(50) NOT NULL,
+  modulo VARCHAR(30) NOT NULL,
+  accion VARCHAR(40) NOT NULL,
+  registro_id INT NOT NULL,
+  detalle JSON NOT NULL,
+  PRIMARY KEY (id),
+  KEY idx_auditoria_fecha (fecha_ms, id),
+  KEY idx_auditoria_actor_fecha (actor_id, fecha_ms, id),
+  KEY idx_auditoria_modulo_accion_fecha (modulo, accion, fecha_ms, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE Marca (
+  Id INT NOT NULL AUTO_INCREMENT,
+  `Descripción` CHAR(50) NULL,
+  PRIMARY KEY (Id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE Produto (
+  Id INT NOT NULL AUTO_INCREMENT,
+  `Código` CHAR(20) NOT NULL,
+  Nombre CHAR(100) NOT NULL,
+  Id_Marca INT NOT NULL,
+  Precio_Minorista DECIMAL(22,2) NULL,
+  Precio_Mayorista DECIMAL(22,2) NULL,
+  Precio_Compra DECIMAL(22,2) NULL,
+  PRIMARY KEY (Id),
+  UNIQUE KEY uq_produto_codigo (`Código`),
+  KEY idx_produto_marca (Id_Marca),
+  CONSTRAINT fk_produto_marca FOREIGN KEY (Id_Marca) REFERENCES Marca(Id),
+  CONSTRAINT chk_produto_precios CHECK
+    ((Precio_Minorista IS NULL OR Precio_Minorista>=0) AND
+     (Precio_Mayorista IS NULL OR Precio_Mayorista>=0) AND
+     (Precio_Compra IS NULL OR Precio_Compra>=0))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE Stock_Producto (
+  Id INT NOT NULL AUTO_INCREMENT,
+  Id_Producto INT NOT NULL,
+  Stock INT NOT NULL,
+  Stock_Minimo INT NOT NULL,
+  Local INT(1) NULL,
+  PRIMARY KEY (Id),
+  UNIQUE KEY uq_stock_producto_local (Id_Producto, Local),
+  CONSTRAINT fk_stock_produto FOREIGN KEY (Id_Producto) REFERENCES Produto(Id),
+  CONSTRAINT chk_stock_no_negativo CHECK (Stock>=0 AND Stock_Minimo>=0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Estado separado: no se agrega una columna de negocio a Produto.
+CREATE TABLE producto_estado (
+  producto_id INT NOT NULL,
+  activo BOOLEAN NOT NULL DEFAULT TRUE,
+  PRIMARY KEY (producto_id),
+  CONSTRAINT fk_producto_estado FOREIGN KEY (producto_id) REFERENCES Produto(Id),
+  CONSTRAINT chk_producto_estado CHECK (activo IN (0,1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
   -- #==========# CATÁLOGO DE ROLES SIN CUENTAS DE USUARIO #==========#
   INSERT INTO Rol (`Descripción`) VALUES
     ('Administrador del sistema'),
@@ -75,6 +137,6 @@ DELIMITER ;
 CALL inicializar_del_sol_dev();
 DROP PROCEDURE inicializar_del_sol_dev;
 
--- Deben aparecer cinco tablas y tres roles; no se crean empleados ni usuarios.
+-- Deben aparecer diez tablas y tres roles; no se crean empleados ni usuarios.
 SHOW TABLES;
 SELECT Id, `Descripción` FROM Rol;

@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { homeOptions, type HomeOption } from "./home-options";
 import { AdministrationPage } from "../administration/AdministrationPage";
+import { AuditPage } from "../audit/AuditPage";
+import { ProductsPage } from "../products/ProductsPage";
 
 // #==========# MENÚ LATERAL PLEGABLE #==========#
 // Una sola sección abierta a la vez. Administración de cuentas solo para administradores.
@@ -9,10 +11,12 @@ function Sidebar({
   selected,
   onSelect,
   isAdmin,
+  canProducts,
 }: {
   selected: HomeOption | null;
   onSelect: (option: HomeOption | null) => void;
   isAdmin: boolean;
+  canProducts: boolean;
 }) {
   const [openGroup, setOpenGroup] = useState<string | null>("Operaciones");
 
@@ -71,7 +75,9 @@ function Sidebar({
                   .filter(
                     (option) =>
                       option.group === group &&
-                      (option.id !== "usuarios" || isAdmin),
+                      (!["usuarios", "auditoria"].includes(option.id) ||
+                        isAdmin) &&
+                      (option.id !== "productos" || canProducts),
                   )
                   .map((option) => (
                     <button
@@ -109,10 +115,22 @@ export function HomePage({
 }) {
   const [selected, setSelected] = useState<HomeOption | null>(null);
   const isAdmin = roles.includes("administrador_sistema");
+  const canProducts = roles.some((role) =>
+    [
+      "administrador_sistema",
+      "administrativo_general",
+      "administrativo_ventas",
+    ].includes(role),
+  );
 
   return (
     <div className="app-shell">
-      <Sidebar selected={selected} onSelect={setSelected} isAdmin={isAdmin} />
+      <Sidebar
+        selected={selected}
+        onSelect={setSelected}
+        isAdmin={isAdmin}
+        canProducts={canProducts}
+      />
       <div className="workspace">
         <header className="workspace-header">
           <span>{selected?.group ?? "Inicio"}</span>
@@ -136,6 +154,13 @@ export function HomePage({
               currentUserId={currentUserId}
               onUnauthorized={onUnauthorized}
             />
+          ) : selected?.id === "auditoria" && isAdmin ? (
+            <AuditPage onUnauthorized={onUnauthorized} />
+          ) : selected?.id === "productos" && canProducts ? (
+            <ProductsPage
+              csrfToken={csrfToken}
+              onUnauthorized={onUnauthorized}
+            />
           ) : (
             <section className="workspace-notice" aria-live="polite">
               <h2>
@@ -150,7 +175,9 @@ export function HomePage({
               </p>
             </section>
           )}
-          {selected?.id !== "usuarios" && (
+          {!["usuarios", "auditoria", "productos"].includes(
+            selected?.id ?? "",
+          ) && (
             <p className="home-note">
               Los módulos comerciales están en preparación.
             </p>
