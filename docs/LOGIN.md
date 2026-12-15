@@ -1,5 +1,11 @@
 # Login
 
+## Restablecer una contraseña localmente
+
+Desde `apps/backend`, ejecutar `npm run reset-password`. El asistente pide el usuario y la nueva contraseña dos veces sin mostrarla. Exige entre 12 y 256 caracteres, almacena un hash Argon2id y elimina las sesiones de esa cuenta dentro de la misma transacción. No cambia roles ni reactiva usuarios inactivos.
+
+Este procedimiento requiere acceso local al archivo .env y a MySQL. No es un endpoint público de recuperación. No pasar contraseñas como argumentos ni pegarlas en el chat. El cambio se aplica únicamente al completar el asistente correctamente.
+
 ## Preparación local
 
 1. Aplicar las migraciones 001, 002 y 003 en orden, una sola vez, en Workbench como administrador. Para una base existente seguir [MODELO-ORIGINAL.md](MODELO-ORIGINAL.md).
@@ -7,7 +13,7 @@
 3. Desde la raíz ejecutar `npm run create-admin -w @del-sol/backend`. El asistente pide nombre y apellido del empleado, usuario y contraseña dos veces sin mostrarla. Nombre, apellido y usuario admiten hasta 50 caracteres; la contraseña exige entre 12 y 256. No modifica un usuario existente.
 4. Ejecutar `npm run dev` y abrir `http://127.0.0.1:5173`. Reiniciar procesos que ya estuvieran ejecutándose para tomar las nuevas variables.
 
-El alta inicial usa una transacción para crear Empleado, Usuario y sus metadatos de seguridad. Asigna un único Id_Rol correspondiente a Administrador del sistema. No inventa locales. Los módulos comerciales y permisos detallados por local todavía no están implementados.
+El alta inicial usa una transacción para crear Empleado, Usuario y sus metadatos de seguridad. Asigna un único Id_Rol correspondiente a Administrador del sistema. No inventa locales. Con esa cuenta ya puede utilizarse Administración → Usuarios y permisos; ver [USUARIOS-EMPLEADOS.md](USUARIOS-EMPLEADOS.md). Los módulos comerciales y permisos detallados por local todavía no están implementados.
 
 ## Seguridad implementada
 

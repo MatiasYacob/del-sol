@@ -1,0 +1,19 @@
+// #==========# DATOS PERSONALES SIN CACHÉ HTTP #==========#
+import { Injectable } from "@nestjs/common";
+import type {
+  CallHandler,
+  ExecutionContext,
+  NestInterceptor,
+} from "@nestjs/common";
+import type { Response } from "express";
+
+@Injectable()
+export class AdministrationNoStoreInterceptor implements NestInterceptor {
+  intercept(context: ExecutionContext, next: CallHandler) {
+    context
+      .switchToHttp()
+      .getResponse<Response>()
+      .setHeader("Cache-Control", "no-store");
+    return next.handle();
+  }
+}

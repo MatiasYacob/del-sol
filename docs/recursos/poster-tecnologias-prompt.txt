@@ -1,0 +1,19 @@
+Método: herramienta integrada image_gen, generación nueva.
+
+Prompt utilizado:
+Create a polished high-resolution Spanish educational technology poster for the real software project Distribuidora Del Sol. Portrait 2:3 composition, flat print-ready graphic design, no physical mockup. Warm ivory #F7F5F0 background, charcoal #292723 typography, restrained amber #F2B544 and sand borders. Large confident readable typography, generous margins, precise alignment, excellent information hierarchy. Technical but friendly, sophisticated editorial infographic. Use recognizable accurately drawn technology logos alongside their names when possible, keeping each logo's authentic colors. No futuristic neon, no gradients, no extraneous technologies. The poster must make readable names the priority.
+
+Exact main title: "DEL SOL"
+Exact subtitle: "Tecnologías del proyecto"
+Small intro: "Sistema de gestión · Arquitectura por capas"
+
+A striking clean architectural flow at the center connects four spacious horizontal tiers with thin arrows:
+1. heading "FRONTEND" and prominent logos/names "React", "TypeScript", "Vite"; supporting names "JavaScript · HTML · CSS". Short explanatory line "Interfaz, formularios y navegación".
+2. heading "BACKEND" and prominent logos/names "Node.js", "NestJS", "Express"; short line "API modular y lógica de aplicación".
+3. heading "DATOS" and prominent logos/names "MySQL", "mysql2", "MySQL Workbench"; short line "Persistencia, consultas y administración".
+4. heading "SEGURIDAD Y API" and clearly readable names "Argon2id", "Swagger / OpenAPI", "NestJS Throttler"; short line "Contraseñas, sesiones y documentación".
+
+Lower distinct band heading "DESARROLLO Y DOCUMENTACIÓN" with readable "Git · GitHub · npm · Markdown · node:test".
+At the very bottom a fine-print-but-legible single or double line heading "Librerías de apoyo" and names "React DOM · RxJS · reflect-metadata · cookie · NestJS Config · concurrently".
+Small visual note at bottom: "Sesiones en MySQL · Cookies HttpOnly · Protección CSRF".
+Do not invent a programming-language/framework for security or portray Argon2id as a database. SQL is MySQL's query language. React frontend communicates with NestJS backend, which accesses MySQL via mysql2. This is an infographic of the technologies actually used, not a deployment diagram or a comparison. No Docker, Tailwind, Prisma, TypeORM, Python or Java. Do not include version numbers, people, stock photos, slogans, charts, fake metrics or QR codes. Make the result suitable to hang in a developer workspace, with beautiful spacing and careful Spanish text.

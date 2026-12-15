@@ -1,0 +1,226 @@
+/* #==========# LISTADOS Y FORMULARIOS ADMINISTRATIVOS #==========# */
+.administration {
+  min-width: 0;
+}
+.administration button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.administration button:hover:not(:disabled) {
+  background: var(--hover);
+  border-color: var(--focus);
+}
+.administration button.admin-primary,
+.admin-tabs button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--text);
+  border-color: var(--accent);
+  font-weight: 650;
+}
+.admin-tabs,
+.admin-actions,
+.admin-row-actions,
+.admin-pagination {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.admin-tabs button {
+  font-size: 18px;
+  padding: 14px 24px;
+}
+.admin-description {
+  line-height: 1.6;
+  color: var(--muted);
+  margin: 20px 0 28px;
+}
+.admin-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 28px 0 18px;
+}
+.admin-list-heading h2,
+.admin-editor h2 {
+  margin: 0;
+  font-size: 23px;
+  letter-spacing: -0.5px;
+}
+.admin-toolbar {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0;
+}
+.admin-toolbar label:first-child {
+  flex: 1 1 220px;
+}
+.administration label {
+  display: grid;
+  gap: 8px;
+  font-weight: 600;
+}
+.administration input:not([type="radio"]),
+.administration select {
+  min-width: 0;
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 12px;
+  font: inherit;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: white;
+}
+.administration input:focus-visible,
+.administration select:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.admin-editor {
+  padding: 26px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  margin: 24px 0 32px;
+}
+.admin-editor form {
+  margin-top: 22px;
+}
+.admin-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 20px 0;
+}
+.field-hint {
+  font-size: 13px;
+  line-height: 1.6;
+  font-weight: 400;
+  color: var(--muted);
+}
+.admin-actions {
+  margin-top: 24px;
+}
+.admin-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.admin-table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 15px;
+}
+.admin-table caption {
+  text-align: left;
+  padding: 16px;
+  color: var(--muted);
+}
+.admin-table th,
+.admin-table td {
+  padding: 16px;
+  border-top: 1px solid var(--border);
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+.admin-table thead th {
+  background: var(--hover);
+  font-weight: 650;
+}
+.admin-table tbody th {
+  font-weight: 600;
+}
+.admin-row-actions {
+  min-width: 126px;
+}
+.admin-row-actions button {
+  padding: 9px 12px;
+}
+.account-active {
+  color: #275b35;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.account-inactive {
+  color: #705a43;
+  white-space: nowrap;
+}
+.admin-pagination {
+  justify-content: flex-end;
+  margin-top: 20px;
+  font-size: 14px;
+}
+.admin-empty {
+  padding: 30px 0;
+  color: var(--muted);
+}
+.admin-notice {
+  border-left: 4px solid var(--accent);
+  padding: 12px 18px;
+  background: var(--surface);
+  line-height: 1.6;
+}
+.employee-picker {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin: 20px 0;
+  padding: 16px;
+}
+.employee-picker legend {
+  padding: 0 8px;
+  font-weight: 600;
+}
+.employee-results {
+  padding: 0;
+  list-style: none;
+  margin: 12px 0;
+}
+.employee-results label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 12px 0;
+  cursor: pointer;
+  font-weight: 400;
+}
+.employee-results input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+@media (max-width: 760px) {
+  .admin-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .admin-editor {
+    padding: 20px;
+  }
+  .admin-toolbar {
+    align-items: stretch;
+  }
+  .admin-toolbar label {
+    flex: 1 1 100%;
+  }
+  .admin-pagination {
+    justify-content: flex-start;
+  }
+}

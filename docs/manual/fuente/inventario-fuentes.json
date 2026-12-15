@@ -1,0 +1,354 @@
+{
+  "fecha": "2026-12-14",
+  "proyecto": "C:\\Users\\matia\\OneDrive\\Desktop\\Proyecto Juan\\del-sol",
+  "archivos_ausentes": [
+    "README.md",
+    "package.json",
+    "package-lock.json",
+    ".gitignore",
+    ".git/HEAD",
+    ".git/config"
+  ],
+  "fuentes": [
+    {
+      "archivo": "apps/backend/package.json",
+      "bytes": 1217,
+      "sha256": "87ff240e79465cd406312fcf402bcbd42116ae82a0436bdb1ccba5b882703c45"
+    },
+    {
+      "archivo": "apps/backend/scripts/admin-input.mjs",
+      "bytes": 691,
+      "sha256": "3b0f0b71c7062e495408ee0dfeb357af7d70a17063ad0fb4e69a96425ca18439"
+    },
+    {
+      "archivo": "apps/backend/scripts/create-admin.mjs",
+      "bytes": 3677,
+      "sha256": "16258982bbe5eafec02969692c3235c67cc6a84c10b8aa662c2afaf658ff5084"
+    },
+    {
+      "archivo": "apps/backend/scripts/reset-password-core.mjs",
+      "bytes": 1119,
+      "sha256": "2a28b4aef2de47ca3c768e205528912f114048a9adc2afee712fe0ebea4b2e4e"
+    },
+    {
+      "archivo": "apps/backend/scripts/reset-password.mjs",
+      "bytes": 2246,
+      "sha256": "e055ee556ed78045bf469a28de3c60205545bf48446f31b250c2907910d02bb2"
+    },
+    {
+      "archivo": "apps/backend/src/administration/administration.module.ts",
+      "bytes": 560,
+      "sha256": "d4a5fbc161c3368a60cc666abdcc1de9d214e7b1a6e3cea171947a052cf19a2b"
+    },
+    {
+      "archivo": "apps/backend/src/administration/administration.repository.ts",
+      "bytes": 9149,
+      "sha256": "6fbab0325ac9d7aa76f66a6d92e3dea873ace7e427c88e938d3c42b876aa9943"
+    },
+    {
+      "archivo": "apps/backend/src/administration/api-models.ts",
+      "bytes": 1639,
+      "sha256": "ff6cd39dd132822fc0cd6407e9f808c4efbd572e301032a209a3f0b148a0e9a9"
+    },
+    {
+      "archivo": "apps/backend/src/administration/no-store.interceptor.ts",
+      "bytes": 535,
+      "sha256": "b0bc565f14e7fca56c71b9b2f04fac19d2de2de6fa47856ce5dfcbe282cf7224"
+    },
+    {
+      "archivo": "apps/backend/src/administration/validation.ts",
+      "bytes": 4866,
+      "sha256": "0d3e27168aeec093d73616e67b7a18f31a5059cf921a87fc47a311738dfacbc4"
+    },
+    {
+      "archivo": "apps/backend/src/app.module.ts",
+      "bytes": 751,
+      "sha256": "d3262357e04e18a872d8466aab9f8d9bf00226c63c47f9371e4943b8298ad0e3"
+    },
+    {
+      "archivo": "apps/backend/src/auth/auth.controller.ts",
+      "bytes": 3497,
+      "sha256": "d940dc0032625f4dd3326d8daf236d4ff7f389b71b409b08cee7dd6a198f7bfd"
+    },
+    {
+      "archivo": "apps/backend/src/auth/auth.guard.ts",
+      "bytes": 2044,
+      "sha256": "de52d05e434645b7587ef64f7a3ff4a943c22ad42be551481a8d0f5b653f5450"
+    },
+    {
+      "archivo": "apps/backend/src/auth/auth.module.ts",
+      "bytes": 702,
+      "sha256": "693c08d68aba48046ddaca206b883502ade4b48b1a968bf9c5e138353c33658a"
+    },
+    {
+      "archivo": "apps/backend/src/auth/auth.service.ts",
+      "bytes": 4220,
+      "sha256": "000ee826378c0125a7bd00a760a839f889bb08855831d550755b6258aac63653"
+    },
+    {
+      "archivo": "apps/backend/src/auth/roles.ts",
+      "bytes": 489,
+      "sha256": "ee841e29b806c90a9bd352c925a27a90e126a1cff79b64758f153a1b76a2128b"
+    },
+    {
+      "archivo": "apps/backend/src/auth/session-policy.ts",
+      "bytes": 356,
+      "sha256": "2c4b8002bdaaee3cddceaac85632f0e057decebf49ffbef21ba0b8afd4d8cafe"
+    },
+    {
+      "archivo": "apps/backend/src/config/swagger.config.ts",
+      "bytes": 832,
+      "sha256": "aa84b6a0e13fc1dd61a89b125bfab314d4dae206d01c08e61b001cedac52f653"
+    },
+    {
+      "archivo": "apps/backend/src/database/database.module.ts",
+      "bytes": 341,
+      "sha256": "1699159428e4ba7c9c69c217282bf1486f23ec6c0b27e5c0fdba39decce0bc6c"
+    },
+    {
+      "archivo": "apps/backend/src/database/database.service.ts",
+      "bytes": 1608,
+      "sha256": "0acb8fdce62afa8735eb59ac02fca1e357d4449fae514f6ffbc6c563d763dfcb"
+    },
+    {
+      "archivo": "apps/backend/src/employees/employees.controller.ts",
+      "bytes": 2089,
+      "sha256": "63db322e9bd99c37af982f367e5c5b17e42405a2cde498ec43afc96ec01d2916"
+    },
+    {
+      "archivo": "apps/backend/src/employees/employees.module.ts",
+      "bytes": 449,
+      "sha256": "0a8d0f6fd7affd846226eb1cb97d1271ecc5d9ddc06103709e2f09a4521f7f46"
+    },
+    {
+      "archivo": "apps/backend/src/employees/employees.service.ts",
+      "bytes": 1163,
+      "sha256": "ff77226b18f8912fcacc360e5843367ae60d421ce39fcf533580e97c4fa0ac0b"
+    },
+    {
+      "archivo": "apps/backend/src/health/health.controller.ts",
+      "bytes": 1342,
+      "sha256": "1e067ecb6b0ff550de8cd79abf5e549bcfeb2ee939f7569d7a1b1bac3c3eea3c"
+    },
+    {
+      "archivo": "apps/backend/src/health/health.module.ts",
+      "bytes": 319,
+      "sha256": "566177735a4f2437fede8d3ba98aa0fbe4add34dfb763081f460380349ee8f5c"
+    },
+    {
+      "archivo": "apps/backend/src/main.ts",
+      "bytes": 1137,
+      "sha256": "62c5a7e8af4c7d3e93a043c7e6a101e598a082a60c86d48ad646467d86a7e653"
+    },
+    {
+      "archivo": "apps/backend/src/middlewares/cors.middleware.ts",
+      "bytes": 571,
+      "sha256": "fbd12561097fd061279580b4d6cb1c156ec8872e4c971ef23c91020a4481c94e"
+    },
+    {
+      "archivo": "apps/backend/src/middlewares/setup-middlewares.ts",
+      "bytes": 429,
+      "sha256": "f5cab3656d425c0792b230568720683482e58bb242819914af0838d7fd846be0"
+    },
+    {
+      "archivo": "apps/backend/src/users/users.controller.ts",
+      "bytes": 3350,
+      "sha256": "4d3a68c57d0a31e9b8c10b3beb0ad708cd31286811ed59d658d83d851f520264"
+    },
+    {
+      "archivo": "apps/backend/src/users/users.module.ts",
+      "bytes": 475,
+      "sha256": "a6f3502a76a13a100d5dff0435392da9a75fc82f7066ea4fae911891c3833eed"
+    },
+    {
+      "archivo": "apps/backend/src/users/users.service.ts",
+      "bytes": 4124,
+      "sha256": "55a66b42e54a4431ca46b70ffd5ae448f90bb13d672e555406f74a0f347d4ad1"
+    },
+    {
+      "archivo": "apps/backend/test/admin-input.test.mjs",
+      "bytes": 802,
+      "sha256": "7c062bb345d11e6d1f53a61131c7fc1394c7725be63c7401830bb4a40294728e"
+    },
+    {
+      "archivo": "apps/backend/test/administration.integration.test.mjs",
+      "bytes": 11674,
+      "sha256": "11016e79894cd9f919d41acc892046590a1d33959a65e5d9473b99a2a525b909"
+    },
+    {
+      "archivo": "apps/backend/test/administration.rules.test.mjs",
+      "bytes": 3312,
+      "sha256": "c221bc00869279f24f7c3cfe2d455fedf9cfce76ae9cd8ce86132ab6981798ba"
+    },
+    {
+      "archivo": "apps/backend/test/auth.integration.test.mjs",
+      "bytes": 7163,
+      "sha256": "43f6abc51d4f658f38f6c4896335c8035abc00b2c2ff82e3ef21d93ea988d8cb"
+    },
+    {
+      "archivo": "apps/backend/test/reset-password.test.mjs",
+      "bytes": 1840,
+      "sha256": "9cc848061febe0500d6876e8d563b86a5fac292a4316692a65c34e8257c32dca"
+    },
+    {
+      "archivo": "apps/backend/tsconfig.json",
+      "bytes": 336,
+      "sha256": "50fcefacc854f6dcb8393425fd1724cf1c2459823c30970b02e06ba2d2d382de"
+    },
+    {
+      "archivo": "apps/frontend/package.json",
+      "bytes": 505,
+      "sha256": "e2a23a3dbc6707eb369d4db25bc2e43296d718965edc4bfacf0674627adcb21e"
+    },
+    {
+      "archivo": "apps/frontend/src/administration/AccountForm.tsx",
+      "bytes": 6184,
+      "sha256": "e889f76f2fa398cfdce1595f911e84d12a8fc92b81c6d436a9cc4aa528f8f521"
+    },
+    {
+      "archivo": "apps/frontend/src/administration/administration.css",
+      "bytes": 4181,
+      "sha256": "69ef8ab15313ac420d9313116aba7afe60b13dd81e936a047a1c3e0997bdbf68"
+    },
+    {
+      "archivo": "apps/frontend/src/administration/AdministrationPage.tsx",
+      "bytes": 16120,
+      "sha256": "b5b9f6fde361cbd1568e274746a5292381c325d5262aa88672e87ae6c80a3768"
+    },
+    {
+      "archivo": "apps/frontend/src/administration/api.ts",
+      "bytes": 701,
+      "sha256": "b32329f49353e96227e5cbbdc231e9ecef87591eded35e3e3c0d30f356398dac"
+    },
+    {
+      "archivo": "apps/frontend/src/administration/EmployeeFields.tsx",
+      "bytes": 1801,
+      "sha256": "f843a43b14f89a07e9fd4e63c76895cb6e9333d4b8f22e729cc473a6b5bae78d"
+    },
+    {
+      "archivo": "apps/frontend/src/administration/EmployeeForm.tsx",
+      "bytes": 2073,
+      "sha256": "e322caa422738c35d2169b549eedc9995194b17ceb2d79791536607e866dc866"
+    },
+    {
+      "archivo": "apps/frontend/src/administration/EmployeePicker.tsx",
+      "bytes": 3243,
+      "sha256": "08969d2238ab01781561a04613ecb5ad2e839ad6a604c832c4a56469b1b5a4a8"
+    },
+    {
+      "archivo": "apps/frontend/src/administration/PasswordForm.tsx",
+      "bytes": 2871,
+      "sha256": "803b7617ad5cf2bca19f57c71d84d1f022cacc507fc877cf148855dc5135f51e"
+    },
+    {
+      "archivo": "apps/frontend/src/auth/AuthApp.tsx",
+      "bytes": 7979,
+      "sha256": "98d6fdd4334347e8395922ffc79c699d581cbac675f8c2d96b04e8c18c015590"
+    },
+    {
+      "archivo": "apps/frontend/src/main.tsx",
+      "bytes": 455,
+      "sha256": "a6d8e74859b3de9c801e90a5e3977c6a93f0700469b8cd04485b13a6b046df31"
+    },
+    {
+      "archivo": "apps/frontend/src/pages/home-options.ts",
+      "bytes": 1432,
+      "sha256": "abe0a609d1b6794db8ecdc25a0de5ed623292228b9bfc840fb173b5d467c077c"
+    },
+    {
+      "archivo": "apps/frontend/src/pages/HomePage.tsx",
+      "bytes": 5513,
+      "sha256": "dd44b1df7f39a6bee73d7c0c329659b21e0e4151b96cb7e3ddb22381524d89db"
+    },
+    {
+      "archivo": "apps/frontend/src/styles.css",
+      "bytes": 5731,
+      "sha256": "1580ecae2643d4731f393c80ac2de7ea91c153c1951f167cf4db6cd8e4128e15"
+    },
+    {
+      "archivo": "apps/frontend/src/vite-env.d.ts",
+      "bytes": 158,
+      "sha256": "900058d993c2a8e658bdc9b69a4906aa29c729ffea9d246b28b126e324f8c560"
+    },
+    {
+      "archivo": "apps/frontend/tsconfig.json",
+      "bytes": 318,
+      "sha256": "99712f91b10022d751e418e5adc70e2fcdfa020f34faec30be87b36eb54fccf8"
+    },
+    {
+      "archivo": "apps/frontend/vite.config.ts",
+      "bytes": 486,
+      "sha256": "42f3e6d114d557c188aafb2d38a5e22e42003c4c86e12c010d3a600a91d4c8e3"
+    },
+    {
+      "archivo": "database/migrations/001_identity.sql",
+      "bytes": 2805,
+      "sha256": "6ad4daa977dcff39bb919b8c6dd892ab0f9b3521cbc236543841965a81c97189"
+    },
+    {
+      "archivo": "database/migrations/002_sessions.sql",
+      "bytes": 681,
+      "sha256": "352b695db33ee66f80da178fb92e31d0a3a1bb58a6835ff58ba5f7f28fffb105"
+    },
+    {
+      "archivo": "database/migrations/003_original_identity.sql",
+      "bytes": 4957,
+      "sha256": "a79636ff5429fd5f295b236c8fb1336ae7343a37c7f559ec17ce72af535e7abd"
+    },
+    {
+      "archivo": "database/migrations/004_remove_legacy.sql",
+      "bytes": 772,
+      "sha256": "25911f1b48ef89beb50b7bcce7e2035209b8ed7b3a08d036c39b7c124b781a3f"
+    },
+    {
+      "archivo": "database/README.md",
+      "bytes": 3847,
+      "sha256": "423fa491fd5b5a3eed455a522783b4c6b8cdf80b5c722aa6ec3b01f71640230b"
+    },
+    {
+      "archivo": "database/setup-development.sql",
+      "bytes": 867,
+      "sha256": "adb6223287e42134d3ccab6de7499b4cc3c5c12e8fb722f42146f6dad8fcb3c5"
+    },
+    {
+      "archivo": "database/setup-fresh-development.sql",
+      "bytes": 3204,
+      "sha256": "a71deba96ebcd31682422069971449a6680ce14171e1b7b5b8a573fee686d90b"
+    },
+    {
+      "archivo": "docs/ESTADO.md",
+      "bytes": 7846,
+      "sha256": "93f96fda29b6501ff57ed08dd548233936c1a623e4adb490a66fff2b2d9536ae"
+    },
+    {
+      "archivo": "docs/LOGIN.md",
+      "bytes": 4677,
+      "sha256": "ffa8d20e9ca64651912eaf3e8ef31a7cda6aebd2cde7c27c1c04718bb7c4eded"
+    },
+    {
+      "archivo": "docs/MIDDLEWARES.md",
+      "bytes": 1007,
+      "sha256": "d2cdcf80d1ece980b466fb0f0f8a2d9fcea640f574f909362ab4238d3a3ecf64"
+    },
+    {
+      "archivo": "docs/MODELO-ORIGINAL.md",
+      "bytes": 3192,
+      "sha256": "546fc7fbd2543ada7573e67704367c2146fb071f2d0cf3eb10372db1284208b4"
+    },
+    {
+      "archivo": "docs/PREPARACION.md",
+      "bytes": 6104,
+      "sha256": "0f17352f8f402f916a988f921b5b5fe70daff210c75f40142e8bd3ea5fe7bf77"
+    },
+    {
+      "archivo": "docs/SEGURIDAD.md",
+      "bytes": 1153,
+      "sha256": "d0dfb44cfe35d2ebf72b075ed17805551f9a436b77d5f093170aee0246542dd5"
+    },
+    {
+      "archivo": "docs/USUARIOS-EMPLEADOS.md",
+      "bytes": 10319,
+      "sha256": "39f2451866ff6c6d3e90b45eb16f4231ac64788b39d147cc8b43370615035357"
+    }
+  ]
+}

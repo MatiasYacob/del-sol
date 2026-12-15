@@ -1,5 +1,13 @@
 # Base de datos
 
+## Instalación nueva en una base vacía
+
+Para un servidor de pruebas nuevo, ejecutar `setup-fresh-development.sql` desde Workbench con una cuenta administradora. Crea del_sol_dev y directamente las cinco tablas del modelo vigente, con los tres roles iniciales. No crea usuarios ni empleados y rechaza una base que ya contenga tablas.
+
+Este camino sustituye las migraciones históricas 001 a 004 para instalaciones nuevas. No ejecutar esa secuencia después del script limpio. Las bases anteriores siguen necesitando evaluar sus migraciones individualmente. El DDL no es atómico: ante un fallo parcial revisar el estado antes de reintentar.
+
+Después preparar un usuario MySQL con permisos de datos sobre del_sol_dev, guardar sus credenciales en apps/backend/.env y verificar /api/health/database. Crear el administrador de la aplicación con `npm run create-admin` desde apps/backend. La cuenta MySQL y la cuenta del sistema son distintas.
+
 ## Conexión desde NestJS
 
 El módulo `apps/backend/src/database` administra un pool mysql2 de hasta cinco conexiones. Lee DB_HOST, DB_PORT, DB_NAME, DB_USER y DB_PASSWORD del archivo local `apps/backend/.env`. No sincroniza ni crea tablas al arrancar.

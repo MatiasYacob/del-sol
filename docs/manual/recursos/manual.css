@@ -1,0 +1,66 @@
+:root { color-scheme: light; --paper:#fffcf7; --ink:#292723; --muted:#696257; --accent:#f2b544; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; scroll-padding-top:24px; }
+body { margin:0; font-family:"Segoe UI",Arial,sans-serif; color:var(--ink); background:#f7f5f0; font-size:16px; line-height:1.65; }
+nav { position:fixed; inset:0 auto 0 0; width:310px; padding:28px 20px; background:#fff; border-right:1px solid #ded8cd; overflow:auto; }
+nav a { display:block; text-decoration:none; color:#34312b; line-height:1.4; padding:8px 10px; border-radius:5px; }
+nav a:hover { background:#f3ede2; }
+nav .nav-brand { font-weight:700; margin-bottom:22px; border-bottom:4px solid #f2b544; border-radius:0; }
+nav .nav-level-2 { font-weight:650; margin-top:10px; }
+nav .nav-level-3 { font-size:13px; padding-left:20px; color:#625b50; }
+nav a[hidden] { display:none; }
+nav label { display:block; font-size:13px; margin-bottom:6px; }
+nav input { width:100%; font:inherit; padding:10px; border:1px solid #c7bfae; border-radius:6px; margin-bottom:16px; }
+main { max-width:1110px; margin-left:310px; padding:48px 60px 80px; }
+h1,h2,h3 { color:#000; line-height:1.25; font-weight:650; }
+h1 { font-size:46px; letter-spacing:-1.5px; margin:36px 0 20px; }
+h2 { font-size:30px; margin:0 0 30px; letter-spacing:-.5px; }
+h3 { font-size:20px; margin:30px 0 14px; }
+p { margin:0 0 16px; orphans:3; widows:3; }
+.cover { margin-bottom:56px; padding:20px 0 35px; }
+.cover img { width:112px; height:112px; object-fit:contain; background:black; border-radius:10px; }
+.cover p:nth-of-type(1) { font-size:22px; line-height:1.45; }
+.cover p:nth-of-type(2) { color:#696257; font-size:14px; margin:24px 0; }
+.contents { margin:0 0 64px; }
+.contents-list { list-style:none; padding:0; }
+.contents-list li { display:flex; gap:10px; justify-content:space-between; padding:7px 0; }
+.contents a { color:#593e18; text-decoration:none; }
+.chapter { border-top:1px solid #ded8cd; padding-top:44px; margin-bottom:70px; }
+table { width:100%; border-collapse:collapse; margin:22px 0 26px; font-size:14px; line-height:1.45; }
+th,td { padding:11px 12px; border:1px solid #d9d9d9; text-align:left; vertical-align:middle; overflow-wrap:anywhere; }
+th { background:#e8e8e8; color:#000; font-weight:650; }
+tr { break-inside:avoid; }
+thead { display:table-header-group; }
+pre { margin:20px 0 24px; padding:16px; border:1px solid #d9d9d9; background:#fff; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.45; font-size:13px; }
+code { font-family:Consolas,"Courier New",monospace; }
+li { padding-bottom:7px; }
+a:focus-visible,input:focus-visible { outline:3px solid #946018; outline-offset:3px; }
+@media(max-width:1000px) { nav { width:250px; } main { margin-left:250px; padding:30px; } }
+@media(max-width:700px) { nav { position:static; width:auto; max-height:340px; border-bottom:1px solid #ded8cd; } main { margin-left:0; padding:28px 20px; } h1 { font-size:34px; } h2 { font-size:25px; } table { font-size:12px; } th,td { padding:8px; } }
+@page { size:Letter; margin:20mm 18mm 20mm; }
+@media print {
+  html { scroll-behavior:auto; }
+  body { font-size:10.5pt; line-height:1.48; background:white; color:#111; }
+  nav { display:none; }
+  main { margin:0; padding:0; max-width:none; }
+  h1 { font-size:30pt; margin-top:28pt; letter-spacing:-.8pt; }
+  h2 { font-size:21pt; margin:0 0 20pt; }
+  h3 { font-size:13pt; margin:18pt 0 9pt; }
+  h1,h2,h3 { break-after:avoid-page; }
+  p { margin-bottom:9pt; }
+  .cover { break-after:page; margin:0; padding-top:36pt; }
+  .cover img { width:85pt; height:85pt; }
+  .cover p:nth-of-type(1) { font-size:16pt; }
+  .cover p:nth-of-type(2) { font-size:10pt; margin:24pt 0; }
+  .contents { break-after:page; margin:0; }
+  .contents-list { font-size:11pt; }
+  .contents-list li { padding:5pt 0; }
+  .contents p { font-size:9pt; color:#555; margin-top:14pt; }
+  .chapter { break-before:auto; margin:26pt 0 0; padding:0; border:0; }
+  table { font-size:9pt; margin:12pt 0 15pt; line-height:1.35; }
+  th,td { padding:7pt; }
+  pre { font-size:8.5pt; line-height:1.4; padding:9pt; margin:12pt 0; break-inside:avoid; }
+  li { padding-bottom:5pt; }
+  a { color:inherit; text-decoration:none; }
+}
+code { overflow-wrap:anywhere; }

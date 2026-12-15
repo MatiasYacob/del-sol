@@ -1,0 +1,1046 @@
+# Manual técnico del sistema Del Sol
+
+Arquitectura por capas, tecnologías y procedimientos de mantenimiento
+
+Edición 1.2 didáctica integrada · 14 de diciembre de 2026
+
+Este manual permite comprender, mantener y continuar el sistema de gestión de Distribuidora Del Sol. Describe autenticación, administración de usuarios y empleados, conexión MySQL, interfaz y relación con los modelos académicos de 2026. Explica las decisiones tomadas y establece los límites que deben respetarse al incorporar operaciones comerciales. La edición 1.2 integra el módulo de identidad en el cuerpo del manual; no requiere consultar un anexo separado.
+
+El sistema está en desarrollo. Están implementados el login, las sesiones, el menú y la gestión de usuarios, empleados y roles. Ventas, productos, stock, caja y los demás módulos comerciales todavía están pendientes. El manual cubre el alcance identificado distinguiendo funciones existentes y futuras; no es una certificación de una aplicación comercial terminada.
+
+Lectores previstos: integrantes del proyecto, docentes, desarrolladores que se incorporen y responsables de mantenimiento. Para operar una venta o administrar stock será necesario ampliar los capítulos correspondientes cuando esas funciones estén implementadas.
+
+## 1 Alcance y estado del sistema
+
+### 1.1 Problema que se busca resolver
+
+Distribuidora Del Sol necesita integrar la información de tres locales: productos, ventas minoristas y mayoristas, clientes, proveedores, stock y cuentas corrientes. El relevamiento describe registros distribuidos entre el sistema SIFAP, planillas y tareas manuales. Esa separación obliga a trasladar información y dificulta disponer de saldos y existencias coherentes.
+
+El objetivo del software es relacionar esas operaciones en una única solución de gestión. Una venta futura deberá poder generar su comprobante y producir los movimientos de mercadería, cobro o deuda que correspondan. Esta regla es un objetivo del diseño, no una función ya desarrollada.
+
+### 1.2 Fuente funcional y autoridad del modelo
+
+La referencia del proyecto es la carpeta TALLER 2026. Los antecedentes de 2019 no sustituyen las especificaciones de 2026. El informe aprobado, el diagrama de base de datos, el DER y los casos de uso deben consultarse antes de incorporar nuevas tablas o reglas de negocio.
+
+La aprobación del informe académico no acredita una aplicación terminada ni desplegada. Las decisiones de implementación deben mantener trazabilidad con ese material. Cuando el diagrama no precise un tipo o exista una necesidad técnica distinta, la diferencia debe explicarse y validarse antes de migrar datos.
+
+### 1.3 Matriz de avance
+
+| Área | Situación documentada | Límite actual |
+| --- | --- | --- |
+| Frontend | React, login, menú y formularios de identidad | Las opciones comerciales son vistas de preparación |
+| Backend | NestJS, salud, autenticación, usuarios, empleados y roles | No existen controladores de ventas, stock o caja |
+| Datos | Identidad del modelo original y sesiones | Resto del modelo de negocio pendiente |
+| Seguridad | Hash, cookie, CSRF, expiración y rol administrador | Permisos comerciales por operación pendientes |
+| Documentación | Swagger, SQL y archivos Markdown | Este manual amplía la explicación por capas |
+| Operación | Desarrollo local previsto | Sin despliegue productivo documentado |
+
+### 1.4 Incidencia local al cierre de esta edición
+
+La inspección del 14 de diciembre encontró el código de backend y frontend y sus manifiestos, pero no README.md, package.json, package-lock.json ni .gitignore en la raíz de del-sol. La carpeta .git está presente y vacía; Git no reconoce ese directorio como repositorio. No se ha determinado la causa y no corresponde atribuirla automáticamente a OneDrive.
+
+Por esta razón no se afirma que funcionen los comandos de la raíz ni que el árbol local esté sincronizado con GitHub. Sí se verificaron compilación y pruebas ejecutadas desde las carpetas de backend y frontend al implementar el módulo de identidad. Se documentan esos resultados por separado de la incidencia Git. Esta actualización del manual no modifica bases ni sustituye las comprobaciones de un despliegue productivo.
+
+## 2 Arquitectura general por capas
+
+### 2.1 Forma de la solución
+
+La implementación consta de una aplicación React para navegador, una API NestJS ejecutada en Node.js y una base MySQL. El backend es un monolito modular: los módulos conviven en un proceso, con dependencias explícitas y una base compartida. No se implementaron microservicios ni un bus de eventos.
+
+El frontend y el backend están separados en apps/frontend y apps/backend. Esa separación permite evolucionar interfaz y API conservando un contrato HTTP. A cambio, se deben coordinar puertos, origen permitido, cookies y formatos de respuesta. Compartir TypeScript no sincroniza automáticamente los contratos.
+
+### 2.2 Mapa de responsabilidades
+
+| Capa | Responsabilidad | Ejemplos presentes |
+| --- | --- | --- |
+| Presentación | Mostrar formularios, navegación y estados | AuthApp, HomePage, styles.css |
+| Transporte HTTP | Recibir solicitudes y devolver respuestas | AuthController, UsersController, EmployeesController y HealthController |
+| Aplicación | Coordinar reglas de autenticación e identidad | AuthService, UsersService, EmployeesService |
+| Acceso a datos | Administrar conexiones, consultas y transacciones | DatabaseService y AdministrationRepository |
+| Persistencia | Integridad, relaciones y almacenamiento | Usuario, Empleado, Rol, sesiones |
+| Transversal | Configuración, límites y descripción API | ConfigModule, ThrottlerGuard, Swagger |
+
+### 2.3 Recorrido de una solicitud
+
+```text
+Navegador y componentes React
+             |
+             | fetch /api/...
+             v
+Vite 5173 y proxy de desarrollo
+             |
+             v
+API NestJS 3000
+  límites -> guard -> controlador -> servicio
+                                      |
+                                      v
+                                pool mysql2
+                                      |
+                                      v
+                             MySQL del_sol_dev
+```
+
+Este recorrido describe desarrollo local. Vite es un servidor de herramientas de desarrollo, no el servidor productivo elegido. En producción aún se debe definir quién sirve los archivos estáticos, cómo se termina HTTPS y cómo se publica la API bajo el mismo sitio.
+
+### 2.4 Separación existente y evolución prevista
+
+AuthService conserva SQL además de la coordinación de autenticación. El módulo de administración sí separa controladores, servicios y AdministrationRepository. La arquitectura combina esas dos etapas de evolución; no debe describirse como una arquitectura hexagonal completa ni como una separación por repositorios de todo el backend.
+
+Al ampliar los módulos comerciales se seguirá la separación ya aplicada a identidad: controladores HTTP, servicios de reglas y repositorios de datos. Las reglas de ventas, stock y cuentas deberán conservar el modelo aprobado y evitar que un componente React decida por sí solo un saldo contable.
+
+## 3 Tecnologías y decisiones de selección
+
+### 3.1 Inventario verificable
+
+Las versiones siguientes provienen de los package.json de las aplicaciones. Son versiones declaradas en el proyecto, no recomendaciones de versiones actuales. El archivo de bloqueo de la raíz no está disponible en esta inspección, por lo que no se certifica la resolución exacta de todas las dependencias transitivas.
+
+| Tecnología | Versión declarada | Uso concreto |
+| --- | --- | --- |
+| TypeScript | 5.9.3 | Tipado y compilación de ambas aplicaciones |
+| React y React DOM | 19.3.1 | Presentación y estado del navegador |
+| Vite | 8.3.4 | Desarrollo y construcción del frontend |
+| Plugin React de Vite | 6.1.2 | Integración de React con Vite |
+| NestJS common, core y Express | 12.1.3 | Estructura de API y servidor HTTP |
+| Config de NestJS | 12.0.1 | Variables de entorno |
+| Swagger de NestJS | 12.0.2 | Especificación OpenAPI e interfaz |
+| Throttler de NestJS | 6.7.1 | Límites de solicitudes |
+| mysql2 | 3.24.6 | Conexiones y consultas a MySQL |
+| argon2 | 0.45.1 | Hash y verificación de contraseñas |
+| cookie | 0.7.2 | Lectura de la cookie recibida |
+
+### 3.2 Por qué TypeScript y NestJS
+
+Se eligió TypeScript considerando la experiencia del desarrollador con Java, JavaScript, Python y TypeScript. Usar el mismo lenguaje en interfaz y backend reduce el cambio de contexto y facilita expresar los formatos de datos. Sigue siendo necesario validar entradas durante la ejecución: los tipos de TypeScript no validan por sí solos un JSON enviado por un cliente.
+
+NestJS organiza controladores, servicios, módulos e inyección de dependencias. Esa estructura permite sustituir una dependencia en una prueba y mantener el arranque separado de la configuración de Swagger. El costo es aprender decoradores, el contenedor de dependencias y la secuencia de ejecución de guards.
+
+### 3.3 Por qué React y Vite
+
+React mantiene el estado de login, la selección del menú y los mensajes de error. Vite sirve los módulos durante desarrollo y produce HTML, CSS y JavaScript compilados. No administra contraseñas ni decide si una sesión es válida; esas responsabilidades pertenecen al backend.
+
+La vista utiliza CSS convencional con variables de color y media queries. Tailwind fue considerado, pero no está instalado ni importado en el frontend inspeccionado. Tampoco se encontraron un router de navegación o una biblioteca de estado global; la selección del módulo permanece en memoria del componente.
+
+### 3.4 MySQL y acceso directo
+
+MySQL es un requisito del proyecto. La base de desarrollo se denomina del_sol_dev. Las verificaciones anteriores identificaron MySQL Community Server 8.0.45; esa versión corresponde al servidor probado en octubre, no a una comprobación realizada para esta edición.
+
+El acceso actual usa mysql2 directamente. No están implementados Prisma ni TypeORM. Esto permite ver las consultas y conservar los nombres del modelo, pero obliga a mantener manualmente el mapeo de resultados, las transacciones y las migraciones. La selección de un ORM sigue pendiente y no justifica alterar automáticamente el modelo aprobado.
+
+### 3.5 Cómo leer los ejemplos
+
+Esta guía recorre las tecnologías desde el navegador hasta la base. Los fragmentos pertenecen al proyecto inspeccionado y no contienen credenciales. Los ejemplos de este capítulo son de lectura: no hace falta copiarlos para iniciar el sistema.
+
+Origen: `apps/backend/src/main.ts`. Fragmento real; se omiten partes del archivo que no intervienen en la explicación. No reemplaza el archivo completo.
+
+```typescript
+const app = await NestFactory.create(AppModule);
+const config = app.get(ConfigService);
+```
+
+`const` declara una referencia que no se reasigna. `await` espera el resultado de una operación asíncrona dentro de una función `async`. `app` es la instancia de la aplicación NestJS: permite registrar configuración, rutas y escucha HTTP. `ConfigService` se obtiene del contenedor de dependencias. Las palabras entre comillas son valores de texto; los nombres fuera de comillas son referencias del programa. Los comentarios con #==========# solo ordenan la lectura y no cambian la ejecución.
+
+### 3.6 TypeScript: contratos y tipos
+
+TypeScript agrega comprobaciones durante el desarrollo sobre JavaScript. En el frontend describe los datos que llegan de la API para que componentes y formularios usen nombres consistentes.
+
+Origen: `apps/frontend/src/administration/api.ts`. Fragmento real; se omiten partes del archivo que no intervienen en la explicación. No reemplaza el archivo completo.
+
+```typescript
+export interface Employee {
+  id: number;
+  name: string;
+  surname: string;
+  document: number | null;
+  phone: string | null;
+}
+```
+
+`interface Employee` define la forma esperada de un empleado. `id` es numérico; `name` y `surname` son texto. La unión `number | null` admite un documento numérico o la ausencia del dato. `export` permite importar el contrato desde otros archivos. Si un componente intenta usar un campo inexistente, el compilador puede detectarlo. Los tipos se eliminan al producir JavaScript: un JSON recibido por HTTP sigue necesitando validación en ejecución. Esta interfaz tampoco crea una tabla SQL.
+
+### 3.7 React y JSX: construir la pantalla
+
+React organiza la interfaz en componentes. JSX permite expresar elementos de la pantalla dentro de TypeScript en archivos .tsx. EmployeeFields reutiliza los campos del empleado en distintos formularios.
+
+Origen: `apps/frontend/src/administration/EmployeeFields.tsx`. Fragmento real; se omiten partes del archivo que no intervienen en la explicación. No reemplaza el archivo completo.
+
+```tsx
+<label htmlFor={`${prefix}-name`}>
+  Nombre
+  <input
+    id={`${prefix}-name`}
+    name="name"
+    required
+    maxLength={50}
+    defaultValue={employee?.name}
+    autoComplete="given-name"
+  />
+</label>
+```
+
+`label` nombra el campo y `htmlFor` apunta al mismo identificador del `input`, facilitando su uso con teclado y lectores de pantalla. `${prefix}` permite construir identificadores diferentes al reutilizar el componente. Las llaves insertan valores de JavaScript en JSX. `employee?.name` lee el nombre solo cuando existe un empleado; `defaultValue` inicializa el input. `required` y `maxLength` ayudan al usuario, pero no sustituyen las validaciones del backend. React DOM monta los componentes en el documento del navegador.
+
+### 3.8 CSS: paleta y estilos compartidos
+
+El proyecto utiliza CSS convencional para mantener una paleta arena y ámbar. Las variables evitan repetir colores por toda la interfaz.
+
+Origen: `apps/frontend/src/styles.css`. Fragmento real; se omiten partes del archivo que no intervienen en la explicación. No reemplaza el archivo completo.
+
+```css
+:root {
+  --background: #F7F5F0;
+  --surface: #FFFCF7;
+  --text: #292723;
+  --muted: #696257;
+  --border: #DED8CD;
+  --accent: #F2B544;
+  --hover: #F3EDE2;
+  --focus: #946018;
+}
+```
+
+El fragmento muestra las variables iniciales de la regla :root; el archivo continúa con tipografía y otras propiedades. Un color como #F7F5F0 es un valor hexadecimal. `--background` representa el fondo, `--surface` las superficies y `--accent` el acento. Una regla puede reutilizarlas con `background: var(--surface)`. Cambiar una variable actualiza todos los elementos que la consumen. Los estilos del proyecto también definen tamaños mínimos de botones, foco visible y adaptación a pantallas pequeñas. Tailwind no está instalado en el frontend inspeccionado.
+
+### 3.9 Vite: desarrollo y proxy de la API
+
+Vite sirve el frontend durante el desarrollo y genera sus archivos de distribución al compilar. El plugin de React integra sus herramientas de transformación y actualización.
+
+Origen: `apps/frontend/vite.config.ts`. Fragmento real; se omiten partes del archivo que no intervienen en la explicación. No reemplaza el archivo completo.
+
+```typescript
+export default defineConfig({
+  // Habilita la integración de React durante desarrollo y compilación.
+  plugins: [react()],
+
+  // Conserva el puerto previsto para evitar cambiar la URL sin advertencia.
+  server: {
+    port: 5173,
+    strictPort: true,
+    proxy: { '/api': 'http://127.0.0.1:3000' },
+  },
+});
+```
+
+`plugins: [react()]` activa la integración de React. `port: 5173` fija el puerto previsto y `strictPort` hace que falle si está ocupado en lugar de elegir otro silenciosamente. El proxy reenvía las solicitudes que empiezan con /api al backend del puerto 3000. Por ejemplo, una petición del frontend a /api/usuarios llega a NestJS sin escribir la dirección del backend en cada componente. Es una configuración de desarrollo; el despliegue deberá definir cómo servir el frontend y enrutar la API.
+
+### 3.10 Node.js y npm: ejecutar y compilar
+
+Node.js ejecuta el JavaScript del backend fuera del navegador. npm organiza dependencias y comandos definidos en package.json. TypeScript debe compilarse antes de ejecutar dist/main.js.
+
+Origen: `apps/backend/package.json`. Fragmento real; se omiten partes del archivo que no intervienen en la explicación. No reemplaza el archivo completo.
+
+```json
+"build": "tsc -p tsconfig.json",
+"start": "node dist/main.js",
+"typecheck": "tsc --noEmit",
+"test": "npm run build && node --test test/*.test.mjs"
+```
+
+Estas entradas son un extracto del objeto scripts, no un archivo JSON completo. `build` usa la configuración del compilador; `start` ejecuta el resultado; `typecheck` revisa tipos sin emitir archivos. `test` compila y solo después ejecuta las pruebas: && evita el segundo paso si falla el primero. Desde apps/backend se invocan con npm run build, npm run start y npm test. En frontend, build revisa tipos y luego llama a vite build. La versión de Node instalada no se fija en estos fragmentos; no debe confundirse con la versión de una dependencia.
+
+### 3.11 NestJS: módulos e inyección de dependencias
+
+NestJS organiza el backend mediante módulos, controladores y servicios. Un servicio recibe sus dependencias por el constructor para poder usarlas sin crearlas manualmente en cada operación.
+
+Origen: `apps/backend/src/users/users.service.ts`. Fragmento real; se omiten partes del archivo que no intervienen en la explicación. No reemplaza el archivo completo.
+
+```typescript
+@Injectable()
+export class UsersService {
+  constructor(private readonly repository: AdministrationRepository) {}
+
+  list(query: Record<string, unknown>) {
+    return this.repository.users(listQuery(query));
+  }
+}
+```
+
+El fragmento muestra el inicio de UsersService; se cierra la clase para facilitar la lectura. `@Injectable()` permite que NestJS gestione su creación. El constructor recibe AdministrationRepository; `private readonly` crea una propiedad interna que no se reasigna. `listQuery` valida y normaliza la consulta antes de entregarla al repositorio. El servicio coordina reglas, mientras el repositorio escribe SQL. UsersModule registra estos componentes y AppModule importa el módulo. reflect-metadata aporta metadatos usados por NestJS para resolver las dependencias.
+
+### 3.12 HTTP y Swagger: una ruta y su documentación
+
+Un controlador convierte una solicitud HTTP en una llamada al servicio. Los decoradores de Swagger agregan descripción a OpenAPI, a partir de la cual se presenta la vista interactiva.
+
+Origen: `apps/backend/src/users/users.controller.ts`. Fragmento real; se omiten partes del archivo que no intervienen en la explicación. No reemplaza el archivo completo.
+
+```typescript
+@Get(":id")
+@ApiOperation({ summary: "Consultar usuario y empleado vinculado" })
+get(@Param("id") id: string) {
+  return this.users.get(id);
+}
+```
+
+Este método está dentro de un controlador con `@Controller("usuarios")`; el prefijo global api se configura en main.ts. La combinación produce GET /api/usuarios/:id. `@Param("id")` obtiene el identificador de la URL y el servicio se ocupa de validarlo. `@ApiOperation` describe la operación, pero no valida el identificador ni concede acceso. Los decoradores de clase exigen el rol administrador y documentan autenticación por cookie. La configuración separada en config/swagger.config.ts publica /api/docs y /api/docs-json. Swagger ayuda a comprender y probar el contrato; los guards aplican la seguridad.
+
+### 3.13 ConfigService y CORS: configuración del entorno
+
+La configuración cambia entre equipos sin modificar reglas de negocio. ConfigModule carga el entorno y ConfigService lo expone a los componentes. El middleware CORS declara qué origen puede usar respuestas desde el navegador.
+
+Origen: `apps/backend/src/middlewares/cors.middleware.ts`. Fragmento real; se omiten partes del archivo que no intervienen en la explicación. No reemplaza el archivo completo.
+
+```typescript
+app.enableCors({
+  origin: config.get<string>('FRONTEND_ORIGIN', 'http://localhost:5173'),
+  credentials: true,
+});
+```
+
+FRONTEND_ORIGIN debe coincidir con la dirección utilizada para abrir la interfaz. El segundo argumento de get es el valor predeterminado cuando la variable no está definida. `credentials: true` habilita el uso de credenciales en las respuestas CORS pertinentes. localhost y 127.0.0.1 son orígenes distintos. El guard también comprueba el origen de las escrituras y su token CSRF: CORS por sí solo no autentica. La conexión SQL lee DB_HOST, DB_PORT, DB_NAME, DB_USER y DB_PASSWORD; los valores privados pertenecen al .env y no a este manual.
+
+### 3.14 MySQL y SQL: relaciones del modelo original
+
+MySQL persiste la información y verifica relaciones mediante claves foráneas. El instalador limpio define las tablas del modelo de 2026. Este fragmento muestra dos restricciones dentro de CREATE TABLE Usuario.
+
+Origen: `database/setup-fresh-development.sql`. Fragmento real; se omiten partes del archivo que no intervienen en la explicación. No reemplaza el archivo completo.
+
+```sql
+CONSTRAINT fk_usuario_empleado FOREIGN KEY (Id_empleado) REFERENCES Empleado (Id),
+CONSTRAINT fk_usuario_rol FOREIGN KEY (Id_Rol) REFERENCES Rol (Id)
+```
+
+Una clave foránea relaciona Id_empleado con una fila de Empleado e Id_Rol con una fila de Rol. Para valores no nulos, la base rechaza referencias inexistentes. Cada usuario tiene una columna de rol; no se implementa una tabla de múltiples roles por cuenta. InnoDB soporta las transacciones y relaciones usadas por el módulo. El script completo incluye controles para una base vacía; estas dos líneas aisladas no son una instrucción SQL ejecutable. Consultar los capítulos de modelo y migraciones antes de cambiar el esquema.
+
+### 3.15 mysql2 y promesas: parámetros separados del SQL
+
+mysql2/promise permite enviar consultas y esperar sus resultados con await. El backend usa un pool compartido definido en DatabaseService y SQL explícito, sin un ORM.
+
+Origen: `apps/backend/src/auth/auth.service.ts`. Fragmento real; se omiten partes del archivo que no intervienen en la explicación. No reemplaza el archivo completo.
+
+```typescript
+const [users] = await this.db.pool.execute<RowDataPacket[]>(
+  "SELECT CAST(u.Id AS CHAR) AS id, u.Contraseña AS password_hash, s.activo FROM Usuario u JOIN usuario_seguridad s ON s.usuario_id=u.Id WHERE u.Nombre = ? LIMIT 1",
+  [username],
+);
+```
+
+`?` es un marcador de parámetro: username viaja en el arreglo separado del texto SQL. Escribir una comilla en el usuario no debe convertirla en una instrucción. `execute` devuelve resultados y metadatos; la desestructuración `[users]` toma las filas. RowDataPacket[] ayuda al tipado, sin validar datos por sí mismo. El JOIN obtiene el estado activo junto con el hash para autenticar. Ese hash se usa internamente y nunca forma parte del listado administrativo. `await` permite esperar la operación sin bloquear deliberadamente el proceso con una espera síncrona. El pool abre conexiones según necesidad; no crea tablas.
+
+### 3.16 Transacciones: guardar o revertir una operación
+
+Una operación de alta puede escribir empleado, usuario y estado de seguridad. Todas sus escrituras deben quedar confirmadas juntas o revertirse si falla una parte.
+
+Origen: `apps/backend/src/administration/administration.repository.ts`. Fragmento real; se omiten partes del archivo que no intervienen en la explicación. No reemplaza el archivo completo.
+
+```typescript
+const result = await action(connection);
+  await connection.commit();
+  return result;
+} catch (error) {
+  await connection.rollback();
+```
+
+Este extracto pertenece a un try/catch iniciado después de beginTransaction. action recibe la misma conexión transaccional para todas las escrituras. commit confirma el resultado; si se produce una excepción, el catch ejecuta rollback y el código posterior traduce errores conocidos o propaga el fallo. Un finally libera la conexión. Antes de action, el método bloquea las filas del rol administrador con FOR UPDATE y vuelve a comprobar al actor. Es parte de la protección contra cambios concurrentes del último administrador. Copiar solo estas líneas no implementa una transacción completa.
+
+### 3.17 Argon2id y crypto: contraseña frente a sesión
+
+El sistema conserva hashes de contraseña en lugar del texto ingresado. Argon2id es el algoritmo seleccionado en el alta y en el restablecimiento; la librería genera e incluye el salt en el formato almacenado.
+
+Origen: `apps/backend/src/users/users.service.ts`. Fragmento real; se omiten partes del archivo que no intervienen en la explicación. No reemplaza el archivo completo.
+
+```typescript
+const input = createUserInput(body);
+const hash = await argon2.hash(input.password, { type: argon2.argon2id });
+```
+
+Primero se valida la entrada; después se calcula el hash. En el login, AuthService usa argon2.verify para comparar la contraseña ingresada con la representación almacenada. No se descifra el hash ni se devuelve al navegador. Por separado, node:crypto genera identificadores de sesión aleatorios con randomBytes(32) y calcula su digest SHA-256 antes de guardarlos. Son propósitos distintos: Argon2id para contraseñas y SHA-256 para identificadores aleatorios. El costo del hash se calcula antes de tomar los bloqueos de la transacción administrativa.
+
+### 3.18 Cookie, guards y límites de sesión
+
+La sesión se guarda en MySQL; el navegador recibe un identificador opaco en una cookie HttpOnly. La librería cookie interpreta la cabecera recibida y AuthGuard consulta su validez antes de permitir una ruta protegida.
+
+Origen: `apps/backend/src/auth/session-policy.ts`. Fragmento real; se omiten partes del archivo que no intervienen en la explicación. No reemplaza el archivo completo.
+
+```typescript
+export const IDLE_MS = 5 * 60 * 60 * 1000;
+export const ABSOLUTE_MS = 6 * 60 * 60 * 1000;
+export const COOKIE_NAME = 'del_sol_session';
+
+export function sessionExpired(created: number, activity: number, now: number): boolean {
+  return now - created >= ABSOLUTE_MS || now - activity >= IDLE_MS;
+}
+```
+
+Los tiempos están expresados en milisegundos. El operador || vence la sesión cuando se cumple cualquiera de los dos límites. Con login a las 08:00 y sin actividad posterior vence a las 13:00; con actividad continua vence como máximo a las 14:00. El nombre de la cookie es constante. AuthGuard también comprueba los roles y exige Origin y X-CSRF-Token en escrituras. HttpOnly impide leer la cookie desde JavaScript; no convierte por sí sola todas las solicitudes en seguras. No se utiliza JWT en esta implementación.
+
+### 3.19 Throttler: limitar solicitudes
+
+El módulo de autenticación registra un límite global de solicitudes. NestJS ejecuta ThrottlerGuard antes del guard de autenticación mediante los proveedores APP_GUARD.
+
+Origen: `apps/backend/src/auth/auth.module.ts`. Fragmento real; se omiten partes del archivo que no intervienen en la explicación. No reemplaza el archivo completo.
+
+```typescript
+imports: [DatabaseModule, ThrottlerModule.forRoot([{ ttl: 60000, limit: 120 }])],
+```
+
+ttl representa 60.000 milisegundos y limit permite 120 solicitudes en esa ventana según el seguimiento del guard. El endpoint de login tiene además su límite específico de cinco por minuto. Al superar el límite se responde HTTP 429. El almacenamiento actual es local al proceso: reiniciarlo borra ese conteo y varias instancias no comparten automáticamente los límites. No sustituye la validación de credenciales ni la autorización por rol.
+
+### 3.20 Pruebas con node:test y assert
+
+El proyecto utiliza el ejecutor de pruebas incluido en Node.js y aserciones estrictas. Las pruebas de reglas comprueban límites del modelo y las de integración verifican API y persistencia con registros temporales.
+
+Origen: `apps/backend/test/administration.rules.test.mjs`. Fragmento real; se omiten partes del archivo que no intervienen en la explicación. No reemplaza el archivo completo.
+
+```javascript
+assert.equal(employeeInput(employee).document, 12345678);
+assert.throws(
+  () => employeeInput({ ...employee, document: 2147483648 }),
+  /INT/,
+);
+```
+
+employee es el objeto de prueba definido antes del fragmento. assert.equal exige que el documento válido conserve su valor. assert.throws comprueba que el validador rechace 2147483648, por encima del INT firmado del modelo, con un error que contenga INT. El operador ... copia el resto del objeto y modifica solo document. La prueba explica una regla concreta del sistema, no solo que una función existe. Las pruebas que usan la base no deben ejecutarse contra producción. Los comandos y límites de cobertura se detallan en el capítulo de calidad.
+
+## 4 Organización del código y arranque
+
+### 4.1 Estructura funcional
+
+```text
+del-sol/
+  apps/backend/
+    src/main.ts
+    src/app.module.ts
+    src/auth/
+    src/database/
+    src/health/
+    src/users/
+    src/employees/
+    src/administration/
+    src/middlewares/
+    src/config/swagger.config.ts
+    scripts/create-admin.mjs
+    test/
+  apps/frontend/
+    src/main.tsx
+    src/auth/AuthApp.tsx
+    src/pages/
+    src/administration/
+    src/styles.css
+    vite.config.ts
+  database/migrations/
+  docs/
+```
+
+Los directorios dist y node_modules son resultados de compilación y dependencias instaladas. No deben utilizarse como fuente de cambios funcionales. Las modificaciones se hacen en src y luego se compilan; editar un archivo de dist puede aparentar una corrección que desaparecerá en la siguiente compilación.
+
+### 4.2 Arranque del backend
+
+main.ts importa reflect-metadata, crea AppModule, obtiene ConfigService y habilita los hooks de cierre. Registra setupMiddlewares desde la carpeta middlewares, fija el prefijo api, invoca setupSwagger y escucha en 127.0.0.1. CORS está separado en cors.middleware.ts y conserva el origen autorizado con credenciales. El puerto procede de PORT y usa 3000 como valor predeterminado.
+
+AppModule importa ConfigModule global, DatabaseModule, HealthModule, AuthModule, UsersModule y EmployeesModule. ConfigModule lee el .env desde el directorio de trabajo, por lo que los comandos del backend se ejecutan en apps/backend. Arrancar directamente el JavaScript compilado desde otra carpeta puede dejar la configuración sin cargar.
+
+### 4.3 Configuración de módulos
+
+DatabaseModule exporta DatabaseService. AuthModule lo utiliza y registra los guards globales. UsersModule y EmployeesModule importan AdministrationModule, que exporta el repositorio y el interceptor no-store. HealthModule utiliza la conexión para comprobar MySQL. Las dependencias se proveen mediante el contenedor de NestJS, no mediante un singleton manual.
+
+Los imports relativos del backend terminan en .js porque la salida se ejecuta como módulos ESM. tsconfig usa NodeNext, decoradores y metadatos. El frontend usa resolución bundler y JSX react-jsx; no se deben intercambiar esas configuraciones sin verificar ambos compiladores.
+
+## 5 Capa de presentación
+
+### 5.1 Entrada y estado de autenticación
+
+main.tsx monta AuthApp en el elemento root de index.html. AuthApp controla cuatro estados principales: consulta inicial, usuario no autenticado, envío del formulario y usuario autenticado. Al montar solicita GET /api/auth/me con credenciales para intentar recuperar una sesión existente.
+
+Una respuesta 401 lleva al formulario, no es un error de infraestructura. Un fallo de red presenta un mensaje de conexión. Durante el envío se deshabilitan los campos para evitar solicitudes duplicadas desde el formulario. Estos controles mejoran la experiencia, pero el servidor mantiene la validación real.
+
+### 5.2 Formulario de acceso
+
+El usuario admite hasta 50 caracteres y la contraseña hasta 256. El formulario de login no exige una longitud mínima de 12: esa regla se aplica al crear un administrador, no al intentar autenticar una cuenta existente. Los atributos autocomplete distinguen nombre de usuario y contraseña actual.
+
+Se envía un JSON con username y password. El token de sesión no se almacena en localStorage. La cookie la administra el navegador; el token CSRF y los datos de la sesión se conservan en estado React. El JSON de respuesta no debe registrarse indiscriminadamente porque contiene un secreto CSRF.
+
+### 5.3 Menú y área de trabajo
+
+HomePage contiene un Sidebar con Inicio y los grupos Operaciones y Administración. Solo se despliega un grupo a la vez. home-options.ts define las opciones; Usuarios y permisos abre el módulo funcional de identidad y solo se muestra a administradores. Las demás opciones comerciales mantienen sus vistas de preparación. La selección permanece en memoria y no utiliza un router de URLs.
+
+Los botones conservan buen tamaño y la selección activa utiliza ámbar. La paleta centraliza fondo crema, superficies marfil, texto carbón, bordes arena y acento ámbar en variables CSS. En pantallas estrechas el menú deja su posición lateral y se presenta sobre el contenido.
+
+### 5.4 Actividad y sincronización entre pestañas
+
+La aplicación escucha pointerdown, keydown y scroll. Solo eventos confiables y con documento visible pueden disparar una actualización; se limita el envío a una vez por minuto y se evita una segunda actualización simultánea. GET /me se consulta cada 30 segundos y al recuperar foco, sin renovar la actividad del servidor.
+
+La interfaz usa marcas de tiempo para anticipar el vencimiento, pero la decisión autoritativa pertenece al backend con los datos MySQL. Un reloj incorrecto puede afectar la presentación, no eludir los límites del servidor. GET /me también actualiza los datos del usuario en memoria si cambian; los límites siguen duplicados en frontend y backend y deben revisarse juntos al modificarlos.
+
+## 6 Capa HTTP y contrato de la API
+
+### 6.1 Endpoints existentes
+
+| Método y ruta | Acceso | Resultado principal |
+| --- | --- | --- |
+| GET /api/health | Público | 200 con estado de la API |
+| GET /api/health/database | Público | 200 si SELECT 1 funciona; 503 ante fallo |
+| POST /api/auth/login | Público con origen validado | 200, cookie y sesión; 400, 401, 403 o 429 |
+| GET /api/auth/me | Sesión requerida | Usuario y datos de sesión; 401 si no es válida |
+| POST /api/auth/activity | Sesión, origen y CSRF | 204 al registrar actividad |
+| POST /api/auth/logout | Sesión, origen y CSRF | 204 al eliminar la sesión |
+| /api/usuarios y sus acciones | Solo administrador; CSRF para escrituras | Alta, consulta, edición, estado y contraseña |
+| /api/empleados y sus acciones | Solo administrador; CSRF para escrituras | Alta, consulta y edición del personal |
+| GET /api/roles | Solo administrador | Catálogo de los tres roles originales |
+
+Las rutas de salud son públicas porque HealthController está marcado con Public. La comprobación de base no verifica todas las tablas ni certifica migraciones; una base vacía que acepte SELECT 1 puede responder correctamente.
+
+### 6.2 Solicitud y respuesta de login
+
+```json
+{
+  "username": "usuario_de_ejemplo",
+  "password": "valor_ingresado_en_el_formulario"
+}
+```
+
+La respuesta contiene user, csrfToken, createdAt y lastActivityAt. user incluye id como cadena, name, username, roles y locales. roles se conserva como arreglo de cero o un elemento por compatibilidad, aunque la base tiene una única referencia de rol. locales es actualmente un arreglo vacío; no implica permisos por sucursal implementados.
+
+### 6.3 Validación y estados de error
+
+AuthController comprueba forma, tipos, campos vacíos y longitudes mediante validación manual. Los módulos de identidad centralizan sus validaciones en administration/validation.ts y describen cuerpos para Swagger en api-models.ts. No existe una canalización global de ValidationPipe; los modelos de documentación no reemplazan la validación de ejecución.
+
+Un 401 indica credenciales incorrectas o sesión inválida. Un 403 también puede señalar que el rol no permite administrar identidad, además de origen o CSRF rechazados. El módulo devuelve 404 para registros inexistentes y 409 ante usuario duplicado, conflicto de bloqueo o intento de dejar sin administradores. Throttler responde 429. Solo HealthController traduce explícitamente un fallo de conexión a 503; no se promete esa clasificación para todos los errores SQL.
+
+### 6.4 Swagger
+
+setupSwagger está en config/swagger.config.ts y se ejecuta después de establecer el prefijo global. Publica /api/docs y /api/docs-json. Describe los endpoints y declara cookie de autenticación; activity y logout documentan el encabezado X-CSRF-Token.
+
+Swagger no reemplaza el control del servidor. Para probar login desde el navegador se debe respetar FRONTEND_ORIGIN. Acceder a http://127.0.0.1:5173/api/docs mediante el proxy permite compartir el origen del frontend. La UI directa del backend puede leer documentación, pero su origen 3000 será rechazado por el login si no coincide con la configuración.
+
+## 7 Capa de aplicación y autenticación
+
+### 7.1 Responsabilidades del servicio
+
+AuthService consulta Usuario y usuario_seguridad para obtener el hash y el estado, verifica la contraseña y crea una sesión aleatoria. Es la pieza que coordina el flujo; el controlador no conoce la implementación del hash ni construye las consultas de persistencia de sesiones.
+
+Al iniciar el módulo se genera un hash ficticio. Si el usuario no existe se ejecuta una verificación contra ese hash. Esto reduce una diferencia de trabajo evidente entre cuentas presentes y ausentes; no constituye una garantía de tiempo constante para el flujo completo, que también depende de consultas y estado del servidor.
+
+### 7.2 Secuencia de inicio de sesión
+
+1. El controlador valida origen y estructura de la solicitud.
+2. El servicio busca el usuario con parámetros SQL separados de la consulta.
+3. Argon2 verifica el hash real o el ficticio.
+4. Credenciales inválidas o cuenta inactiva producen un mensaje genérico.
+5. Se purgan sesiones vencidas y se generan identificador y token CSRF.
+6. Se inserta la sesión, guardando el hash SHA-256 del identificador.
+7. Se vuelve a consultar la sesión y se devuelve la cookie y el contrato del usuario.
+
+La creación de sesión utiliza sentencias separadas, no una transacción que incluya todo el login. No hay un límite de sesiones simultáneas por usuario ni revocación automática de sesiones anteriores al volver a entrar. Cada login válido genera un identificador nuevo.
+
+### 7.3 Recuperación de sesión
+
+findSession acepta únicamente un identificador hexadecimal de 64 caracteres. Calcula su digest y consulta sesiones, Usuario y usuario_seguridad, con referencias a Empleado y Rol. Rechaza cuentas inactivas y sesiones vencidas, y elimina la sesión inválida si la encontró.
+
+La descripción del rol se transforma mediante un mapa en los códigos administrador_sistema, administrativo_general o administrativo_ventas. Renombrar libremente una descripción en Rol puede dejar roles vacío en la API. Esa dependencia debe tenerse en cuenta hasta separar formalmente código técnico y descripción sin contradecir el modelo.
+
+### 7.4 Autenticación y autorización
+
+AuthGuard es global y exige sesión salvo que exista el metadato Public. Para métodos que cambian estado exige además el origen permitido y el token CSRF. Adjunta la sesión a request.auth para los controladores protegidos.
+
+AuthGuard autentica, controla CSRF y aplica los metadatos Roles a los controladores administrativos. Solo Administrador del sistema accede a usuarios, empleados y roles; las escrituras revalidan al actor dentro de la transacción. Los permisos de ventas, caja, stock y proveedores siguen pendientes hasta construir esos módulos. Ocultar opciones en el menú complementa, pero no sustituye, la comprobación del servidor.
+
+## 8 Política de seguridad y sesiones
+
+### 8.1 Contraseñas
+
+El alta local exige entre 12 y 256 caracteres y confirmación idéntica. La biblioteca argon2 genera un hash Argon2id con salt y parámetros incluidos en la representación almacenada. El código selecciona el tipo Argon2id, pero no fija explícitamente costos de memoria, tiempo y paralelismo: se utilizan los valores de la biblioteca instalada.
+
+La tabla conserva el nombre Contraseña del modelo original y almacena un hash. Se amplió a VARCHAR(255) ASCII binario para no truncarlo. Ya existe restablecimiento administrativo desde la interfaz y un asistente local npm run reset-password: ambos cambian el hash e invalidan sesiones. No hay recuperación de la contraseña original, correo de recuperación, segundo factor ni cambio autónomo por el usuario verificando su contraseña actual.
+
+### 8.2 Cookies y protección de solicitudes
+
+La cookie se llama del_sol_session, es HttpOnly, usa SameSite Strict y se limita a Path /api. Su duración máxima es de 21.600 segundos. Secure se activa cuando NODE_ENV es production; para que funcione en producción habrá que servir el sistema mediante HTTPS y revisar el despliegue del proxy.
+
+HttpOnly evita la lectura directa de la cookie desde JavaScript, pero no resuelve todas las consecuencias de una inyección de scripts. El token CSRF vive en memoria del frontend y en la base; Origin y X-CSRF-Token se comparan para operaciones autenticadas no seguras. Login valida Origin aunque no exista sesión previa.
+
+### 8.3 Expiración acordada
+
+| Regla | Valor | Efecto |
+| --- | --- | --- |
+| Inactividad | 5 horas o 18.000 segundos | Vence si no se registra actividad en ese intervalo |
+| Vida absoluta | 6 horas o 21.600 segundos | Vence desde el login aunque haya actividad |
+| Consulta /me | No renueva | Una pestaña abierta no mantiene la sesión por sí sola |
+| Logout | Inmediato en servidor | Elimina el registro y limpia la cookie |
+
+La sesión vence cuando se cumple cualquiera de los dos límites, incluyendo la igualdad exacta. Un acceso a las 08:00 sin actividad vence a las 13:00. Si se trabaja durante la jornada, el mismo acceso no supera las 14:00. touch solo actualiza actividad_en_ms y no modifica creada_en_ms.
+
+### 8.4 Límites y controles pendientes
+
+Throttler aplica un límite general de 120 solicitudes por minuto y un límite particular de cinco solicitudes por minuto al login. En la implementación actual el contador es local al proceso y por IP; reiniciarlo reinicia el contador. Las solicitudes malformadas o de origen rechazado también pueden consumir el cupo de login.
+
+No hay almacenamiento distribuido del contador, CAPTCHA ni auditoría persistente de accesos. Se implementó revocación de las sesiones de una cuenta al desactivarla, restablecer su contraseña o cambiar nombre de acceso, rol o vínculo. Para producción siguen pendientes TLS, proxy confiable, cabeceras, secretos, monitoreo y autorización detallada de las operaciones comerciales.
+
+## 9 Capa de acceso a datos
+
+### 9.1 Pool y configuración
+
+DatabaseService crea un pool mysql2 con cinco conexiones, espera de conexiones habilitada, cola máxima de veinte solicitudes y tiempo de conexión de cinco segundos. Usa utf8mb4 y deshabilita multipleStatements. Valida que DB_PORT sea un entero entre 1 y 65.535 y exige las variables principales de conexión.
+
+El pool abre conexiones cuando se necesitan. Configurar el servicio no crea tablas, no aplica migraciones y no confirma disponibilidad de MySQL durante cada etapa del arranque. Al cerrar la aplicación, onApplicationShutdown llama a pool.end para liberar recursos.
+
+### 9.2 Consultas y límites de responsabilidad
+
+Los valores de usuario, identificadores y tokens se envían como parámetros de execute. No se incorporan contraseñas a texto SQL concatenado. Los nombres de tablas son constantes del código, no entradas libres del cliente.
+
+El pool se expone como propiedad readonly: eso impide reasignar la referencia en TypeScript, no vuelve inmutable la base. AdministrationRepository concentra las consultas del módulo de identidad y administra sus transacciones; AuthService conserva todavía acceso directo al pool. Los servicios de usuarios y empleados ya no construyen SQL.
+
+### 9.3 Transacciones
+
+create-admin crea Empleado, Usuario y usuario_seguridad en una transacción. La API ofrece la misma atomicidad para el alta combinada mediante AdministrationRepository. Un nombre de usuario duplicado revierte también el empleado recién insertado. Las escrituras administrativas bloquean primero las filas del rol administrador para revalidar permisos y proteger la continuidad de acceso.
+
+Las futuras ventas deberán definir una unidad transaccional coherente entre comprobante, stock, caja y deuda, con control de concurrencia. Las transacciones de datos no vuelven atómicas las migraciones DDL: CREATE, ALTER, RENAME y DROP tienen reglas distintas en MySQL y requieren procedimientos de mantenimiento.
+
+### 9.4 Cuenta de aplicación
+
+La cuenta de aplicación se preparó con SELECT, INSERT, UPDATE y DELETE sobre del_sol_dev. La creación de tablas se ejecutó desde Workbench con una cuenta administradora. El objetivo de esa separación es impedir que una aplicación que opera datos se convierta también en una herramienta automática de modificación estructural.
+
+No se deben copiar las credenciales reales al manual, al repositorio o a las respuestas API. El .env contiene configuración local. Las copias que incluyan hashes y sesiones deben tratarse como información sensible aunque no contengan contraseñas en texto claro.
+
+## 10 Modelo de identidad y diccionario de datos
+
+### 10.1 Respeto del diagrama de 2026
+
+El diseño inicial permitía varios roles y añadía asignaciones de locales. El usuario indicó que debía respetarse el modelo original, por lo que la migración 003 sustituyó ese diseño por Usuario, Empleado y Rol. Los nombres, las relaciones y los campos de esas entidades se alinearon con Diagrama BD.drawio.
+
+Se registran tres precisiones técnicas: autoincremento para los identificadores, unicidad de Usuario.Nombre para autenticar sin ambigüedad y ampliación del hash. El diagrama no indicaba tipo para Descripción de Rol; el script adopta CHAR(50). No se deben presentar estas elecciones como texto literal de la fuente.
+
+### 10.2 Usuario
+
+| Campo | Tipo SQL | Significado |
+| --- | --- | --- |
+| Id | INT, PK, autoincremento | Identidad de la cuenta |
+| Nombre | CHAR(50), único, obligatorio | Nombre usado para iniciar sesión |
+| Contraseña | VARCHAR(255), ASCII binario | Hash Argon2id; ajuste técnico de capacidad |
+| Id_empleado | INT, FK, admite nulo | Referencia a Empleado.Id |
+| Id_Rol | INT, FK, admite nulo | Único rol de la cuenta |
+
+El alta administrada crea las dos referencias, aunque el esquema admite nulos para conservar lo especificado en el modelo. El frontend no debe asumir que todas las cuentas existentes tienen un empleado o rol no nulo.
+
+### 10.3 Empleado y Rol
+
+| Entidad y campo | Tipo SQL | Uso |
+| --- | --- | --- |
+| Empleado.Id | INT, PK, autoincremento | Identidad de la persona |
+| Empleado.Nombre | CHAR(50), obligatorio | Nombre de la persona |
+| Empleado.Apellido | CHAR(50), obligatorio | Apellido; registros migrados pueden contener cadena vacía |
+| Empleado.Num_Documento | INT, admite nulo | Documento sin cargar hasta disponer del dato real |
+| Empleado.Teléfono | CHAR(50), admite nulo | Teléfono de contacto |
+| Rol.Id | INT, PK, autoincremento | Identidad del rol |
+| Rol.Descripción | CHAR(50), obligatorio | Descripción usada por el mapa técnico de roles |
+
+La migración conservó el nombre disponible en Empleado.Nombre sin inventar un apellido. Completar esos registros es una tarea de datos pendiente. El manual no incluye nombres, documentos ni teléfonos reales de empleados.
+
+### 10.4 Tablas técnicas
+
+usuario_seguridad contiene usuario_id como PK y FK, activo como booleano y las fechas creado_en y actualizado_en. Permite mantener metadatos de acceso separados de las columnas del modelo de negocio. MySQL puede representar BOOLEAN como tinyint(1) sin que eso sea una diferencia funcional.
+
+sesiones contiene token_hash como PK de 64 caracteres, usuario_id como FK INT, csrf_token de 64 caracteres y dos BIGINT sin signo para milisegundos: creada_en_ms y actividad_en_ms. Tiene índices por usuario, creación y actividad. El hash de token no debe confundirse con el hash de contraseña: cumplen funciones diferentes y utilizan algoritmos distintos.
+
+## 11 Migraciones y conservación de datos
+
+### 11.1 Historial estructural
+
+| Archivo | Finalidad | Consideración |
+| --- | --- | --- |
+| setup-development.sql | Crear base utf8mb4 | No sustituye las migraciones |
+| setup-fresh-development.sql | Instalación limpia con el modelo vigente | Solo para base vacía; sustituye la secuencia histórica |
+| 001_identity.sql | Primer esquema de identidad | Diseño inicial luego corregido |
+| 002_sessions.sql | Incorporar sesiones | Estado anterior a la corrección del modelo |
+| 003_original_identity.sql | Ajustar al modelo original | Conserva datos y archiva tablas anteriores |
+| 004_remove_legacy.sql | Borrar tablas archivadas | Destructiva; requiere comprobar respaldo y estado |
+
+No se reescribieron 001 y 002 para ocultar el cambio de diseño. Una base histórica se evalúa mediante sus migraciones pendientes. Para una instalación nueva vacía se dispone de setup-fresh-development.sql, que crea directamente las cinco tablas vigentes y los tres roles. No se ejecutan después 001 a 004 sobre esa instalación limpia. Aún no existe tabla de control ni ejecutor automático de migraciones.
+
+### 11.2 Procedimiento de la migración 003
+
+El procedimiento verifica que no existan destinos parciales, que identificadores y longitudes quepan y que cada usuario tenga exactamente un rol. Si hay múltiples roles, no elige uno arbitrariamente. Crea las entidades originales, copia identificadores, hashes, rol, estado y fechas, y conserva las sesiones.
+
+Al final usa una sentencia RENAME TABLE para archivar seis tablas con prefijo legacy_ y sufijo _003. Las tablas auxiliares de sesiones se sustituyen por su versión con FK hacia Usuario. Las verificaciones históricas compararon el administrador anterior con el nuevo sin mostrar el hash y confirmaron su preservación.
+
+### 11.3 Limpieza legacy
+
+El archivo 004 elimina primero sesiones y asignaciones archivadas y luego usuarios, locales y roles anteriores. No desactiva FOREIGN_KEY_CHECKS. Si surge una dependencia, debe revisarse en lugar de forzar el borrado. La existencia del archivo no demuestra que se haya ejecutado en una base concreta.
+
+Se preparó una copia local JSON de estructuras y filas antes de la limpieza, dentro de backups. Ese archivo no es por sí solo un procedimiento automatizado de recuperación. Debe probarse una restauración en otra base y comprobar dependencias, tipos e identificadores antes de considerarlo un respaldo operativo suficiente.
+
+### 11.4 Estado actual y prevención de errores
+
+La migración 003 fue verificada durante octubre y la estructura vigente volvió a comprobarse al implementar identidad. Las pruebas recientes usaron cinco tablas y conservaron el usuario y empleado originales. La ejecución histórica de 004 no quedó confirmada. Antes de aplicar scripts en otra instancia, identificar servidor, base y estructura: no inferir su estado solo por el nombre de la conexión de Workbench.
+
+No repetir scripts porque aparezcan en una carpeta. La recuperación de una ejecución parcial requiere inspeccionar tablas y restricciones. El DDL puede confirmar cambios aunque el script falle después. Detener los procesos de desarrollo durante una modificación estructural evita mezclar dos versiones del esquema y del código.
+
+## 12 Decisiones de arquitectura y sus consecuencias
+
+### 12.1 Aplicación modular en un proceso
+
+Decisión adoptada: mantener una API NestJS modular y un frontend React. Permite desarrollar con un equipo reducido sin operar una red de servicios. La principal consecuencia es que los módulos comparten disponibilidad y despliegue; un problema del proceso puede afectar al conjunto.
+
+La separación por servicios se evaluará solo si aparecen necesidades medibles de aislamiento o carga. Hoy no hay colas de trabajo, balanceador o despliegue distribuido implementados. Organizar carpetas por módulo prepara responsabilidades, pero no convierte automáticamente cada carpeta en un servicio independiente.
+
+### 12.2 Sesiones persistidas y cookie opaca
+
+Decisión adoptada: la sesión se resuelve en el servidor y se almacena en MySQL. El navegador no contiene los permisos como un token autosuficiente. Esto facilita invalidar una sesión y comprobar el estado del usuario, a costa de consultas de base por solicitud autenticada.
+
+No se usan JWT de acceso ni refresh tokens. No deben añadirse solo por asociarlos con escalabilidad. Si se cambia el mecanismo habrá que preservar expiración, revocación, protección CSRF y el comportamiento entre pestañas, y justificar el impacto sobre la operación.
+
+### 12.3 Modelo original como restricción
+
+Decisión confirmada por el usuario: respetar los modelos de 2026. Una mejora técnica no autoriza a cambiar cardinalidades del negocio. El antecedente de varios roles se corrigió con una migración y conservación de datos, no suponiendo que el nuevo modelo era equivalente al original.
+
+Para un campo de capacidad insuficiente, como Contraseña CHAR(50), se documenta la excepción de seguridad y su razón. La ampliación no cambia la entidad ni la referencia a empleado o rol. Futuras excepciones deberán tener el mismo registro explícito.
+
+### 12.4 Herramientas diferidas
+
+Docker se dejó para más adelante. La configuración por entorno y los comandos reproducibles buscan facilitar su incorporación, pero no existen Dockerfile ni compose documentados en el código inspeccionado. El funcionamiento durante cortes de internet tampoco está diseñado.
+
+Tailwind y un ORM siguen sin adoptarse. El CSS actual permite mantener la paleta sin nuevas dependencias. Elegir un ORM implica decidir cómo representar nombres con tildes, claves y migraciones existentes. Cualquier cambio de herramientas requiere un caso concreto y verificación, no una migración de infraestructura por defecto.
+
+## 13 Gestión de usuarios empleados y roles
+
+
+El módulo utiliza el esquema original de 2026 sin nuevas tablas ni migraciones.
+
+### 13.1 Propósito y alcance
+
+Gestionar las cuentas y los datos del personal desde Administración → Usuarios y permisos. Incluye las pestañas Usuarios y Empleados, búsqueda, paginación, alta, consulta, edición, activación, desactivación y restablecimiento administrativo de contraseña. Los roles se consultan y seleccionan; no se crean ni modifican.
+
+Las fuentes son Diagrama BD.drawio y Diagrama Administrador del sistema V3.pdf del material de 2026. Alta, modificación y baja por estado corresponden a Gestionar Usuario. La administración de empleados utiliza solo Nombre, Apellido, Num_Documento y Teléfono del modelo original. La protección del último administrador y el cierre de sesiones por cambios de acceso son reglas técnicas de continuidad y seguridad incluidas en la propuesta aprobada, no nuevos campos del negocio.
+
+### 13.2 Organización por capas
+
+| Capa | Archivo o directorio | Responsabilidad |
+| --- | --- | --- |
+| Interfaz | apps/frontend/src/administration | Listados, formularios, mensajes y navegación |
+| HTTP | users/users.controller.ts y employees/employees.controller.ts | Rutas y documentación Swagger |
+| Aplicación | users/users.service.ts y employees/employees.service.ts | Validación, hash y reglas de operación |
+| Persistencia | administration/administration.repository.ts | SQL parametrizado y transacciones |
+| Validación | administration/validation.ts | Campos admitidos, longitudes, tipos y exclusiones |
+| Seguridad | auth/roles.ts y auth/auth.guard.ts | Rol obligatorio validado en servidor |
+| Caché | administration/no-store.interceptor.ts | Respuestas administrativas con Cache-Control no-store |
+
+UsersModule y EmployeesModule importan AdministrationModule, que exporta el repositorio compartido. AppModule reúne los módulos. Los servicios no contienen consultas SQL; los controladores delegan reglas y acceso a datos.
+
+### 13.3 Modelo conservado
+
+- Usuario.Id, Nombre, Contraseña, Id_empleado e Id_Rol.
+- Empleado.Id, Nombre, Apellido, Num_Documento y Teléfono.
+- Rol.Id y Descripción.
+- usuario_seguridad mantiene el estado activo sin agregar columnas a Usuario.
+- sesiones se utiliza para revocar accesos, no para almacenar contraseñas.
+
+Cada cuenta tiene un único rol. La creación requiere un empleado nuevo o existente; ambas alternativas son excluyentes. La edición admite dejar Id_empleado nulo porque el modelo original permite esa relación opcional. No se agrega una unicidad de empleado por cuenta: si varias cuentas comparten empleado, editar sus datos afecta a todas esas vinculaciones.
+
+No se realiza eliminación física de usuarios o empleados desde la API. La baja desactiva la cuenta y conserva referencias. No se agregan restricciones de documento único ni campos fuera del diagrama.
+
+### 13.4 Reglas de acceso
+
+Solo Administrador del sistema puede consultar o modificar usuarios, empleados y el catálogo de roles. Administrativo general y Administrativo de ventas reciben 403 incluso llamando directamente a la API. La opción Usuarios y permisos se oculta para esos roles, pero la protección efectiva es el guard del backend.
+
+El guard global verifica sesión y metadatos Roles. Para escrituras, mantiene la comprobación exacta de Origin y X-CSRF-Token. Las consultas se responden con no-store y nunca proyectan Contraseña, password_hash ni otros hashes.
+
+Dentro de cada transacción de escritura se vuelve a comprobar que el actor siga activo y sea administrador. Esto evita confiar únicamente en los datos de sesión leídos antes de comenzar una operación concurrente.
+
+### 13.5 Protección del último administrador
+
+Todas las escrituras administrativas bloquean primero las filas de Rol con descripción Administrador del sistema, siempre en el mismo orden. Ese bloqueo serializa los cambios del módulo sin alterar el esquema. Después se comprueba al actor y se consulta la cuenta objetivo.
+
+Si una cuenta es el último administrador activo, el módulo rechaza con 409 su desactivación o el cambio a otro rol. Cuando hay más de uno, esas acciones se permiten. La comprobación usa lectura con FOR UPDATE dentro de la misma transacción que la escritura.
+
+Las operaciones directas desde Workbench y otros scripts externos pueden eludir esta regla de aplicación. La protección no es un CHECK de la base ni reemplaza la administración responsable del servidor. Los scripts locales de creación de administradores siguen siendo el procedimiento de recuperación.
+
+### 13.6 Altas y edición
+
+El alta combinada recibe datos de cuenta, rol, empleado y contraseña confirmada. Genera el hash Argon2id antes de tomar bloqueos, luego crea Empleado, Usuario y usuario_seguridad en una transacción. Si el nombre de usuario ya existe, se devuelve 409 y se revierte también el empleado creado durante el intento.
+
+El alta con empleado existente comprueba su existencia y no crea otro legajo. También puede registrarse un empleado sin cuenta desde la pestaña Empleados y vincularlo posteriormente.
+
+La edición de usuario modifica solo nombre de acceso, rol y referencia al empleado. Los datos de la persona se editan en Empleados. Cambiar nombre de acceso, rol o vínculo revoca las sesiones de esa cuenta. Si se modifica la propia cuenta, la interfaz solicita volver a ingresar.
+
+La desactivación revoca sesiones. La activación no recupera sesiones anteriores: la cuenta debe autenticarse de nuevo. Un restablecimiento de contraseña actualiza el hash y elimina las sesiones en una misma transacción; no reactiva por sí solo una cuenta inactiva.
+
+### 13.7 Validación
+
+| Dato | Regla |
+| --- | --- |
+| Usuario, nombre y apellido | Texto obligatorio de 1 a 50 caracteres, recortado en extremos |
+| Documento | Opcional; entero positivo hasta 2147483647, según INT original |
+| Teléfono | Opcional; texto de hasta 50 caracteres |
+| Rol | Identificador entero de uno de los tres roles conocidos |
+| Contraseña nueva | Entre 12 y 256 caracteres y confirmación idéntica |
+| Página | Entero positivo, máximo 1000000 |
+| Tamaño de página | De 1 a 50; la interfaz utiliza 10 |
+| Búsqueda | Texto de hasta 100 caracteres |
+| Estado | all, true o false para filtrar; booleano real para modificar |
+
+Se rechazan campos desconocidos y tipos incorrectos. La búsqueda usa LOCATE con parámetros y no interpreta el texto como SQL o comodines libres. Los datos se validan en el servidor aunque el navegador también aplique restricciones.
+
+### 13.8 API
+
+| Método y ruta | Uso |
+| --- | --- |
+| GET /api/usuarios | Listado con search, page, pageSize y active |
+| GET /api/usuarios/:id | Detalle de la cuenta y su empleado |
+| POST /api/usuarios | Alta combinada o vinculación a empleado existente |
+| PATCH /api/usuarios/:id | Actualizar username, roleId y employeeId |
+| PATCH /api/usuarios/:id/status | Activar o desactivar con active booleano |
+| POST /api/usuarios/:id/password | Nueva contraseña y revocación; devuelve 204 |
+| GET /api/empleados | Listado con búsqueda y paginación |
+| GET /api/empleados/:id | Consultar empleado |
+| POST /api/empleados | Crear empleado sin cuenta |
+| PATCH /api/empleados/:id | Actualizar datos personales |
+| GET /api/roles | Catálogo de roles originales |
+
+Los listados devuelven items, total, page y pageSize. Las escrituras devuelven el registro sin secretos, salvo el restablecimiento que devuelve 204. Swagger describe los cuerpos y el encabezado CSRF.
+
+Ejemplo de alta con empleado nuevo; los valores son ilustrativos y no son una cuenta predeterminada:
+
+```json
+{
+  "username": "operador_ejemplo",
+  "roleId": 3,
+  "employee": {
+    "name": "Nombre",
+    "surname": "Apellido",
+    "document": null,
+    "phone": null
+  },
+  "password": "elegir-una-clave-propia",
+  "confirmation": "elegir-una-clave-propia"
+}
+```
+
+El ID del rol debe obtenerse de GET /api/roles: no se asume que el valor 3 pertenezca al mismo rol en todos los servidores. Para empleado existente se envía employeeId en lugar de employee. No se envían ambos.
+
+### 13.9 Interfaz
+
+Se conserva la paleta arena y ámbar, el logo y el menú lateral. El módulo presenta dos pestañas y formularios separados para cuenta, empleado y restablecimiento. La selección de empleados existentes permite buscar y paginar, sin limitarse a los primeros registros del catálogo.
+
+Las tablas tienen desplazamiento horizontal dentro de su contenedor en móvil y encabezados semánticos. Los botones mantienen una altura mínima de 44 px. Hay estados de carga, lista vacía, error, reintento y confirmación. La desactivación pide confirmación; la contraseña nueva permanece oculta y el formulario se desmonta al guardar o cancelar.
+
+Una respuesta 401 devuelve al login. Un 403 se muestra como falta de permisos. No se guardan contraseñas ni datos de formularios en localStorage. La sincronización de /auth/me actualiza el usuario en memoria si cambian sus datos o rol.
+
+### 13.10 Pruebas y límites
+
+Compilar desde apps/backend con npm run build y ejecutar:
+
+```sh
+node --test test/administration.rules.test.mjs test/administration.integration.test.mjs
+```
+
+Las pruebas de reglas cubren validación, protección del último administrador y revalidación transaccional del actor. La integración usa MySQL de desarrollo y crea cuentas temporales para comprobar permisos, CSRF, altas, edición, estado, restablecimiento, ausencia de hashes, paginación, caché y rollback por duplicados, también con dos altas concurrentes del mismo usuario. Solo elimina sus propios registros de prueba.
+
+También se ejecuta la regresión del login. La verificación del navegador utiliza API y base reales con cuentas temporales, prueba formularios y vinculación existente, y comprueba móvil sin desborde ni errores JavaScript. No se modifican cuentas existentes durante las pruebas.
+
+Los permisos de ventas, caja, stock y proveedores siguen pendientes hasta implementar esos módulos. No hay una pantalla para inventar permisos o roles personalizados, ni borrado de empleados, ni control de versión de formularios para resolver ediciones simultáneas: las escrituras se serializan y la última edición válida se conserva. Las copias de seguridad del caso de uso son un módulo distinto y no forman parte de esta entrega.
+
+## 14 Módulos comerciales previstos
+
+### 14.1 Alcance funcional completo
+
+Los módulos de esta tabla pertenecen al alcance documentado, pero todavía no tienen implementación comercial. Usuarios, empleados y roles ya están implementados y se explican en el capítulo anterior. La tabla identifica preguntas pendientes sin fijar nuevas entidades ni modificar el diagrama aprobado.
+
+| Módulo | Resultado previsto | Reglas que faltan cerrar |
+| --- | --- | --- |
+| Productos y stock | Catálogo y disponibilidad | Unidades, movimientos, mínimos y transferencias |
+| Clientes | Datos y cuenta corriente | Saldos iniciales, pagos parciales y ajustes |
+| Ventas | Minorista, mayorista y remitos | Numeración, precios, anulaciones y efectos |
+| Caja | Cobros y cierre | Turnos, retiros, medios de pago y diferencias |
+| Proveedores | Datos y obligaciones | Comprobantes, pagos y devoluciones |
+| Órdenes de compra | Pedidos al proveedor | Recepciones parciales y momento de ingreso |
+| Presupuestos | Cotizaciones imprimibles | Vigencia, descuentos y conversión posterior |
+| Reportes | Ventas, stock y deudas | Filtros, conciliación y exportación |
+| Asistente | Consultas de productos y clientes | Autorización, canal y comprensión de texto |
+
+### 14.2 Integridad entre módulos
+
+El informe establece que un presupuesto no debe modificar stock, caja ni deuda. Esa independencia deberá probarse. Para una venta real es necesario definir qué entidad registra la operación y cuándo produce un movimiento de stock o cuenta corriente; no basta con restar una cantidad desde el navegador.
+
+La recepción de mercadería no debe confundirse con emitir una orden de compra. El pedido expresa una intención; la recepción confirma cantidades efectivas. El diseño deberá contrastar esa diferencia con las tablas originales antes de representar ambos hechos en una única operación.
+
+### 14.3 Concurrencia y consistencia pendiente
+
+Debe decidirse cómo impedir que dos usuarios vendan simultáneamente la última unidad disponible. El modelo y el aislamiento de transacciones deberán definir bloqueo o actualización condicionada, reversión e identificación de reintentos. No hay todavía una solución implementada para ese problema.
+
+Los importes, descuentos y redondeos también requieren reglas explícitas. El diagrama original contiene tipos monetarios que deben revisarse con el usuario si pueden producir pérdida de precisión. Respetar la fuente implica explicar una propuesta de ajuste, no modificarla sin validación.
+
+### 14.4 Chatbot y canales
+
+La propuesta actual es un asistente de consulta de precios, stock e información de clientes. Los diagramas describen un menú y estados conversacionales. No se implementó un proveedor de modelos de IA ni se eligió un servicio externo.
+
+WhatsApp aparece en el material como canal de colaboración con el mandatario; no prueba que el chatbot deba vivir en WhatsApp. El asistente deberá aplicar los mismos permisos que una consulta por pantalla, y no convertirse en una vía alternativa para leer cuentas corrientes sin autorización.
+
+## 15 Instalación y operación local
+
+### 15.1 Comprobaciones previas
+
+La ruta local registrada es C:\Users\matia\OneDrive\Desktop\Proyecto Juan\del-sol. Antes de instalar dependencias debe verificarse la integridad de los archivos de raíz. No ejecutar git init para disimular una pérdida de metadatos ni generar otro package.json que pueda contradecir la versión remota.
+
+El repositorio utilizado durante el desarrollo fue https://github.com/MatiasYacob/del-sol y se cambió a público. El último push registrado en la conversación fue ea2afe0. No se verificó el estado remoto actual ni se descargó código para generar este manual.
+
+### 15.2 Configuración sin secretos
+
+| Variable | Finalidad | Ejemplo no secreto |
+| --- | --- | --- |
+| PORT | Puerto del backend | 3000 |
+| FRONTEND_ORIGIN | Origen exacto permitido | http://127.0.0.1:5173 |
+| DB_HOST | Servidor MySQL | 127.0.0.1 |
+| DB_PORT | Puerto MySQL | 3306 |
+| DB_NAME | Base de desarrollo | del_sol_dev |
+| DB_USER | Usuario restringido | cuenta_local_de_aplicacion |
+| DB_PASSWORD | Credencial local | Completar solo en el archivo privado |
+| NODE_ENV | Entorno de ejecución | production activa cookie Secure |
+
+No mezclar localhost y 127.0.0.1 sin ajustar el origen. Son nombres distintos para el navegador y la comprobación es exacta. El proxy de Vite envía /api al backend y evita escribir su URL en cada componente. CORS no reemplaza ese proxy y tampoco autentica una solicitud.
+
+### 15.3 Comandos del proyecto
+
+Una vez recuperados y verificados los manifiestos de raíz y el archivo de bloqueo, el flujo previsto desde del-sol era npm ci, npm run dev y npm run build. Su disponibilidad actual está bloqueada por la incidencia descrita. No se incluyen archivos inventados para hacer que esos comandos aparenten funcionar.
+
+Los manifiestos de cada aplicación conservan sus comandos: backend dev ejecuta compilación y supervisión, build ejecuta tsc, start ejecuta dist/main.js y test:auth compila y prueba. Frontend dev inicia Vite, build ejecuta tsc y vite build, y typecheck ejecuta tsc sin emitir archivos. La herramienta concurrently era una dependencia de la raíz y debe restaurarse con el conjunto original.
+
+Para desarrollo, abrir dos terminales. Desde la carpeta del proyecto, ejecutar en la primera:
+
+```sh
+cd apps/backend
+npm run dev
+```
+
+En la segunda, desde la carpeta del proyecto:
+
+```sh
+cd apps/frontend
+npm run dev
+```
+
+Mantener MySQL80 iniciado y abrir http://127.0.0.1:5173. No ejecutar npm run dev desde la raíz mientras falte su package.json.
+
+### 15.4 Alta administrativa y acceso
+
+El procedimiento histórico desde la raíz es npm run create-admin -w @del-sol/backend. El archivo ejecutado es apps/backend/scripts/create-admin.mjs y puede invocarse desde esa carpeta con node scripts/create-admin.mjs cuando la instalación está completa. Carga el .env mediante una ruta relativa al propio script.
+
+Solicita nombre, apellido, usuario y contraseña confirmada, sin mostrarla. Crea Empleado, Usuario y usuario_seguridad dentro de una transacción y asigna el rol Administrador del sistema. No asigna locales ni reemplaza una cuenta existente. Completar documento y teléfono del empleado es una tarea distinta.
+
+## 16 Pruebas y calidad
+
+### 16.1 Pruebas disponibles
+
+| Archivo | Cobertura real | Necesita MySQL |
+| --- | --- | --- |
+| admin-input.test.mjs | Longitud, confirmación y validación de datos | No |
+| auth.integration.test.mjs | Credenciales, cookie, CSRF, sesión y revocación | Sí, base de desarrollo |
+| administration.rules.test.mjs | Validación, último administrador y actor transaccional | No |
+| administration.integration.test.mjs | Permisos, CRUD de identidad, rollback y concurrencia | Sí, base de desarrollo |
+| reset-password.test.mjs | Hash y revocación del asistente local | No |
+| Compilación TypeScript | Errores de tipos y generación | No para compilar |
+
+La prueba de integración crea una cuenta y un empleado temporales con nombres aleatorios. Levanta NestJS en un puerto asignado por el sistema y elimina las filas temporales al finalizar. No debe ejecutarse en producción ni suponerse completamente de solo lectura.
+
+### 16.2 Casos cubiertos por autenticación
+
+Se comprueba acceso anónimo rechazado, contraseña incorrecta, origen no autorizado, cookie HttpOnly y SameSite, rol del administrador y ausencia del hash en la respuesta. También se prueba que /me no actualice la actividad, que activity la actualice sin cambiar la creación y que logout invalide el identificador.
+
+Se simulan ambos vencimientos modificando marcas de tiempo de sesiones temporales. Se cubre usuario desactivado y límite de intentos. Esas pruebas validan lógica y consultas relevantes, pero no sustituyen una prueba de seis horas reales, un análisis de carga o una evaluación completa de seguridad.
+
+### 16.3 Evidencia y límites de la edición
+
+Las verificaciones recientes incluyeron compilación de frontend y backend y nueve pruebas automatizadas: autenticación, restablecimiento local y administración. Se comprobó la interfaz contra API y MySQL reales con registros temporales. El recorrido cubrió alta combinada, edición, contraseña, estado y vinculación de empleado existente, con vista móvil sin desborde ni errores JavaScript.
+
+Las pruebas se ejecutaron desde las aplicaciones y con herramientas ya instaladas; no prueban una instalación limpia desde la raíz, cuyos manifiestos siguen ausentes. Los registros temporales fueron eliminados y al finalizar permanecieron un usuario y un empleado, como antes de la prueba. Esta actualización editorial no repite pruebas de datos ni certifica rendimiento, carga o disponibilidad productiva.
+
+### 16.4 Calidad pendiente
+
+No se encontraron en la raíz actual configuración verificable de integración continua, reglas de formato o un pipeline de publicación. Las pruebas futuras deberán cubrir autorización de cada módulo, transacciones concurrentes, idempotencia y recuperación de errores. Cada nuevo requisito debe vincularse con una prueba que compruebe comportamiento y no solo copie la implementación.
+
+## 17 Mantenimiento y diagnóstico
+
+### 17.1 Problemas habituales
+
+| Síntoma | Comprobación | Acción prevista |
+| --- | --- | --- |
+| Acceso SQL 1045 | Usuario, contraseña y servidor | Revisar .env local sin compartir la credencial |
+| Colación desconocida | VERSION y version_comment | Confirmar MySQL frente a MariaDB |
+| Puerto ocupado | Proceso que usa 3000 o 5173 | Detener el proceso correcto, no cambiar puertos a ciegas |
+| Login devuelve 403 | Origin y CSRF | Usar el origen configurado y recuperar token de sesión |
+| Login devuelve 429 | Intentos por IP | Esperar el intervalo y revisar clientes compartidos |
+| Tabla no encontrada | Estado de migraciones | Inspeccionar esquema antes de aplicar scripts |
+| Git no reconoce carpeta | Metadatos y archivos de raíz | Recuperar desde una copia o remoto sin sobrescribir trabajo |
+
+### 17.2 Consultas de inspección
+
+```sql
+SELECT VERSION(), @@version_comment, @@port;
+USE del_sol_dev;
+SHOW TABLES;
+SHOW CREATE TABLE Usuario;
+SHOW CREATE TABLE Empleado;
+SHOW CREATE TABLE Rol;
+```
+
+Estas consultas inspeccionan estructura. Para listar cuentas no es necesario incluir Contraseña. El siguiente ejemplo relaciona usuario, empleado y rol conservando posibles referencias nulas.
+
+```sql
+SELECT u.Id, u.Nombre AS Usuario,
+       e.Nombre, e.Apellido, r.`Descripción` AS Rol
+FROM Usuario u
+LEFT JOIN Empleado e ON e.Id = u.Id_empleado
+LEFT JOIN Rol r ON r.Id = u.Id_Rol;
+```
+
+### 17.3 Respaldos y recuperación
+
+Una copia de respaldo debe incluir estructura y datos necesarios para restaurar consistencia. La evidencia disponible es una copia local de tablas legacy creada antes de borrarlas; no demuestra una política de backups del sistema completo. Falta definir frecuencia, retención, ubicación separada, cifrado y prueba de restauración.
+
+Si una migración se interrumpe, no eliminar datos para poder ejecutarla otra vez. Primero determinar qué sentencias se aplicaron, guardar una copia y preparar un procedimiento concreto. Las filas de sesiones y los hashes no deben publicarse como material de diagnóstico.
+
+### 17.4 Cambios documentados
+
+Para cada cambio registrar problema, comportamiento esperado, archivos afectados, impacto en datos, pruebas y forma de recuperación. Los cambios al modelo deben identificar el diagrama correspondiente y la aprobación obtenida. Las modificaciones de base se realizan mediante archivos versionados, no solo mediante clics en Workbench sin registro.
+
+## 18 Despliegue y escalabilidad futura
+
+### 18.1 Situación de publicación
+
+La escucha actual del backend está limitada a 127.0.0.1 y el frontend utiliza el servidor de Vite en desarrollo. No se documentó un dominio, hosting, certificado o servidor productivo. Cambiar la escucha para aceptar conexiones externas no constituye por sí solo un despliegue seguro.
+
+Para publicar se deben resolver servicio de aplicación, gestión de procesos, archivos estáticos, HTTPS, origen del navegador, secretos y respaldo MySQL. NODE_ENV=production activa Secure, de modo que una cookie de producción no funcionará correctamente si el acceso continúa por HTTP.
+
+### 18.2 Crecimiento por etapas
+
+La primera escala consiste en medir consultas y ajustar índices y límites del pool. Los reportes grandes podrían necesitar trabajo en segundo plano, pero no hay un mecanismo de colas elegido. Varias instancias de NestJS pueden compartir las sesiones MySQL, aunque el contador de intentos actual no se comparte y debe resolverse antes de ese cambio.
+
+El aumento de locales exige modelar correctamente disponibilidad y permisos, no solamente agregar servidores. La aplicación todavía no tiene entidades comerciales ni reglas para sincronizar stock entre sucursales. Más infraestructura no corrige una regla de negocio ambigua.
+
+### 18.3 Operación sin internet
+
+El funcionamiento desconectado es una decisión abierta. No existe almacenamiento local de ventas, cola de sincronización ni resolución de conflictos. La arquitectura descrita requiere comunicación con el backend para autenticar y operar.
+
+Si se exige vender durante cortes, debe definirse qué acciones se permiten, cómo se numeran comprobantes y cómo se reconcilian existencias y cobros al reconectar. Esa capacidad debe tratarse como un cambio arquitectónico con pruebas propias, no como una propiedad automática de React.
+
+### 18.4 Docker
+
+Docker puede incorporarse posteriormente para empaquetar API, frontend y entorno MySQL, conservando los contratos actuales. Harán falta imágenes reproducibles, persistencia de datos mediante volúmenes, redes y tratamiento de secretos. No se debe guardar la base dentro de una imagen ni asumir que eliminar un contenedor elimina de forma segura todo dato persistente.
+
+## 19 Trazabilidad y mantenimiento del manual
+
+### 19.1 Fuentes de esta edición
+
+La fuente principal es el código local inspeccionado y las migraciones SQL presentes. Se consultaron auth.controller.ts, auth.guard.ts, auth.service.ts, session-policy.ts, database.service.ts, main.ts, los módulos NestJS, AuthApp.tsx, HomePage.tsx, home-options.ts, los tsconfig y los manifiestos de cada aplicación.
+
+Las fuentes documentales incluyen LOGIN.md, SEGURIDAD.md, MODELO-ORIGINAL.md, USUARIOS-EMPLEADOS.md, MIDDLEWARES.md, ESTADO.md y PREPARACION.md. Se revisaron los nuevos controladores, servicios, repositorio, validaciones y pruebas para integrar esta edición. Ante contradicción con un comentario antiguo se documenta el comportamiento del código y se registra la diferencia.
+
+La carpeta TALLER 2026 contiene el informe final, dictamen, diagrama de base, DER, casos de uso y diagramas del chatbot. El inventario que acompaña este manual registra rutas relativas y huellas de archivos seleccionados, sin copiar .env, backups, sesiones ni información real de usuarios.
+
+### 19.2 Cómo ampliar cada capítulo
+
+Para documentar un módulo nuevo incluir propósito, actores, entradas, salidas, reglas, permisos, tablas originales utilizadas, contrato de API, estados de error, transacciones, pruebas y límites. Explicar qué decisión se tomó, qué alternativa se descartó y qué consecuencia debe conocer quien mantenga el código.
+
+Un cambio no queda documentado solo por agregar una captura de pantalla. Debe poder seguirse su recorrido desde la interacción del usuario hasta la base. Si falta un módulo, mantenerlo como pendiente con las preguntas abiertas, en lugar de escribir instrucciones de operación ficticias.
+
+### 19.3 Criterio de actualización
+
+Incrementar la edición cuando cambien contratos, esquema, política de acceso o procedimientos de instalación. Registrar fecha, responsable de revisión y referencia de commit cuando Git vuelva a estar disponible. Regenerar el HTML y el PDF desde la fuente para evitar dos descripciones incompatibles.
+
+El control documental de esta entrega está en CONTROL-DOCUMENTAL.md. El contenido editable está en fuente/Manual-del-sistema.md. Los formatos HTML y PDF son representaciones de esa misma fuente. Mantener las credenciales y los datos de operación fuera de la documentación, incluso si la carpeta del manual permanece solo en el escritorio.
+
+### 19.4 Próximos hitos
+
+1. Recuperar y verificar manifiestos de raíz y metadatos Git sin sobrescribir los archivos presentes.
+2. Confirmar estado real de migraciones y limpieza legacy en MySQL.
+3. Revisar los datos del personal y definir los permisos de las futuras operaciones comerciales.
+4. Implementar productos y stock conforme al modelo y con reglas verificables.
+5. Incorporar clientes, proveedores, ventas, caja y cuentas con pruebas transaccionales.
+6. Actualizar este manual al cerrar cada módulo y antes de cualquier despliegue.

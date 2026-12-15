@@ -9,7 +9,10 @@
     "start": "node dist/main.js",
     "typecheck": "tsc --noEmit",
     "create-admin": "node scripts/create-admin.mjs",
-    "test:auth": "npm run build && node --test test/auth.integration.test.mjs"
+    "reset-password": "node scripts/reset-password.mjs",
+    "test:auth": "npm run build && node --test test/auth.integration.test.mjs",
+    "test:administration": "npm run build && node --test test/administration.rules.test.mjs test/administration.integration.test.mjs",
+    "test": "npm run build && node --test test/*.test.mjs"
   },
   "dependencies": {
     "@nestjs/common": "12.1.3",

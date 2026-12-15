@@ -5,6 +5,7 @@ import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 import { AppModule } from './app.module.js';
 import { setupSwagger } from './config/swagger.config.js';
+import { setupMiddlewares } from './middlewares/setup-middlewares.js';
 
 // #==========# CONFIGURACIÓN DEL SERVIDOR #==========#
 async function bootstrap() {
@@ -12,11 +13,8 @@ async function bootstrap() {
   const config = app.get(ConfigService);
   app.enableShutdownHooks();
 
-  // Autoriza al frontend configurado a realizar solicitudes desde el navegador.
-  app.enableCors({
-    origin: config.get<string>('FRONTEND_ORIGIN', 'http://localhost:5173'),
-    credentials: true,
-  });
+  // #==========# MIDDLEWARES DEL SERVIDOR #==========#
+  setupMiddlewares(app);
 
   // Todas las rutas de los controladores comienzan con /api.
   app.setGlobalPrefix('api');
