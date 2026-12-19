@@ -1,3 +1,4 @@
+import { stockControl, rememberStock } from "../settings/stock-policy.js";
 // #==========# REMITO + STOCK + CUENTA + AUDITORÍA: TODO O NADA #==========#
 import {
   ConflictException,
@@ -60,6 +61,7 @@ export class SalesService {
         throw new ConflictException(
           "Ese identificador ya se usó para una operación de cuenta.",
         );
+      const stockControlled = await stockControl(connection);
       const client = await this.clients.get(input.clientId, connection, true);
       if (!client.active)
         throw new ConflictException("El cliente está dado de baja.");
@@ -90,7 +92,7 @@ export class SalesService {
           [item.productId, input.local],
         );
         const stock = stocks[0];
-        if (!stock || stock.Stock < item.quantity)
+        if (stockControlled && (!stock || stock.Stock < item.quantity))
           throw new ConflictException(
             `Stock insuficiente de ${product.Nombre} en el local elegido.`,
           );
@@ -107,9 +109,9 @@ export class SalesService {
           code: product.code,
           unitPrice: product.price,
           ...amounts,
-          stockId: stock.Id,
-          stockBefore: Number(stock.Stock),
-          minimum: stock.Stock_Minimo,
+          stockId: stock?.Id ?? null,
+          stockBefore: Number(stock?.Stock ?? 0),
+          minimum: stock?.Stock_Minimo ?? 0,
         });
       }
       if (
@@ -153,40 +155,44 @@ export class SalesService {
             item.totalDiscount,
           ],
         );
-        await connection.execute(
-          "UPDATE Stock_Producto SET Stock=Stock-? WHERE Id=?",
-          [item.quantity, item.stockId],
-        );
-        const before = {
-          productId: item.productId,
-          name: item.name,
-          code: item.code,
-          local: input.local,
-          stock: item.stockBefore,
-          minimum: item.minimum,
-        };
-        await writeAudit(
-          connection,
-          actorId,
-          "stock",
-          "egreso",
-          item.stockId,
-          before,
-          {
-            ...before,
-            stock: item.stockBefore - item.quantity,
-            quantity: item.quantity,
-            reason: `Venta mayorista - Remito ${id}`,
-            requestId: input.requestId,
-          },
-        );
+        if (stockControlled) {
+          await connection.execute(
+            "UPDATE Stock_Producto SET Stock=Stock-? WHERE Id=?",
+            [item.quantity, item.stockId],
+          );
+          const before = {
+            productId: item.productId,
+            name: item.name,
+            code: item.code,
+            local: input.local,
+            stock: item.stockBefore,
+            minimum: item.minimum,
+          };
+          await writeAudit(
+            connection,
+            actorId,
+            "stock",
+            "egreso",
+            item.stockId,
+            before,
+            {
+              ...before,
+              stock: item.stockBefore - item.quantity,
+              quantity: item.quantity,
+              reason: `Venta mayorista - Remito ${id}`,
+              requestId: input.requestId,
+            },
+          );
+        }
       }
+      await rememberStock(connection, "wholesale", id, stockControlled);
       const balance = amountString(cents(client.balance) + total);
       await connection.execute("UPDATE Cuenta_Cte SET Saldo=? WHERE Id=?", [
         balance,
         client.accountId,
       ]);
       const result = {
+        stockControlled,
         id,
         number: String(id),
         clientId: client.id,

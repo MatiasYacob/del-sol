@@ -1,3 +1,8 @@
+import {
+  stockControl,
+  saleTracked,
+  rememberStock,
+} from "../settings/stock-policy.js";
 // #==========# CORREGIR O ANULAR EN UNA TRANSACCIÓN, CONSERVANDO EL ORIGINAL #==========#
 import {
   BadRequestException,
@@ -65,6 +70,7 @@ export class MovementCorrectionsService {
         throw new ConflictException(
           "Ese identificador ya se usó para otro movimiento.",
         );
+      const controlEnabled = await stockControl(connection);
       const client = await this.clients.get(clientId, connection, true);
       if (!client.active)
         throw new ConflictException(
@@ -217,6 +223,7 @@ export class MovementCorrectionsService {
           cancel,
           input.reason,
           input.requestId,
+          controlEnabled,
         );
       else if (payment && !cancel)
         await connection.execute(
@@ -361,11 +368,15 @@ export class MovementCorrectionsService {
     cancel: boolean,
     reason: string,
     requestId: string,
+    controlEnabled: boolean,
   ) {
+    const tracked = await saleTracked(connection, "wholesale", remitoId);
+    if (!controlEnabled)
+      await rememberStock(connection, "wholesale", remitoId, false);
     const lines: SaleLine[] = [...current.items].sort(
       (a: SaleLine, b: SaleLine) => a.productId - b.productId,
     );
-    for (const line of lines) {
+    for (const line of controlEnabled && tracked ? lines : []) {
       const quantity = cancel
         ? 0
         : (next.items as SaleLine[]).find(

@@ -10,6 +10,7 @@ import { AuditModule } from "./audit/audit.module.js";
 import { ProductsModule } from "./products/products.module.js";
 import { ClientsModule } from "./clients/clients.module.js";
 
+import { SettingsModule } from "./settings/settings.module.js";
 import { SalesModule } from "./sales/sales.module.js";
 
 // #==========# MÓDULO PRINCIPAL #==========#
@@ -26,6 +27,7 @@ import { SalesModule } from "./sales/sales.module.js";
     ProductsModule,
     ClientsModule,
     SalesModule,
+    SettingsModule,
   ],
 })
 export class AppModule {}

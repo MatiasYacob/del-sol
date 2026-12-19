@@ -1,3 +1,4 @@
+import { stockControl } from "../settings/stock-policy.js";
 // #==========# MODELO ORIGINAL, SQL PARAMETRIZADO Y TRANSACCIONES #==========#
 import {
   BadRequestException,
@@ -252,8 +253,9 @@ export class ProductsRepository {
     id: number,
     active: boolean,
   ) {
+    const enabled = await stockControl(connection);
     const before = await this.product(id, connection, true);
-    if (!active) {
+    if (!active && enabled) {
       const [rows] = await connection.execute<RowDataPacket[]>(
         "SELECT Id FROM Stock_Producto WHERE Id_Producto=? AND Stock>0 LIMIT 1",
         [id],
@@ -342,6 +344,10 @@ export class ProductsRepository {
     local: number,
     minimum: number,
   ) {
+    if (!(await stockControl(connection)))
+      throw new ConflictException(
+        "El control de stock está desactivado. Activá el control para modificar existencias o mínimos.",
+      );
     await this.product(productId, connection, true);
     const before = await this.stock(connection, productId, local);
     await connection.execute(
@@ -395,6 +401,10 @@ export class ProductsRepository {
         );
       return { ...result, id: old[0].registro_id, replayed: true };
     }
+    if (!(await stockControl(connection)))
+      throw new ConflictException(
+        "El control de stock está desactivado. No se registró ningún movimiento.",
+      );
     const product = await this.product(input.productId, connection, true);
     if (!product.active)
       throw new ConflictException(

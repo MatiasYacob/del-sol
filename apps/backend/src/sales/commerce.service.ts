@@ -1,3 +1,8 @@
+import {
+  stockControl,
+  saleTracked,
+  rememberStock,
+} from "../settings/stock-policy.js";
 // #==========# MINORISTAS, DEVOLUCIONES Y CAJA SOBRE EL MODELO APROBADO #==========#
 import {
   Injectable,
@@ -274,6 +279,7 @@ export class CommerceService {
           replayed: true,
         };
       }
+      const stockControlled = await stockControl(c);
       if (input.clientId !== null) {
         const client = await this.clients.get(input.clientId, c, true);
         if (!client.active)
@@ -298,7 +304,7 @@ export class CommerceService {
           [item.productId, input.local],
         );
         const stock = stocks[0];
-        if (!stock || Number(stock.Stock) < item.quantity)
+        if (stockControlled && (!stock || Number(stock.Stock) < item.quantity))
           throw new ConflictException(`Stock insuficiente de ${p.name}.`);
         const amounts = lineAmounts(p.price, item.quantity, item.discount);
         total += cents(amounts.total);
@@ -346,26 +352,29 @@ export class CommerceService {
             line.code,
           ],
         );
-        await c.execute("UPDATE Stock_Producto SET Stock=Stock-? WHERE Id=?", [
-          line.quantity,
-          line.stock.Id,
-        ]);
-        const before = {
-          productId: line.productId,
-          code: line.code,
-          name: line.name,
-          local: input.local,
-          stock: Number(line.stock.Stock),
-          minimum: line.stock.Stock_Minimo,
-        };
-        await writeAudit(c, actor, "stock", "egreso", line.stock.Id, before, {
-          ...before,
-          stock: before.stock - line.quantity,
-          quantity: line.quantity,
-          reason: `Venta minorista ${sale.insertId}`,
-          requestId: input.requestId,
-        });
+        if (stockControlled) {
+          await c.execute(
+            "UPDATE Stock_Producto SET Stock=Stock-? WHERE Id=?",
+            [line.quantity, line.stock.Id],
+          );
+          const before = {
+            productId: line.productId,
+            code: line.code,
+            name: line.name,
+            local: input.local,
+            stock: Number(line.stock.Stock),
+            minimum: line.stock.Stock_Minimo,
+          };
+          await writeAudit(c, actor, "stock", "egreso", line.stock.Id, before, {
+            ...before,
+            stock: before.stock - line.quantity,
+            quantity: line.quantity,
+            reason: `Venta minorista ${sale.insertId}`,
+            requestId: input.requestId,
+          });
+        }
       }
+      await rememberStock(c, "retail", sale.insertId, stockControlled);
       for (const payment of input.payments) {
         const [p] = await c.execute<ResultSetHeader>(
           "INSERT INTO Cobro_Minorista(Id_Venta_Minorista,Id_Usuario,Fecha,Monto,Medio_Pago,Referencia) VALUES (?,?,?,?,?,?)",
@@ -391,6 +400,7 @@ export class CommerceService {
         );
       }
       const result = {
+        stockControlled,
         id: sale.insertId,
         remittanceNumber: retailRemittanceNumber(sale.insertId),
         amount: amountString(total),
@@ -560,6 +570,7 @@ export class CommerceService {
           );
         return { id: old[0].Id, replayed: true };
       }
+      const stockControlled = await stockControl(c);
       let client: any = null;
       if (input.kind === "wholesale") {
         const [h] = await c.execute<RowDataPacket[]>(
@@ -576,6 +587,7 @@ export class CommerceService {
       );
       if (!locked.length) throw new NotFoundException("Venta no encontrada.");
       const document = await this.document(input.kind, input.saleId, c);
+      const tracked = await saleTracked(c, input.kind, input.saleId);
       if (document.cancelled)
         throw new ConflictException("La venta está anulada.");
       const lines = [];
@@ -600,6 +612,7 @@ export class CommerceService {
         total += amount;
         lines.push({
           ...item,
+          restock: item.restock && stockControlled && tracked,
           productId: original.productId,
           unitPrice: original.unitPrice,
           amount: amountString(amount),

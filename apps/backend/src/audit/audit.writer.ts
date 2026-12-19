@@ -17,6 +17,7 @@ export const AUDIT_ACTIONS = [
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 export const AUDIT_MODULES = [
+  "configuracion",
   "usuarios",
   "empleados",
   "productos",
@@ -42,6 +43,7 @@ export function auditSnapshot(
 ) {
   if (!record) return null;
   const fields: Record<AuditModule, string[]> = {
+    configuracion: ["enabled", "version"],
     usuarios: ["username", "roleId", "employeeId", "active"],
     empleados: ["name", "surname", "document", "phone"],
     productos: [
@@ -88,6 +90,7 @@ export function auditSnapshot(
       "operation",
     ],
     ventas: [
+      "stockControlled",
       "clientId",
       "clientName",
       "accountId",
@@ -117,6 +120,7 @@ export function auditSnapshot(
       "input",
     ],
     ventas_minoristas: [
+      "stockControlled",
       "remittanceNumber",
       "local",
       "clientId",

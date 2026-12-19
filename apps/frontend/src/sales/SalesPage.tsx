@@ -1,5 +1,6 @@
 // #==========# REMITOS MAYORISTAS A CUENTA CORRIENTE #==========#
 import { CashSelector, exactAmount } from "./commerce-ui";
+import { DocumentButton } from "./SalesDocument";
 import { useEffect, useRef, useState } from "react";
 import {
   InvoiceCustomer,
@@ -37,8 +38,21 @@ export function SalesPage({
     [error, setError] = useState(""),
     [notice, setNotice] = useState("");
   const [attempt, setAttempt] = useState<Record<string, unknown> | null>(null);
+  const [savedId, setSavedId] = useState<number | null>(null);
+  const feedback = useRef<HTMLDivElement>(null);
   const uuid = useRef(crypto.randomUUID());
   const frozen = busy || !!attempt;
+  // #==========# CONFIRMACIÓN VISIBLE JUNTO AL BOTÓN #==========#
+  // Solo un resultado nuevo mueve el foco; escribir otra venta no lo interrumpe.
+  useEffect(() => {
+    if (notice || error) {
+      feedback.current?.focus({ preventScroll: true });
+      feedback.current?.scrollIntoView({
+        block: "nearest",
+        behavior: "instant",
+      });
+    }
+  }, [notice, error]);
   useEffect(() => {
     const abort = new AbortController();
     request<{ locals: number[] }>("/productos/opciones", {
@@ -79,14 +93,17 @@ export function SalesPage({
     setBusy(true);
     setError("");
     setNotice("");
+    setSavedId(null);
     try {
-      const sale = await request<{ number: string; amount: string }>(
-        "/ventas",
-        {
-          method: "POST",
-          body: JSON.stringify(payload),
-        },
-      );
+      const sale = await request<{
+        id: number;
+        number: string;
+        amount: string;
+      }>("/ventas", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      setSavedId(sale.id);
       setNotice(
         `Remito ${sale.number} registrado por ${price(sale.amount)}. Stock y cuenta corriente actualizados.`,
       );
@@ -126,8 +143,6 @@ export function SalesPage({
         cancelan primero las deudas más antiguas. Remito informativo sin valor
         fiscal.
       </p>
-      {error && <p role="alert">{error}</p>}
-      {notice && <p role="status">{notice}</p>}
       <div className="invoice-sale-header">
         <InvoiceCustomer
           request={request}
@@ -202,21 +217,17 @@ export function SalesPage({
           onChange={(e) => setNote(e.target.value)}
         />
       </label>
-      {attempt && !busy && (
-        <p role="status">
-          La respuesta no está confirmada. El reintento conserva la misma
-          operación para evitar duplicados. Revisá los remitos antes de
-          abandonar esta pantalla.
-        </p>
-      )}
       <div className="admin-actions client-form-actions">
         <button
           className="admin-primary"
+          type="button"
+          aria-busy={busy}
           disabled={
             busy ||
             (!attempt &&
               (!client || !grid.valid || !local || (immediate && !tillId)))
           }
+          onMouseDown={(event) => event.preventDefault()}
           onClick={() => void confirm()}
         >
           <strong>
@@ -229,6 +240,35 @@ export function SalesPage({
                   : "Confirmar venta a cuenta corriente"}
           </strong>
         </button>
+      </div>
+      <div
+        ref={feedback}
+        tabIndex={-1}
+        className="invoice-confirmation-feedback"
+      >
+        {error && <p role="alert">{error}</p>}
+        {attempt && !busy && (
+          <p role="status">
+            La respuesta no está confirmada. El reintento conserva la misma
+            operación para evitar duplicados. Revisá los remitos antes de
+            abandonar esta pantalla.
+          </p>
+        )}
+        {notice && (
+          <div className="invoice-success">
+            <p role="status">
+              <strong>{notice}</strong>
+            </p>
+            {savedId !== null && (
+              <DocumentButton
+                request={request}
+                kind="wholesale"
+                id={savedId}
+                label="Ver remito"
+              />
+            )}
+          </div>
+        )}
       </div>
     </section>
   );

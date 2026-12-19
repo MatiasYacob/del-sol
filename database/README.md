@@ -2,11 +2,11 @@
 
 ## Instalación nueva en una base vacía
 
-Para un servidor de pruebas nuevo, ejecutar `setup-fresh-development.sql` desde Workbench con una cuenta administradora. Crea del_sol_dev y directamente las 27 tablas vigentes (identidad, sesiones, auditoría, catálogo, clientes, ventas y caja), con los tres roles iniciales. No crea usuarios ni empleados y rechaza una base que ya contenga tablas.
+Para un servidor de pruebas nuevo, ejecutar `setup-fresh-development.sql` desde Workbench con una cuenta administradora. Crea del_sol_dev y directamente las 29 tablas vigentes (identidad, sesiones, auditoría, catálogo, clientes, ventas y caja), con los tres roles iniciales. No crea usuarios ni empleados y rechaza una base que ya contenga tablas.
 
 En una base existente con identidad instalada, aplicar una sola vez `migrations/005_audit.sql` con una conexión administradora antes de usar auditoría. Agrega únicamente auditoria_eventos. Si el instalador limpio actual ya la creó, no repetir 005. La cuenta limitada del .env no necesita permiso CREATE. Detalles en [AUDITORIA.md](../docs/AUDITORIA.md).
 
-Este camino sustituye las migraciones 001 a 010 para instalaciones nuevas. No ejecutar esa secuencia después del script limpio. Las bases anteriores siguen necesitando evaluar sus migraciones individualmente. El DDL no es atómico: ante un fallo parcial revisar el estado antes de reintentar.
+Este camino sustituye las migraciones 001 a 011 para instalaciones nuevas. No ejecutar esa secuencia después del script limpio. Las bases anteriores siguen necesitando evaluar sus migraciones individualmente. El DDL no es atómico: ante un fallo parcial revisar el estado antes de reintentar.
 
 Después preparar un usuario MySQL con permisos de datos sobre del_sol_dev, guardar sus credenciales en apps/backend/.env y verificar /api/health/database. Crear el administrador de la aplicación con `npm run create-admin` desde apps/backend. La cuenta MySQL y la cuenta del sistema son distintas.
 
@@ -51,3 +51,7 @@ Las migraciones conservan el historial. La elección de ORM y la automatización
 Para una base existente, evaluar y aplicar en orden con una cuenta administradora las migraciones 007_clients.sql, 008_wholesale_sales.sql, 009_movement_corrections.sql y 010_complete_sales.sql. Agregan clientes y cuentas, remitos, correcciones y las ocho tablas aprobadas de minoristas, devoluciones y caja. El instalador limpio ya incorpora todo: no repetir migraciones sobre él. No ejecutar scripts a ciegas sobre tablas existentes; el DDL realiza commits implícitos.
 
 Saldo, pagos y precios usan DECIMAL(22,2); los servicios calculan en centavos BigInt. El pool interpreta fechas en UTC. Los datos DEMO se cargan con scripts separados de desarrollo, nunca como parte de las migraciones. El número MIN de remito minorista se deriva de Venta_Minorista y no requiere otra migración. Ver capítulos 15 a 17 del manual integrado.
+
+## Control de stock opcional
+
+La migración 011_optional_stock.sql agrega configuracion_stock y operacion_stock, con control activado inicialmente y referencias técnicas a ventas. El instalador limpio ya incluye ambas (29 tablas). Permite al Administrador desactivar globalmente la validación y actualización de existencias sin alterar cobros ni cuentas. No repetir 011 si ya fue aplicada. Ver [operación y pruebas aisladas](../docs/CONTROL-STOCK.md).

@@ -174,10 +174,12 @@ export function DocumentButton({
   request,
   kind,
   id,
+  label,
 }: {
   request: RequestApi;
   kind: "wholesale" | "retail" | "credit";
   id: number;
+  label?: string;
 }) {
   const [data, setData] = useState<SaleDocument | null>(null),
     [error, setError] = useState(""),
@@ -206,7 +208,9 @@ export function DocumentButton({
           }
         }}
       >
-        <strong>Ver / Imprimir</strong>
+        <strong>
+          {label ?? (kind === "retail" ? "Imprimir remito" : "Ver / Imprimir")}
+        </strong>
       </button>
       {error && <p role="alert">{error}</p>}
       {data && <DocumentView data={data} close={() => setData(null)} />}

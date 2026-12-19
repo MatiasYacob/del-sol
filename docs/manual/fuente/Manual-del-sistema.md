@@ -2,9 +2,9 @@
 
 Arquitectura por capas, tecnologías y procedimientos de mantenimiento
 
-Edición 1.5 · Clientes, ventas y caja · 19 de diciembre de 2026
+Edición 1.6 · Stock opcional y comprobantes · 19 de diciembre de 2026
 
-Este manual permite comprender, mantener y continuar el sistema de gestión de Distribuidora Del Sol. Describe autenticación, administración de usuarios y empleados, conexión MySQL, interfaz y relación con los modelos académicos de 2026. Explica las decisiones tomadas y establece los límites que deben respetarse al incorporar operaciones comerciales. La edición 1.5 integra identidad, auditoría, productos, clientes, cuentas corrientes, ventas, devoluciones y caja en un único manual.
+Este manual permite comprender, mantener y continuar el sistema de gestión de Distribuidora Del Sol. Describe autenticación, administración de usuarios y empleados, conexión MySQL, interfaz y relación con los modelos académicos de 2026. Explica las decisiones tomadas y establece los límites que deben respetarse al incorporar operaciones comerciales. La edición 1.6 integra identidad, auditoría, productos, clientes, cuentas corrientes, ventas, devoluciones y caja en un único manual.
 
 El sistema está en desarrollo. Están implementados el login, las sesiones, el menú y la gestión de usuarios, empleados y roles y la consulta de auditoría administrativa. El catálogo, las marcas y el stock manual por local están implementados. Clientes, cuentas corrientes, ventas minoristas y mayoristas, remitos, devoluciones y caja están implementados. Compras, proveedores, presupuestos y el asistente siguen pendientes. El manual cubre el alcance identificado distinguiendo funciones existentes y futuras; no es una certificación de una aplicación comercial terminada.
 
@@ -30,7 +30,7 @@ La aprobación del informe académico no acredita una aplicación terminada ni d
 | --- | --- | --- |
 | Frontend | React, login, menú y formularios de identidad | Clientes, ventas, devoluciones y caja disponibles; compras pendientes |
 | Backend | NestJS, salud, autenticación, usuarios, empleados y roles | Transacciones comerciales y permisos disponibles; compras pendientes |
-| Datos | Identidad original, catálogo/stock, sesiones y auditoría técnica | 27 tablas vigentes; compras pendientes |
+| Datos | Identidad original, catálogo/stock, sesiones y auditoría técnica | 29 tablas vigentes; compras pendientes |
 | Seguridad | Hash, cookie, CSRF, expiración y rol administrador | Roles comerciales y restricciones por caja propia implementados |
 | Documentación | Swagger, SQL y archivos Markdown | Este manual amplía la explicación por capas |
 | Operación | Desarrollo local previsto | Sin despliegue productivo documentado |
@@ -646,7 +646,9 @@ sesiones contiene token_hash como PK de 64 caracteres, usuario_id como FK INT, c
 | 005_audit.sql | Agregar auditoria_eventos | Una vez con permiso CREATE en una base existente; no altera el modelo original |
 | 006_products_stock.sql | Catálogo y stock por local | Cuatro tablas, DECIMAL y estado técnico aprobados; ejecutar una vez |
 
-No se reescribieron 001 y 002 para ocultar el cambio de diseño. Una base histórica se evalúa mediante sus migraciones pendientes. Para una instalación nueva vacía se dispone de setup-fresh-development.sql, que crea directamente las 27 tablas vigentes, incluidos clientes, ventas y caja, y los tres roles. No se ejecutan después 001 a 010 sobre esa instalación limpia. Aún no existe tabla de control ni ejecutor automático de migraciones.
+No se reescribieron 001 y 002 para ocultar el cambio de diseño. Una base histórica se evalúa mediante sus migraciones pendientes. Para una instalación nueva vacía se dispone de setup-fresh-development.sql, que crea directamente las 29 tablas vigentes, incluidos clientes, ventas y caja, y los tres roles. No se ejecutan después 001 a 011 sobre esa instalación limpia. Aún no existe tabla de control ni ejecutor automático de migraciones.
+
+La migración 011_optional_stock.sql añade configuracion_stock y operacion_stock, dos tablas técnicas descritas en 14.9 a 14.13. No cambia las entidades del modelo original. El estado inicial del control es activado.
 
 La secuencia continúa con 007_clients.sql (Zona, SubZona, Cliente, Cuenta_Cte y Pago_Cte), 008_wholesale_sales.sql (Remito, Detalle_Remito y remito_operacion), 009_movement_corrections.sql (movimiento_correccion) y 010_complete_sales.sql (ocho tablas aprobadas de minoristas, devoluciones y caja). Estas migraciones ya se aplicaron al entorno de desarrollo; evaluar el estado real antes de ejecutarlas en otra base.
 
@@ -846,7 +848,7 @@ No registra solicitudes de lectura, login/logout, rechazos, errores técnicos, S
 
 En una base existente, ejecutar una sola vez `database/migrations/005_audit.sql` con una cuenta que tenga permiso CREATE, antes de usar la versión del backend que escribe auditoría. No ejecutar de nuevo el instalador limpio. Error 1142 con `CREATE command denied` significa que la conexión de Workbench no tiene ese permiso: usar una conexión administradora; no cambiar las credenciales del .env por root.
 
-Para una base nueva vacía, `database/setup-fresh-development.sql` ya incluye la tabla: 27 tablas en total y tres roles. No ejecutar 005 después. No se modificaron columnas ni relaciones de Usuario, Empleado o Rol.
+Para una base nueva vacía, `database/setup-fresh-development.sql` ya incluye la tabla: 29 tablas en total y tres roles. No ejecutar 005 después. No se modificaron columnas ni relaciones de Usuario, Empleado o Rol.
 
 El backend no crea tablas al iniciar. Si la tabla falta o no se puede escribir, la operación administrativa falla y se revierte. Esto evita confirmar un cambio que no puede auditarse.
 
@@ -929,7 +931,7 @@ La baja lógica responde al caso de uso Cambiar estado del producto aunque el di
 
 La migración 006_products_stock.sql crea solo estas cuatro tablas en la base existente. Se ejecutó con acceso administrador, conservando las seis tablas anteriores, las identidades y los eventos demo. MySQL confirma DDL por sentencia; no repetir una migración parcial sin inspeccionar el estado. El backend no crea ni sincroniza tablas al iniciar.
 
-El instalador setup-fresh-development.sql incorpora el esquema completo de 27 tablas y tres roles para una base nueva vacía. Fue comprobado en una base temporal independiente, luego eliminada. No ejecutar 001 a 010 sobre una instalación nueva hecha con ese archivo.
+El instalador setup-fresh-development.sql incorpora el esquema completo de 29 tablas y tres roles para una base nueva vacía. Fue comprobado en una base temporal independiente, luego eliminada. No ejecutar 001 a 011 sobre una instalación nueva hecha con ese archivo.
 
 STOCK_LOCALS define los valores habilitados del campo Local original, por defecto 1,2,3. Se admiten entre uno y veinte IDs distintos, enteros positivos dentro de INT. INT(1) conserva el tipo original y su ancho de presentación histórico: no limita el valor a un solo dígito. No existe una asignación de usuarios a locales; los roles habilitados trabajan sobre los locales configurados.
 
@@ -994,6 +996,52 @@ La cobertura de productos forma parte de las 33 pruebas backend de esta edición
 El recorrido real de navegador con MySQL verifica marca fuera de la primera página, precios con coma, creación/edición, ingreso y egreso, mínimo, filtros e historial, rechazo de baja con stock, baja/reactivación, acceso del rol de ventas y escritorio/móvil sin errores JavaScript. El instalador limpio fue probado aparte. No se certifica carga productiva ni una reinstalación de dependencias mediante npm ci.
 
 Pendientes: relación con proveedores y tipos mencionados en el informe, compras y recepciones vinculadas a comprobantes, transferencias entre locales, reportes de valorización, reservas de stock, edición optimista de catálogo y políticas de conservación del historial. Las ediciones simultáneas de catálogo se serializan y prevalece la última confirmada; no existe control de versión de formulario. Ventas y devoluciones ya utilizan la regla transaccional de stock en el servidor.
+
+### 14.9 Control de stock opcional y operación
+
+Administración → Control de stock permite activar o desactivar el control para todos los usuarios y locales. Solo el Administrador del sistema puede cambiarlo. El estado se conserva en MySQL al reiniciar y el modo inicial es activado. Los mensajes de configuración y el estado se muestran únicamente en esta sección de Administración: no hay un aviso general en Inicio, Ventas, Clientes ni los otros módulos.
+
+Activado, las ventas verifican existencias y descuentan unidades. Desactivado, las ventas minoristas y mayoristas se pueden confirmar con stock cero o sin fila de producto/local, sin descontar unidades. Las devoluciones y correcciones tampoco modifican existencias. Productos activos, precios válidos, cantidades, permisos, cobros, caja y cuentas corrientes siguen siendo obligatorios.
+
+Los ingresos/egresos y cambios de mínimo manuales se rechazan con un mensaje explícito mientras el control está desactivado. No se informa éxito de un movimiento que no ocurrió. La baja de un producto deja de depender de existencias congeladas, conservando el estado lógico del catálogo.
+
+### 14.10 Persistencia técnica y correspondencia del modelo
+
+La migración 011 agrega configuracion_stock, con una fila de identidad 1, indicador activo y versión, y operacion_stock, con referencia a un remito mayorista o una venta minorista e indicador de si afectó existencias. Las referencias son excluyentes, únicas y tienen claves foráneas con limpieza en cascada. No se agregaron columnas a las entidades originales.
+
+Las ventas anteriores a la migración se consideran controladas porque descontaban stock. Las nuevas guardan su modo dentro de la misma transacción de venta. Devolver una venta realizada sin control no repone unidades al reactivar la opción. Una corrección de remito realizada sin control conserva las existencias y deja esa venta fuera de posteriores ajustes automáticos de stock; sus cantidades, importes y cuenta se actualizan según las reglas de corrección.
+
+El instalador limpio incorpora ambas tablas: 29 tablas y tres roles. Una base ya creada hasta 010 requiere aplicar 011 una sola vez con cuenta administradora. La cuenta del .env mantiene permisos de datos, sin CREATE. No se crean tablas al arrancar ni se repite la migración sobre una instalación que ya las incluya.
+
+### 14.11 API, permisos y transacciones del ajuste
+
+GET /api/configuracion/stock devuelve enabled y version a los tres roles operativos. PATCH sobre la misma ruta requiere Administrador, cookie, origen permitido, CSRF y un cuerpo con enabled booleano y expectedVersion entero. Se revalida el actor dentro de la transacción. Una versión desactualizada produce 409 para evitar sobrescribir otro cambio; la pantalla confirma el estado después de recibir éxito.
+
+Cada operación que puede afectar stock lee la configuración con bloqueo compartido antes de bloquear cuenta, caja y productos. El cambio administrativo toma un bloqueo exclusivo, espera las operaciones en curso y registra estado anterior/posterior en auditoría. Si falla la auditoría se revierte el cambio. La decisión no depende de una caché ni de lo que muestre el navegador.
+
+```ts
+// Extracto de settings/stock-policy.ts: leer y mantener estable el modo.
+const [rows] = await connection.execute<RowDataPacket[]>(
+  "SELECT activo,version FROM configuracion_stock WHERE id=1 FOR SHARE",
+);
+return Boolean(rows[0].activo);
+```
+
+FOR SHARE mantiene compatible la lectura entre operaciones comerciales y obliga al cambio administrativo a esperar su finalización. La lectura se hace en la misma conexión y transacción que la venta. Una repetición de venta ya confirmada recupera su resultado original, aunque el modo haya cambiado después, sin duplicar stock, cobros ni deuda.
+
+### 14.12 Presentación y recorrido por capas
+
+HomePage ofrece Control de stock dentro del acordeón Administración y restringe la opción al Administrador. StockSettingsPage consulta la API al entrar, muestra el estado, el alcance y el botón Activar control de stock o Desactivar control de stock. Los estados de carga, envío y error pertenecen a esa pantalla; no se realizan consultas globales desde HomePage para publicar avisos en otros módulos.
+
+En backend, SettingsModule publica el contrato y StockSettingsService coordina versión, permisos y auditoría. stock-policy.ts concentra lectura del modo y persistencia del origen controlado de una venta. SalesService, CommerceService, ProductsRepository y MovementCorrectionsService aplican la política en sus transacciones. El módulo de auditoría permite consultar los cambios de configuración sin editar el historial.
+
+### 14.13 Reactivación, pruebas y límites
+
+Las existencias quedan congeladas durante la desactivación. Antes de volver a usar control hay que revisar el inventario físico y, con el modo activado, registrar los ajustes necesarios mediante movimientos autorizados. No hay reconstrucción retroactiva automática de las operaciones realizadas sin control.
+
+Además de las 33 pruebas generales, stock-mode.integration.mjs verifica el cambio global en una base desechable independiente: permisos, CSRF, validación, versiones concurrentes, persistencia, ventas con stock cero y fila ausente, devoluciones sin reposición ficticia, ventas históricas, correcciones, reintentos tras cambiar modo y rollback si falla auditoría. Nunca ejecutar esa prueba en la base de trabajo del usuario.
+
+El comando npm run test:stock-mode -w @del-sol/backend exige DB_NAME con el prefijo del_sol_stock_test_ y doce dígitos hexadecimales, y STOCK_MODE_TEST_DATABASE coincidente. La base debe tener el esquema instalado; después de la prueba se descarta exclusivamente esa base aislada. El recorrido de navegador verifica la opción administrativa, el estado limitado a esa sección y los botones finales Ver remito de ambas modalidades.
 
 ## 15 Clientes zonas y cuentas corrientes
 
@@ -1078,7 +1126,7 @@ GET /ventas permite buscar y filtrar por fechas, local y usuario con paginación
 
 ### 16.4 Confirmación minorista y remito digital
 
-POST /ventas-minoristas permite cliente opcional: sin cliente se presenta Consumidor final. Requiere caja propia abierta del local y cobros cuya suma coincida exactamente con el total. Admite hasta diez partes de cobro. El servidor toma el precio minorista vigente, valida stock, guarda líneas y cobros, registra caja y auditoría y confirma todo junto. No crea deuda en cuenta corriente.
+POST /ventas-minoristas permite cliente opcional: sin cliente se presenta Consumidor final. Requiere caja propia abierta del local y cobros cuya suma coincida exactamente con el total. Admite hasta diez partes de cobro. El servidor toma el precio minorista vigente, valida stock si el control está activado, guarda líneas y cobros, registra caja y auditoría y confirma todo junto. No crea deuda en cuenta corriente.
 
 Toda venta minorista guardada tiene un remito digital estable. El número se deriva de la identidad persistida de la venta; también funciona para ventas minoristas existentes.
 
@@ -1088,9 +1136,9 @@ export const retailRemittanceNumber = (saleId: number) =>
   `MIN-${String(saleId).padStart(8, "0")}`;
 ```
 
-La venta 25 produce MIN-00000025. padStart completa a ocho posiciones y no recorta identificadores más largos. La serie MIN separa esta representación de los remitos mayoristas. No se inserta una segunda venta ni un Remito mayorista; tampoco se duplica stock, deuda o cobro. Esta mejora no requiere una migración nueva.
+La venta 25 produce MIN-00000025. padStart completa a ocho posiciones y no recorta identificadores más largos. La serie MIN separa esta representación de los remitos mayoristas. No se inserta una segunda venta ni un Remito mayorista; tampoco se duplica stock, deuda o cobro. El número MIN no requiere una migración nueva; la configuración opcional de stock sí requiere la migración 011.
 
-El número aparece al confirmar, consultar, buscar e imprimir y puede utilizarse para buscar el origen de una devolución. GET /ventas-minoristas y GET /ventas-minoristas/:id recuperan historial y documento; /ventas-minoristas/opciones proporciona opciones autorizadas para filtros. La planilla resume ventas, descuentos, devoluciones y neto; esos totales no equivalen al efectivo de caja.
+El número aparece al confirmar, consultar, buscar e imprimir y puede utilizarse para buscar el origen de una devolución. Al guardar una venta minorista o mayorista, el aviso junto al botón de confirmación muestra el número y ofrece Ver remito. En el historial minorista se identifica la acción como Imprimir remito. GET /ventas-minoristas y GET /ventas-minoristas/:id recuperan historial y documento; /ventas-minoristas/opciones proporciona opciones autorizadas para filtros. La planilla resume ventas, descuentos, devoluciones y neto; esos totales no equivalen al efectivo de caja.
 
 ### 16.5 Precisión, descuentos y concurrencia
 
@@ -1098,13 +1146,13 @@ Los importes viajan como cadenas y se almacenan DECIMAL(22,2). Los cálculos usa
 
 Ejemplo explicado: una línea bruta de 10000 centavos con descuento de 1250 puntos básicos aplica 12,50 por ciento y descuenta 1250 centavos. El total de línea queda en 8750. El servidor vuelve a calcular aunque el navegador ya muestre una estimación.
 
-Las transacciones usan READ COMMITTED y bloqueos de filas. Bloquear productos y stock en orden consistente permite que una segunda venta vea la existencia después de esperar y evita vender dos veces la última unidad. No se implementaron reservas de mercadería ni operación desconectada.
+Las transacciones usan READ COMMITTED y bloqueos de filas. Bloquear productos y stock en orden consistente permite que una segunda venta vea la existencia después de esperar y evita vender dos veces la última unidad. No se implementaron reservas de mercadería ni operación desconectada. La validación y descuento de existencias se omiten cuando el Administrador desactiva el control, según 14.9 a 14.13.
 
 ### 16.6 Reintentos y respuesta visible
 
 Cada confirmación lleva un UUID y contenido normalizado. Repetir la misma operación devuelve su resultado original; reutilizar el UUID con contenido distinto produce conflicto. Si se pierde la respuesta de red, la interfaz conserva el intento y no debe generar automáticamente otra venta con otra identidad.
 
-La confirmación minorista muestra validaciones junto al botón, estado Confirmando venta y resultado visible con número y Ver / Imprimir. Se desplaza y enfoca el aviso nuevo sin robar el foco al escribir la siguiente venta. La pérdida del clic por cierre del buscador de productos fue corregida. Un error 4xx permite corregir la entrada; una respuesta incierta requiere recuperar el mismo intento.
+La confirmación minorista muestra validaciones junto al botón y estado Confirmando venta. Ambas modalidades muestran el resultado destacado junto al botón, con número y Ver remito. Los errores mayoristas también se presentan en ese sector. Al abrir el comprobante se ofrece Imprimir / Guardar PDF. Se desplaza y enfoca el aviso nuevo sin robar el foco al escribir la siguiente venta. La pérdida del clic por cierre del buscador de productos fue corregida. Un error 4xx permite corregir la entrada; una respuesta incierta requiere recuperar el mismo intento.
 
 ### 16.7 Devoluciones y notas de crédito
 
@@ -1249,7 +1297,7 @@ Se simulan ambos vencimientos modificando marcas de tiempo de sesiones temporale
 
 La suite backend comprende 33 pruebas: identidad, auditoría, productos, FIFO, ventas, caja, devoluciones, correcciones y numeración minorista. Se verifican precisión decimal, permisos, CSRF, rollback, concurrencia y reintentos. Las pruebas de integración requieren MySQL y crean datos temporales; ejecutarlas únicamente en desarrollo.
 
-El recorrido de navegador contra API y MySQL reales verifica formularios, navegación exclusiva, confirmación visible, recuperación de respuesta perdida, remitos, devoluciones, cierre y pantalla móvil. El instalador limpio fue comprobado en una base temporal independiente: 27 tablas, tres roles y ningún usuario. Las pruebas no acreditan carga ni disponibilidad productiva.
+El recorrido de navegador contra API y MySQL reales verifica formularios, navegación exclusiva, confirmación visible, recuperación de respuesta perdida, remitos, devoluciones, cierre y pantalla móvil. El instalador limpio fue comprobado en una base temporal independiente: 29 tablas, tres roles y ningún usuario. Las pruebas no acreditan carga ni disponibilidad productiva. La edición 1.6 suma una prueba de integración dedicada al stock opcional, ejecutada aparte por modificar un ajuste global, y la revisión del estado visible solo en Administración.
 
 ### 20.4 Calidad pendiente
 
@@ -1312,7 +1360,7 @@ Para publicar se deben resolver servicio de aplicación, gestión de procesos, a
 
 La primera escala consiste en medir consultas y ajustar índices y límites del pool. Los reportes grandes podrían necesitar trabajo en segundo plano, pero no hay un mecanismo de colas elegido. Varias instancias de NestJS pueden compartir las sesiones MySQL, aunque el contador de intentos actual no se comparte y debe resolverse antes de ese cambio.
 
-El aumento de locales exige modelar correctamente disponibilidad y permisos, no solamente agregar servidores. La aplicación todavía no tiene entidades comerciales ni reglas para sincronizar stock entre sucursales. Más infraestructura no corrige una regla de negocio ambigua.
+El aumento de locales exige modelar correctamente disponibilidad y permisos, no solamente agregar servidores. La aplicación tiene entidades comerciales y stock por local; todavía no implementa transferencias ni sincronización offline entre sucursales. Más infraestructura no corrige una regla de negocio ambigua.
 
 ### 22.3 Operación sin internet
 

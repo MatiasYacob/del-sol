@@ -293,7 +293,12 @@ export function RetailPage({ request }: { request: RequestApi }) {
               <strong>{notice}</strong>
             </p>
             {savedId !== null && (
-              <DocumentButton request={request} kind="retail" id={savedId} />
+              <DocumentButton
+                request={request}
+                kind="retail"
+                id={savedId}
+                label="Ver remito"
+              />
             )}
           </div>
         )}

@@ -54,7 +54,7 @@ a:focus-visible,input:focus-visible { outline:3px solid #946018; outline-offset:
   .cover p:nth-of-type(2) { font-size:10pt; margin:24pt 0; }
   .contents { break-after:page; margin:0; }
   .contents-list { font-size:11pt; }
-  .contents-list li { padding:5pt 0; }
+  .contents-list li { padding:3.5pt 0; }
   .contents p { font-size:9pt; color:#555; margin-top:14pt; }
   .chapter { break-before:auto; margin:26pt 0 0; padding:0; border:0; }
   table { font-size:9pt; margin:12pt 0 15pt; line-height:1.35; }

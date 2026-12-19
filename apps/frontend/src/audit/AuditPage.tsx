@@ -64,6 +64,7 @@ const MODULES: Record<string, string> = {
   ventas: "Ventas mayoristas",
   correcciones_clientes: "Correcciones de cuenta",
   caja: "Caja",
+  configuracion: "Configuración",
   ventas_minoristas: "Ventas minoristas",
   notas_credito: "Notas de crédito",
 };

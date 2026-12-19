@@ -1,3 +1,5 @@
+import { StockSettingsPage } from "../settings/StockSettingsPage";
+import { useProductsApi } from "../products/api";
 // #==========# IMPORTACIONES #==========#
 import { useState } from "react";
 import { homeOptions, type HomeOption } from "./home-options";
@@ -78,7 +80,11 @@ function Sidebar({
                   .filter(
                     (option) =>
                       option.group === group &&
-                      (!["usuarios", "auditoria"].includes(option.id) ||
+                      (![
+                        "usuarios",
+                        "auditoria",
+                        "configuracion_stock",
+                      ].includes(option.id) ||
                         isAdmin) &&
                       (!["productos", "clientes", "ventas", "caja"].includes(
                         option.id,
@@ -120,6 +126,7 @@ export function HomePage({
   onUnauthorized: () => void;
 }) {
   const [selected, setSelected] = useState<HomeOption | null>(null);
+  const request = useProductsApi(csrfToken, onUnauthorized);
   const isAdmin = roles.includes("administrador_sistema");
   const canProducts = roles.some((role) =>
     [
@@ -154,7 +161,9 @@ export function HomePage({
             </p>
           </div>
           {/* #==========# ESTADO REAL DEL DESARROLLO #==========# */}
-          {selected?.id === "usuarios" && isAdmin ? (
+          {selected?.id === "configuracion_stock" && isAdmin ? (
+            <StockSettingsPage request={request} />
+          ) : selected?.id === "usuarios" && isAdmin ? (
             <AdministrationPage
               csrfToken={csrfToken}
               currentUserId={currentUserId}
@@ -200,6 +209,7 @@ export function HomePage({
             </section>
           )}
           {![
+            "configuracion_stock",
             "usuarios",
             "auditoria",
             "productos",

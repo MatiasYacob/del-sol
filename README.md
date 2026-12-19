@@ -38,7 +38,7 @@ La ruta de salud solo comprueba que la API responde; no comprueba conexión con 
 
 Se verificó la conexión a `del_sol_dev` en MySQL Community Server 8.0.45. La instalación de XAMPP corresponde a MariaDB y no es la base elegida para este proyecto.
 
-El módulo DatabaseModule administra conexiones mediante mysql2. El esquema vigente conserva Usuario, Empleado y Rol del modelo original, junto con catálogo, clientes, cuentas, ventas y caja: 27 tablas vigentes, incluidas las extensiones aprobadas y tablas técnicas. Para una base vacía usar el instalador limpio; para una base existente revisar las migraciones pendientes con una cuenta administradora en Workbench. Consultar [configuración y migraciones](database/README.md) y [alta del administrador](docs/LOGIN.md). El ORM continúa pendiente de selección.
+El módulo DatabaseModule administra conexiones mediante mysql2. El esquema vigente conserva Usuario, Empleado y Rol del modelo original, junto con catálogo, clientes, cuentas, ventas y caja: 29 tablas vigentes, incluidas las extensiones aprobadas y tablas técnicas. Para una base vacía usar el instalador limpio; para una base existente revisar las migraciones pendientes con una cuenta administradora en Workbench. Consultar [configuración y migraciones](database/README.md) y [alta del administrador](docs/LOGIN.md). El ORM continúa pendiente de selección.
 
 Copiar `apps/backend/.env.example` a `apps/backend/.env` y completar las credenciales locales antes de iniciar la API. Nunca subir ese archivo ni contraseñas al repositorio. La API utiliza estas variables para acceder a MySQL.
 
@@ -52,7 +52,8 @@ Copiar `apps/backend/.env.example` a `apps/backend/.env` y completar las credenc
 - [Gestión de usuarios y empleados](docs/USUARIOS-EMPLEADOS.md)
 - [Auditoría de operaciones](docs/AUDITORIA.md)
 - [Productos y stock](docs/PRODUCTOS-STOCK.md)
-- [Manual técnico integrado, edición 1.5](docs/manual/manual.html)
+- [Control de stock opcional](docs/CONTROL-STOCK.md)
+- [Manual técnico integrado, edición 1.6](docs/manual/manual.html)
 - [Reporte de avances del 19/12/2026](docs/reportes/2026-12-19-avances.md)
 
 ## Trabajo con Git
