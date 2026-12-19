@@ -127,6 +127,207 @@ CREATE TABLE producto_estado (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
+-- #==========# CLIENTES Y CUENTAS CORRIENTES - MODELO 2026 #==========#
+-- Ajuste aprobado: Saldo y Monto usan DECIMAL(22,2).
+-- Fecha, medio, referencia, motivo y claves de reintento se guardan en auditoría.
+-- Cliente conserva Estado y solo Id_Zona; no se agrega Id_SubZona.
+
+CREATE TABLE Zona (
+  Id INT NOT NULL AUTO_INCREMENT,
+  `Descripción` CHAR(50) NOT NULL,
+  PRIMARY KEY (Id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE SubZona (
+  Id INT NOT NULL AUTO_INCREMENT,
+  Id_Zona INT NOT NULL,
+  Descripcion CHAR(50) NOT NULL,
+  PRIMARY KEY (Id),
+  CONSTRAINT fk_subzona_zona FOREIGN KEY (Id_Zona) REFERENCES Zona(Id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE Cliente (
+  id INT NOT NULL AUTO_INCREMENT,
+  Nombre CHAR(50) NOT NULL,
+  CUIT BIGINT(20) NULL,
+  `Dirección` CHAR(50) NOT NULL,
+  `Teléfono` CHAR(50) NOT NULL,
+  Mail CHAR(50) NOT NULL,
+  Estado INT(1) NULL DEFAULT 1,
+  Id_Zona INT NOT NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_cliente_cuit (CUIT),
+  KEY idx_cliente_zona (Id_Zona),
+  CONSTRAINT fk_cliente_zona FOREIGN KEY (Id_Zona) REFERENCES Zona(Id),
+  CONSTRAINT chk_cliente_estado CHECK (Estado IS NULL OR Estado IN (0,1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE Cuenta_Cte (
+  Id INT NOT NULL AUTO_INCREMENT,
+  ID_Cliente INT NOT NULL,
+  Saldo DECIMAL(22,2) NOT NULL DEFAULT 0.00,
+  PRIMARY KEY (Id),
+  UNIQUE KEY uq_cuenta_cliente (ID_Cliente),
+  UNIQUE KEY uq_cuenta_identidad_cliente (Id,ID_Cliente),
+  CONSTRAINT fk_cuenta_cliente FOREIGN KEY (ID_Cliente) REFERENCES Cliente(id),
+  CONSTRAINT chk_cuenta_deuda_no_negativa CHECK (Saldo>=0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE Pago_Cte (
+  Id INT NOT NULL AUTO_INCREMENT,
+  ID_Cliente INT NOT NULL,
+  ID_Cuenta_Cte INT NOT NULL,
+  Monto DECIMAL(22,2) NULL,
+  Id_Usuario INT NULL,
+  PRIMARY KEY (Id),
+  CONSTRAINT fk_pago_cliente FOREIGN KEY (ID_Cliente) REFERENCES Cliente(id),
+  CONSTRAINT fk_pago_cuenta_cliente FOREIGN KEY (ID_Cuenta_Cte,ID_Cliente) REFERENCES Cuenta_Cte(Id,ID_Cliente),
+  CONSTRAINT fk_pago_usuario FOREIGN KEY (Id_Usuario) REFERENCES Usuario(Id),
+  CONSTRAINT chk_pago_monto CHECK (Monto IS NULL OR Monto>0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- #==========# REMITOS MAYORISTAS DEL MODELO ORIGINAL 2026 #==========#
+-- Importes exactos con el criterio DECIMAL usado en precios y cuentas.
+
+CREATE TABLE Remito (
+  Id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  Numero BIGINT(20) NULL,
+  Id_Cliente INT NOT NULL,
+  Monto_Total DECIMAL(22,2) NULL,
+  Descuento_Total DECIMAL(22,2) NULL,
+  Fecha DATE NULL,
+  `Observación` CHAR(75) NULL,
+  Id_Usuario INT NULL,
+  UNIQUE KEY uq_remito_numero (Numero),
+  CONSTRAINT fk_remito_cliente FOREIGN KEY (Id_Cliente) REFERENCES Cliente(id),
+  CONSTRAINT fk_remito_usuario FOREIGN KEY (Id_Usuario) REFERENCES Usuario(Id),
+  CONSTRAINT chk_remito_total CHECK (Monto_Total>0 AND Descuento_Total>=0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE Detalle_Remito (
+  Id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  Id_Remito INT NOT NULL,
+  Id_Producto INT NOT NULL,
+  Cantidad INT NULL,
+  Descuento DECIMAL(4,2) NULL,
+  Total_Descuento DECIMAL(22,2) NULL,
+  UNIQUE KEY uq_detalle_remito_producto (Id_Remito,Id_Producto),
+  CONSTRAINT fk_detalle_remito FOREIGN KEY (Id_Remito) REFERENCES Remito(Id),
+  CONSTRAINT fk_detalle_producto FOREIGN KEY (Id_Producto) REFERENCES Produto(Id),
+  CONSTRAINT chk_detalle_cantidad CHECK (Cantidad>0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- Datos técnicos ausentes del modelo: local, instante, reintento y precios históricos.
+CREATE TABLE remito_operacion (
+  remito_id INT NOT NULL PRIMARY KEY,
+  local INT NOT NULL,
+  fecha_ms BIGINT NOT NULL,
+  actor_id INT NOT NULL,
+  request_id CHAR(36) NOT NULL,
+  solicitud JSON NOT NULL,
+  resultado JSON NOT NULL,
+  UNIQUE KEY uq_remito_actor_request (actor_id,request_id),
+  CONSTRAINT fk_operacion_remito FOREIGN KEY (remito_id) REFERENCES Remito(Id),
+  CONSTRAINT fk_operacion_actor FOREIGN KEY (actor_id) REFERENCES Usuario(Id),
+  CONSTRAINT chk_remito_local CHECK (local>0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- #==========# CORRECCIONES SIN BORRAR EL HISTORIAL ORIGINAL #==========#
+
+CREATE TABLE movimiento_correccion (
+  evento_id INT NOT NULL PRIMARY KEY,
+  cuenta_id INT NOT NULL,
+  pago_id INT NULL,
+  remito_id INT NULL,
+  version INT NOT NULL,
+  anulado BOOLEAN NOT NULL DEFAULT FALSE,
+  monto DECIMAL(22,2) NOT NULL,
+  datos JSON NOT NULL,
+  editor_id INT NOT NULL,
+  fecha_ms BIGINT NOT NULL,
+  UNIQUE KEY uq_correccion_pago (pago_id),
+  UNIQUE KEY uq_correccion_remito (remito_id),
+  CONSTRAINT fk_correccion_cuenta FOREIGN KEY (cuenta_id) REFERENCES Cuenta_Cte(Id),
+  CONSTRAINT fk_correccion_pago FOREIGN KEY (pago_id) REFERENCES Pago_Cte(Id),
+  CONSTRAINT fk_correccion_remito FOREIGN KEY (remito_id) REFERENCES Remito(Id),
+  CONSTRAINT fk_correccion_editor FOREIGN KEY (editor_id) REFERENCES Usuario(Id),
+  CONSTRAINT chk_correccion_monto CHECK (monto>=0 AND version>0),
+  CONSTRAINT chk_correccion_anulado CHECK (anulado IN (0,1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- #==========# AMPLIACIÓN DE VENTAS APROBADA: OCHO TABLAS #==========#
+
+CREATE TABLE Venta_Minorista (
+ Id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ Id_Cliente INT NULL, Id_Usuario INT NOT NULL, Local INT NOT NULL,
+ Fecha DATETIME(3) NOT NULL, Monto_Total DECIMAL(22,2) NOT NULL,
+ Descuento_Total DECIMAL(22,2) NOT NULL, Observacion VARCHAR(200) NOT NULL DEFAULT '',
+ Request_Id CHAR(36) NOT NULL, Solicitud JSON NOT NULL,
+ UNIQUE KEY uq_minorista_request (Id_Usuario,Request_Id),
+ FOREIGN KEY (Id_Cliente) REFERENCES Cliente(id), FOREIGN KEY (Id_Usuario) REFERENCES Usuario(Id),
+ CHECK (Monto_Total>0 AND Descuento_Total>=0 AND Local>0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE Detalle_Venta_Minorista (
+ Id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, Id_Venta_Minorista INT NOT NULL,
+ Id_Producto INT NOT NULL, Cantidad INT NOT NULL, Precio_Unitario DECIMAL(22,2) NOT NULL,
+ Descuento DECIMAL(4,2) NOT NULL, Total_Descuento DECIMAL(22,2) NOT NULL,
+ Subtotal DECIMAL(22,2) NOT NULL, Producto_Nombre VARCHAR(100) NOT NULL, Producto_Codigo VARCHAR(20) NOT NULL,
+ UNIQUE KEY uq_minorista_producto (Id_Venta_Minorista,Id_Producto),
+ FOREIGN KEY (Id_Venta_Minorista) REFERENCES Venta_Minorista(Id), FOREIGN KEY (Id_Producto) REFERENCES Produto(Id),
+ CHECK (Cantidad>0 AND Precio_Unitario>0 AND Descuento>=0 AND Total_Descuento>=0 AND Subtotal>0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE Cobro_Minorista (
+ Id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, Id_Venta_Minorista INT NOT NULL,
+ Id_Usuario INT NOT NULL, Fecha DATETIME(3) NOT NULL, Monto DECIMAL(22,2) NOT NULL,
+ Medio_Pago VARCHAR(20) NOT NULL, Referencia VARCHAR(50) NOT NULL DEFAULT '',
+ FOREIGN KEY (Id_Venta_Minorista) REFERENCES Venta_Minorista(Id), FOREIGN KEY (Id_Usuario) REFERENCES Usuario(Id),
+ CHECK (Monto>0), CHECK (Medio_Pago IN ('efectivo','transferencia','tarjeta','cheque','otro'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE Caja_Turno (
+ Id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, Local INT NOT NULL, Id_Usuario INT NOT NULL,
+ Fecha_Apertura DATETIME(3) NOT NULL, Fecha_Cierre DATETIME(3) NULL,
+ Request_Id CHAR(36) NOT NULL, UNIQUE KEY uq_turno_request (Id_Usuario,Request_Id),
+ Fondo_Inicial DECIMAL(22,2) NOT NULL, Efectivo_Declarado DECIMAL(22,2) NULL,
+ Diferencia DECIMAL(22,2) NULL, Observacion VARCHAR(200) NOT NULL DEFAULT '', Resumen_Cierre JSON NULL,
+ Abierta TINYINT GENERATED ALWAYS AS (IF(Fecha_Cierre IS NULL,1,NULL)) STORED,
+ UNIQUE KEY uq_caja_abierta (Local,Id_Usuario,Abierta), FOREIGN KEY (Id_Usuario) REFERENCES Usuario(Id),
+ CHECK (Local>0 AND Fondo_Inicial>=0 AND (Efectivo_Declarado IS NULL OR Efectivo_Declarado>=0))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE Nota_Credito (
+ Id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, Id_Remito INT NULL, Id_Venta_Minorista INT NULL,
+ Id_Usuario INT NOT NULL, Local INT NOT NULL, Fecha DATETIME(3) NOT NULL,
+ Motivo VARCHAR(200) NOT NULL, Monto_Total DECIMAL(22,2) NOT NULL, Monto_Aplicado_Cuenta DECIMAL(22,2) NOT NULL,
+ Request_Id CHAR(36) NOT NULL, Solicitud JSON NOT NULL,
+ UNIQUE KEY uq_nota_request (Id_Usuario,Request_Id),
+ FOREIGN KEY (Id_Remito) REFERENCES Remito(Id), FOREIGN KEY (Id_Venta_Minorista) REFERENCES Venta_Minorista(Id),
+ FOREIGN KEY (Id_Usuario) REFERENCES Usuario(Id),
+ CHECK ((Id_Remito IS NOT NULL)+(Id_Venta_Minorista IS NOT NULL)=1),
+ CHECK (Monto_Total>0 AND Monto_Aplicado_Cuenta>=0 AND Monto_Aplicado_Cuenta<=Monto_Total)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE Detalle_Nota_Credito (
+ Id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, Id_Nota_Credito INT NOT NULL,
+ Id_Detalle_Remito INT NULL, Id_Detalle_Venta_Minorista INT NULL,
+ Cantidad INT NOT NULL, Precio_Unitario DECIMAL(22,2) NOT NULL, Importe DECIMAL(22,2) NOT NULL,
+ Reingresa_Stock BOOLEAN NOT NULL,
+ FOREIGN KEY (Id_Nota_Credito) REFERENCES Nota_Credito(Id), FOREIGN KEY (Id_Detalle_Remito) REFERENCES Detalle_Remito(Id),
+ FOREIGN KEY (Id_Detalle_Venta_Minorista) REFERENCES Detalle_Venta_Minorista(Id),
+ CHECK ((Id_Detalle_Remito IS NOT NULL)+(Id_Detalle_Venta_Minorista IS NOT NULL)=1), CHECK (Cantidad>0 AND Importe>=0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE Reintegro_Cliente (
+ Id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, Id_Nota_Credito INT NOT NULL, Id_Usuario INT NOT NULL,
+ Fecha DATETIME(3) NOT NULL, Monto DECIMAL(22,2) NOT NULL, Medio_Pago VARCHAR(20) NOT NULL,
+ Referencia VARCHAR(50) NOT NULL DEFAULT '',
+ FOREIGN KEY (Id_Nota_Credito) REFERENCES Nota_Credito(Id), FOREIGN KEY (Id_Usuario) REFERENCES Usuario(Id),
+ CHECK (Monto>0), CHECK (Medio_Pago IN ('efectivo','transferencia','tarjeta','cheque','otro'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE Movimiento_Caja (
+ Id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, Id_Caja_Turno INT NOT NULL, Id_Usuario INT NOT NULL,
+ Fecha DATETIME(3) NOT NULL, Tipo VARCHAR(10) NOT NULL, Medio_Pago VARCHAR(20) NOT NULL,
+ Monto DECIMAL(22,2) NOT NULL, Id_Cobro_Minorista INT NULL, Id_Pago_Cte INT NULL, Id_Reintegro INT NULL,
+ Clave_Operacion VARCHAR(100) NOT NULL, Motivo VARCHAR(250) NOT NULL,
+ UNIQUE KEY uq_caja_operacion (Clave_Operacion),
+ FOREIGN KEY (Id_Caja_Turno) REFERENCES Caja_Turno(Id), FOREIGN KEY (Id_Usuario) REFERENCES Usuario(Id),
+ FOREIGN KEY (Id_Cobro_Minorista) REFERENCES Cobro_Minorista(Id), FOREIGN KEY (Id_Pago_Cte) REFERENCES Pago_Cte(Id),
+ FOREIGN KEY (Id_Reintegro) REFERENCES Reintegro_Cliente(Id),
+ CHECK ((Id_Cobro_Minorista IS NOT NULL)+(Id_Pago_Cte IS NOT NULL)+(Id_Reintegro IS NOT NULL)=1),
+ CHECK (Monto>0 AND Tipo IN ('ingreso','egreso')),
+ CHECK (Medio_Pago IN ('efectivo','transferencia','tarjeta','cheque','otro'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
   -- #==========# CATÁLOGO DE ROLES SIN CUENTAS DE USUARIO #==========#
   INSERT INTO Rol (`Descripción`) VALUES
     ('Administrador del sistema'),
@@ -137,6 +338,6 @@ DELIMITER ;
 CALL inicializar_del_sol_dev();
 DROP PROCEDURE inicializar_del_sol_dev;
 
--- Deben aparecer diez tablas y tres roles; no se crean empleados ni usuarios.
+-- Deben aparecer veintisiete tablas y tres roles; no se crean empleados ni usuarios.
 SHOW TABLES;
 SELECT Id, `Descripción` FROM Rol;

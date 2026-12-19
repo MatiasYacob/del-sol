@@ -21,7 +21,7 @@ test("auditoría: fechas inclusivas argentinas y filtros estrictos", () => {
     { from: ["2026-12-14"] },
     { search: ["a"] },
     { user: "a".repeat(51) },
-    { module: "ventas" },
+    { module: "modulo_inexistente" },
     { action: "borrar" },
     { pageSize: "51" },
     { actorId: "1 OR 1=1" },

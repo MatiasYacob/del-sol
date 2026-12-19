@@ -1,11 +1,9 @@
 # Manual del Sistema Del Sol
 
-Edición 1.4 - Productos y stock.
+Edición 1.5 — 19 de diciembre de 2026.
 
-El manual principal contiene 45 páginas, 20 capítulos y 106 apartados. El capítulo 14 integra catálogo, marcas, precios exactos, estado técnico, stock por local, mínimos, ingresos/egresos, permisos, auditoría, reintentos y pruebas. Conserva tecnologías con ejemplos explicados y la auditoría del apartado 13.11.
+52 páginas, 23 capítulos y 125 apartados. Integra tecnologías con código explicado, arquitectura por capas, seguridad, identidad, auditoría, productos/stock, clientes/cuentas FIFO, ventas/remitos/devoluciones y caja/cierres.
 
-Abrir Manual-tecnico-Del-Sol.pdf para lectura e impresión o manual.html para navegación y búsqueda. La fuente editable está en fuente/Manual-del-sistema.md. Ambas salidas parten de esa misma fuente; el índice está asociado a su SHA-256. La copia versionable está en docs/manual del proyecto.
+Abrir Manual-tecnico-Del-Sol.pdf para lectura e impresión o manual.html para navegación y búsqueda. La fuente editable está en fuente/Manual-del-sistema.md; el índice de páginas está asociado a su SHA-256. La versión del repositorio se encuentra en docs/manual.
 
-La edición anterior del escritorio se conserva en historial/. Los antiguos anexos son auxiliares anteriores cuyo contenido ya está integrado. Consultar CONTROL-DOCUMENTAL.md para las verificaciones y los límites de esta entrega.
-
-No incorporar .env, respaldos, contraseñas ni datos reales de operación al manual.
+Las ediciones anteriores del escritorio se conservan en historial. Consultar CONTROL-DOCUMENTAL.md para pruebas y límites. No incorporar .env, contraseñas, respaldos ni datos reales al manual.

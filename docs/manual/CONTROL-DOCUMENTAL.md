@@ -1,27 +1,21 @@
 # Control documental
 
-Edición 1.4 - Productos y stock.
+Edición 1.5 — 19 de diciembre de 2026.
 
-## Cambios integrados
+Manual integrado de 52 páginas, 23 capítulos y 125 apartados. Incorpora clientes y cuentas corrientes, ventas/remitos/devoluciones y caja/cierres como capítulos 15 a 17; actualiza estados, migraciones, permisos y pruebas. Conserva tecnologías con fragmentos explicados y decisiones de arquitectura.
 
-Manual de 45 páginas, 20 capítulos y 106 apartados. Nuevo capítulo 14 Productos marcas y stock por local; capítulos posteriores renumerados y referencias de estado, permisos, migraciones y pruebas actualizadas. Se conserva el contenido técnico y los ejemplos de tecnologías.
+## Verificación de software
 
-La migración 006 agrega Marca, Produto, Stock_Producto y producto_estado. Se conserva la grafía y campos originales; excepciones aprobadas: precios DECIMAL(22,2) y estado técnico separado. FK, código único y producto/local único aseguran integridad. No se agregó relación a proveedor, categoría ni asignación de usuario a local. La consulta de auditoría se amplía a productos/marcas/stock; los eventos guardan solo campos permitidos.
+33 pruebas backend aprobadas, cero fallos. Revisión de tipos y compilación backend/frontend correctas. Recorrido real de navegador aprobado: venta minorista, bonificaciones, cobros divididos, validación visible, reintento sin duplicados, remito MIN, búsqueda, impresión/PDF, devolución, cierre inmutable, mayorista con pago FIFO y móvil. Instalador limpio comprobado en base temporal independiente: 27 tablas, tres roles, cero usuarios; base temporal eliminada. Verificación de exclusión de la clave administrativa en todos los archivos versionables aprobada.
 
-## Evidencia de funcionamiento
+## Verificación documental
 
-Compilación y revisión de tipos backend/frontend correctas. Diecisiete pruebas backend aprobadas, incluidas precisión máxima, validaciones, roles y CSRF, egresos concurrentes, carrera entre baja e ingreso, idempotencia, rollback ante fallo de auditoría, paginación y regresión de identidad. READ COMMITTED y bloqueos evitan leer un saldo o estado anterior a una espera.
+HTML y PDF generados de la misma fuente; índice enlazado con páginas y SHA-256. Navegación, búsqueda y móvil comprobados. Texto sin desborde horizontal en la revisión automatizada; páginas renderizadas para inspección visual. El inventario de fuentes excluye el manual y credenciales. La copia del escritorio conserva la edición anterior en historial.
 
-Recorrido real en navegador aprobado: marca de una segunda página, precios con coma, alta/edición, ingreso/egreso, mínimo, filtros, historial, baja con stock rechazada, baja/reactivación y móvil sin desborde ni errores JavaScript. Se comprobaron además ocultamiento del módulo para una cuenta sin rol y recuperación tras un fallo HTTP de consulta simulado; el resto del recorrido usó API y MySQL reales.
+## Límites
 
-El instalador limpio fue ejecutado en una base temporal separada: diez tablas, tres roles y cero usuarios; esa base se eliminó después. La migración 006 se aplicó a la base de desarrollo conservando sus registros. Verificación final: un usuario, un empleado, treinta eventos demo de auditoría y catálogo/stock sin registros temporales. El .env y los permisos de la cuenta de aplicación se conservaron. No se incluyeron credenciales en archivos versionables.
+Documentos informativos, sin emisión fiscal ARCA. Pendientes compras/proveedores, presupuestos, reportes consolidados, backups administrables y despliegue productivo. Sin operación offline, pruebas de carga ni anulación de notas de crédito. No se reinstalaron dependencias con npm ci. Los ejemplos monetarios del manual son ilustrativos, no registros reales.
 
-## Verificación de la documentación
+## Mantenimiento
 
-HTML y PDF generados de la misma fuente. Índice enlazado de veinte capítulos con páginas recalculadas. Búsqueda, navegación y diseño móvil comprobados; sin texto fuera de márgenes horizontales. Se renderizaron y revisaron visualmente índice y páginas del nuevo capítulo. Inventario SHA-256 de fuentes actualizado, excluyendo el propio manual.
-
-## Límites y mantenimiento
-
-No se ejecutó una reinstalación de dependencias con npm ci ni pruebas de carga productiva. Compras/ventas aún no están conectadas, no hay transferencias ni reservas, y la edición de catálogo no tiene control optimista. No se definió limpieza del historial: sus eventos conservan claves de idempotencia y requieren una política antes de purgarlos. No hay recuperación de transacciones sin conexión ni política de backups completa.
-
-Editar fuente/Manual-del-sistema.md y regenerar ambas salidas, recalcular el índice y revisar antes de publicar una edición. Conservar las versiones anteriores. Auditoría y productos/stock permanecen como cambios locales pendientes de commit y push.
+Editar fuente/Manual-del-sistema.md, regenerar HTML/PDF y recalcular/verificar índice antes de publicar. Las migraciones 007 a 010 y las ocho tablas comerciales nuevas corresponden a aprobaciones del usuario; no reejecutarlas sobre una base ya migrada. Ver docs/reportes/2026-12-19-avances.md para el reporte de esta entrega.

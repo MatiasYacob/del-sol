@@ -37,6 +37,11 @@ const EMPTY: Filters = {
   action: "",
 };
 const ACTIONS: Record<string, string> = {
+  saldo_inicial: "Saldo inicial",
+  pagar: "Pago",
+  anular: "Anulación",
+  cerrar: "Cierre de caja",
+  devolucion: "Devolución",
   crear: "Creación",
   editar: "Edición",
   activar: "Activación",
@@ -51,8 +56,33 @@ const MODULES: Record<string, string> = {
   productos: "Productos",
   marcas: "Marcas",
   stock: "Stock",
+  clientes: "Clientes",
+  zonas: "Zonas",
+  subzonas: "Subzonas",
+  cuentas_clientes: "Cuentas de clientes",
+  pagos_clientes: "Pagos de clientes",
+  ventas: "Ventas mayoristas",
+  correcciones_clientes: "Correcciones de cuenta",
+  caja: "Caja",
+  ventas_minoristas: "Ventas minoristas",
+  notas_credito: "Notas de crédito",
 };
 const FIELDS: Record<string, string> = {
+  originalEventId: "Movimiento original",
+  version: "Versión",
+  cancelled: "Anulado",
+  movement: "Datos del movimiento",
+  input: "Corrección solicitada",
+  clientId: "ID de cliente",
+  clientName: "Cliente",
+  accountId: "Cuenta",
+  balance: "Saldo",
+  amount: "Importe",
+  reference: "Referencia",
+  operation: "Operación",
+  items: "Productos",
+  date: "Fecha",
+  note: "Observación",
   username: "Usuario",
   roleId: "ID de rol",
   employeeId: "ID de empleado",
@@ -88,7 +118,9 @@ const displayValue = (value: unknown) =>
       ? value
         ? "Sí"
         : "No"
-      : String(value);
+      : typeof value === "object"
+        ? JSON.stringify(value)
+        : String(value);
 
 // Las fechas rápidas se calculan en la misma zona que los filtros del servidor.
 function argentinaDay(now = new Date()) {
@@ -289,11 +321,11 @@ export function AuditPage({ onUnauthorized }: { onUnauthorized: () => void }) {
             onChange={(e) => field("module", e.target.value)}
           >
             <option value="">Todos los módulos</option>
-            <option value="usuarios">Usuarios</option>
-            <option value="empleados">Empleados</option>
-            <option value="productos">Productos</option>
-            <option value="marcas">Marcas</option>
-            <option value="stock">Stock</option>
+            {Object.entries(MODULES).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
           </select>
         </label>
         <label>

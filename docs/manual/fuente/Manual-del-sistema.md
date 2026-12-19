@@ -2,13 +2,13 @@
 
 Arquitectura por capas, tecnologías y procedimientos de mantenimiento
 
-Edición 1.4 · Productos y stock
+Edición 1.5 · Clientes, ventas y caja · 19 de diciembre de 2026
 
-Este manual permite comprender, mantener y continuar el sistema de gestión de Distribuidora Del Sol. Describe autenticación, administración de usuarios y empleados, conexión MySQL, interfaz y relación con los modelos académicos de 2026. Explica las decisiones tomadas y establece los límites que deben respetarse al incorporar operaciones comerciales. La edición 1.4 integra identidad, auditoría y productos/stock en el cuerpo del manual; no requiere consultar anexos separados.
+Este manual permite comprender, mantener y continuar el sistema de gestión de Distribuidora Del Sol. Describe autenticación, administración de usuarios y empleados, conexión MySQL, interfaz y relación con los modelos académicos de 2026. Explica las decisiones tomadas y establece los límites que deben respetarse al incorporar operaciones comerciales. La edición 1.5 integra identidad, auditoría, productos, clientes, cuentas corrientes, ventas, devoluciones y caja en un único manual.
 
-El sistema está en desarrollo. Están implementados el login, las sesiones, el menú y la gestión de usuarios, empleados y roles y la consulta de auditoría administrativa. El catálogo, las marcas y el stock manual por local están implementados. Ventas, compras, caja y los demás módulos comerciales siguen pendientes. El manual cubre el alcance identificado distinguiendo funciones existentes y futuras; no es una certificación de una aplicación comercial terminada.
+El sistema está en desarrollo. Están implementados el login, las sesiones, el menú y la gestión de usuarios, empleados y roles y la consulta de auditoría administrativa. El catálogo, las marcas y el stock manual por local están implementados. Clientes, cuentas corrientes, ventas minoristas y mayoristas, remitos, devoluciones y caja están implementados. Compras, proveedores, presupuestos y el asistente siguen pendientes. El manual cubre el alcance identificado distinguiendo funciones existentes y futuras; no es una certificación de una aplicación comercial terminada.
 
-Lectores previstos: integrantes del proyecto, docentes, desarrolladores que se incorporen y responsables de mantenimiento. Las futuras ventas y compras deberán integrarse con las reglas transaccionales de stock ya implementadas.
+Lectores previstos: integrantes del proyecto, docentes, desarrolladores que se incorporen y responsables de mantenimiento. Las ventas y devoluciones utilizan las transacciones de stock; las futuras compras deberán mantener esa integridad.
 
 ## 1 Alcance y estado del sistema
 
@@ -16,7 +16,7 @@ Lectores previstos: integrantes del proyecto, docentes, desarrolladores que se i
 
 Distribuidora Del Sol necesita integrar la información de tres locales: productos, ventas minoristas y mayoristas, clientes, proveedores, stock y cuentas corrientes. El relevamiento describe registros distribuidos entre el sistema SIFAP, planillas y tareas manuales. Esa separación obliga a trasladar información y dificulta disponer de saldos y existencias coherentes.
 
-El objetivo del software es relacionar esas operaciones en una única solución de gestión. Una venta futura deberá poder generar su comprobante y producir los movimientos de mercadería, cobro o deuda que correspondan. Esta regla es un objetivo del diseño, no una función ya desarrollada.
+El objetivo del software es relacionar esas operaciones en una única solución de gestión. Una venta confirmada genera su comprobante y actualiza mercadería, cobro o deuda dentro de una transacción. Esta integración ya está implementada para ventas minoristas y mayoristas.
 
 ### 1.2 Fuente funcional y autoridad del modelo
 
@@ -28,10 +28,10 @@ La aprobación del informe académico no acredita una aplicación terminada ni d
 
 | Área | Situación documentada | Límite actual |
 | --- | --- | --- |
-| Frontend | React, login, menú y formularios de identidad | Productos, marcas y stock implementados; demás opciones comerciales pendientes |
-| Backend | NestJS, salud, autenticación, usuarios, empleados y roles | Productos y stock disponibles; ventas y caja pendientes |
-| Datos | Identidad original, catálogo/stock, sesiones y auditoría técnica | Resto del modelo de negocio pendiente |
-| Seguridad | Hash, cookie, CSRF, expiración y rol administrador | Permisos comerciales por operación pendientes |
+| Frontend | React, login, menú y formularios de identidad | Clientes, ventas, devoluciones y caja disponibles; compras pendientes |
+| Backend | NestJS, salud, autenticación, usuarios, empleados y roles | Transacciones comerciales y permisos disponibles; compras pendientes |
+| Datos | Identidad original, catálogo/stock, sesiones y auditoría técnica | 27 tablas vigentes; compras pendientes |
+| Seguridad | Hash, cookie, CSRF, expiración y rol administrador | Roles comerciales y restricciones por caja propia implementados |
 | Documentación | Swagger, SQL y archivos Markdown | Este manual amplía la explicación por capas |
 | Operación | Desarrollo local previsto | Sin despliegue productivo documentado |
 
@@ -39,7 +39,7 @@ La aprobación del informe académico no acredita una aplicación terminada ni d
 
 La inspección inicial encontró los manifiestos de raíz ausentes y .git vacío. Después se recuperó el historial desde el repositorio existente MatiasYacob/del-sol y se restauraron los cuatro archivos raíz desde HEAD, conservando el código de trabajo. El commit 5938ab8 se publicó en main. Los comandos de raíz volvieron a estar disponibles. Las referencias históricas a esa incidencia describen el estado anterior a la recuperación.
 
-La edición 1.4 incorpora el catálogo, marcas y stock por local. La migración 006 agrega cuatro tablas: conserva la grafía Produto y los campos del diagrama; los cambios aprobados son DECIMAL(22,2) para precios y estado técnico separado. El capítulo 14 documenta transacciones, permisos, reintentos y alcance. La aplicación no crea tablas al iniciar.
+La edición 1.4 incorporó catálogo, marcas y stock por local. La edición 1.5 añade clientes, FIFO, correcciones, ventas, remitos digitales, devoluciones y caja; los capítulos 15 a 17 describen su implementación. La migración 006 agrega cuatro tablas: conserva la grafía Produto y los campos del diagrama; los cambios aprobados son DECIMAL(22,2) para precios y estado técnico separado. El capítulo 14 documenta transacciones, permisos, reintentos y alcance. La aplicación no crea tablas al iniciar.
 
 ## 2 Arquitectura general por capas
 
@@ -124,7 +124,7 @@ La vista utiliza CSS convencional con variables de color y media queries. Tailwi
 
 MySQL es un requisito del proyecto. La base de desarrollo se denomina del_sol_dev. Las verificaciones anteriores identificaron MySQL Community Server 8.0.45; esa versión corresponde al servidor probado en octubre, no a una comprobación realizada para esta edición.
 
-El acceso actual usa mysql2 directamente. No están implementados Prisma ni TypeORM. Esto permite ver las consultas y conservar los nombres del modelo, pero obliga a mantener manualmente el mapeo de resultados, las transacciones y las migraciones. La selección de un ORM sigue pendiente y no justifica alterar automáticamente el modelo aprobado.
+El acceso actual usa mysql2 directamente. No están implementados Prisma ni TypeORM. Esto permite ver las consultas y conservar los nombres del modelo, pero obliga a mantener manualmente el mapeo de resultados, las transacciones y las migraciones. No se ha adoptado un ORM; su evaluación futura sigue abierta y no justifica alterar automáticamente el modelo aprobado.
 
 ### 3.5 Cómo leer los ejemplos
 
@@ -532,7 +532,7 @@ La descripción del rol se transforma mediante un mapa en los códigos administr
 
 AuthGuard es global y exige sesión salvo que exista el metadato Public. Para métodos que cambian estado exige además el origen permitido y el token CSRF. Adjunta la sesión a request.auth para los controladores protegidos.
 
-AuthGuard autentica, controla CSRF y aplica los metadatos Roles a los controladores administrativos. Solo Administrador del sistema accede a usuarios, empleados y roles; las escrituras revalidan al actor dentro de la transacción. Productos y stock habilita los tres roles originales, interpretando la jerarquía de actores de los casos de uso; también revalida al actor en cada escritura. Los permisos de ventas, caja y proveedores siguen pendientes hasta construir esos módulos. Ocultar opciones en el menú complementa, pero no sustituye, la comprobación del servidor.
+AuthGuard autentica, controla CSRF y aplica los metadatos Roles a los controladores administrativos. Solo Administrador del sistema accede a usuarios, empleados y roles; las escrituras revalidan al actor dentro de la transacción. Productos y stock habilita los tres roles originales, interpretando la jerarquía de actores de los casos de uso; también revalida al actor en cada escritura. Ventas, clientes y caja admiten los tres roles; saldo inicial y correcciones requieren Administrador o Administrativo General. Proveedores sigue pendiente. Ocultar opciones en el menú complementa, pero no sustituye, la comprobación del servidor.
 
 ## 8 Política de seguridad y sesiones
 
@@ -563,7 +563,7 @@ La sesión vence cuando se cumple cualquiera de los dos límites, incluyendo la 
 
 Throttler aplica un límite general de 120 solicitudes por minuto y un límite particular de cinco solicitudes por minuto al login. En la implementación actual el contador es local al proceso y por IP; reiniciarlo reinicia el contador. Las solicitudes malformadas o de origen rechazado también pueden consumir el cupo de login.
 
-No hay almacenamiento distribuido del contador, CAPTCHA ni auditoría persistente de accesos. La auditoría de operaciones administrativas está implementada y se explica en 13.11. Se implementó revocación de las sesiones de una cuenta al desactivarla, restablecer su contraseña o cambiar nombre de acceso, rol o vínculo. Para producción siguen pendientes TLS, proxy confiable, cabeceras, secretos, monitoreo y autorización detallada de las operaciones comerciales.
+No hay almacenamiento distribuido del contador, CAPTCHA ni auditoría persistente de accesos. La auditoría de operaciones administrativas está implementada y se explica en 13.11. Se implementó revocación de las sesiones de una cuenta al desactivarla, restablecer su contraseña o cambiar nombre de acceso, rol o vínculo. Para producción siguen pendientes TLS, proxy confiable, cabeceras, secretos, monitoreo y evaluación de seguridad productiva.
 
 ## 9 Capa de acceso a datos
 
@@ -583,7 +583,7 @@ El pool se expone como propiedad readonly: eso impide reasignar la referencia en
 
 create-admin crea Empleado, Usuario y usuario_seguridad en una transacción. La API ofrece la misma atomicidad para el alta combinada mediante AdministrationRepository. Un nombre de usuario duplicado revierte también el empleado recién insertado. Las escrituras administrativas bloquean primero las filas del rol administrador para revalidar permisos y proteger la continuidad de acceso.
 
-Las futuras ventas deberán definir una unidad transaccional coherente entre comprobante, stock, caja y deuda, con control de concurrencia. Las transacciones de datos no vuelven atómicas las migraciones DDL: CREATE, ALTER, RENAME y DROP tienen reglas distintas en MySQL y requieren procedimientos de mantenimiento.
+Las ventas deben definir una unidad transaccional coherente entre comprobante, stock, caja y deuda, con control de concurrencia. Las transacciones de datos no vuelven atómicas las migraciones DDL: CREATE, ALTER, RENAME y DROP tienen reglas distintas en MySQL y requieren procedimientos de mantenimiento.
 
 ### 9.4 Cuenta de aplicación
 
@@ -646,7 +646,9 @@ sesiones contiene token_hash como PK de 64 caracteres, usuario_id como FK INT, c
 | 005_audit.sql | Agregar auditoria_eventos | Una vez con permiso CREATE en una base existente; no altera el modelo original |
 | 006_products_stock.sql | Catálogo y stock por local | Cuatro tablas, DECIMAL y estado técnico aprobados; ejecutar una vez |
 
-No se reescribieron 001 y 002 para ocultar el cambio de diseño. Una base histórica se evalúa mediante sus migraciones pendientes. Para una instalación nueva vacía se dispone de setup-fresh-development.sql, que crea directamente las diez tablas vigentes, incluidos auditoría y catálogo/stock, y los tres roles. No se ejecutan después 001 a 006 sobre esa instalación limpia. Aún no existe tabla de control ni ejecutor automático de migraciones.
+No se reescribieron 001 y 002 para ocultar el cambio de diseño. Una base histórica se evalúa mediante sus migraciones pendientes. Para una instalación nueva vacía se dispone de setup-fresh-development.sql, que crea directamente las 27 tablas vigentes, incluidos clientes, ventas y caja, y los tres roles. No se ejecutan después 001 a 010 sobre esa instalación limpia. Aún no existe tabla de control ni ejecutor automático de migraciones.
+
+La secuencia continúa con 007_clients.sql (Zona, SubZona, Cliente, Cuenta_Cte y Pago_Cte), 008_wholesale_sales.sql (Remito, Detalle_Remito y remito_operacion), 009_movement_corrections.sql (movimiento_correccion) y 010_complete_sales.sql (ocho tablas aprobadas de minoristas, devoluciones y caja). Estas migraciones ya se aplicaron al entorno de desarrollo; evaluar el estado real antes de ejecutarlas en otra base.
 
 ### 11.2 Procedimiento de la migración 003
 
@@ -662,7 +664,7 @@ Se preparó una copia local JSON de estructuras y filas antes de la limpieza, de
 
 ### 11.4 Estado actual y prevención de errores
 
-La migración 003 fue verificada durante octubre y la estructura vigente volvió a comprobarse al implementar identidad. Las pruebas recientes usaron cinco tablas y conservaron el usuario y empleado originales. La ejecución histórica de 004 no quedó confirmada. Antes de aplicar scripts en otra instancia, identificar servidor, base y estructura: no inferir su estado solo por el nombre de la conexión de Workbench.
+La migración 003 fue verificada durante octubre y la estructura vigente volvió a comprobarse al implementar identidad. Las primeras pruebas de identidad usaron cinco tablas; el esquema actual tiene 27 y conserva las identidades originales. La ejecución histórica de 004 no quedó confirmada. Antes de aplicar scripts en otra instancia, identificar servidor, base y estructura: no inferir su estado solo por el nombre de la conexión de Workbench.
 
 No repetir scripts porque aparezcan en una carpeta. La recuperación de una ejecución parcial requiere inspeccionar tablas y restricciones. El DDL puede confirmar cambios aunque el script falle después. Detener los procesos de desarrollo durante una modificación estructural evita mezclar dos versiones del esquema y del código.
 
@@ -828,7 +830,7 @@ Las pruebas de reglas cubren validación, protección del último administrador 
 
 También se ejecuta la regresión del login. La verificación del navegador utiliza API y base reales con cuentas temporales, prueba formularios y vinculación existente, y comprueba móvil sin desborde ni errores JavaScript. No se modifican cuentas existentes durante las pruebas.
 
-Los permisos de ventas, caja y proveedores siguen pendientes hasta implementar esos módulos. No hay una pantalla para inventar permisos o roles personalizados, ni borrado de empleados, ni control de versión de formularios para resolver ediciones simultáneas: las escrituras se serializan y la última edición válida se conserva. Las copias de seguridad del caso de uso son un módulo distinto y no forman parte de esta entrega.
+Los permisos de clientes, ventas y caja están implementados; proveedores sigue pendiente. No hay una pantalla para inventar permisos o roles personalizados, ni borrado de empleados, ni control de versión de formularios para resolver ediciones simultáneas: las escrituras se serializan y la última edición válida se conserva. Las copias de seguridad del caso de uso son un módulo distinto y no forman parte de esta entrega.
 
 ### 13.11 Auditoría de operaciones administrativas
 
@@ -844,7 +846,7 @@ No registra solicitudes de lectura, login/logout, rechazos, errores técnicos, S
 
 En una base existente, ejecutar una sola vez `database/migrations/005_audit.sql` con una cuenta que tenga permiso CREATE, antes de usar la versión del backend que escribe auditoría. No ejecutar de nuevo el instalador limpio. Error 1142 con `CREATE command denied` significa que la conexión de Workbench no tiene ese permiso: usar una conexión administradora; no cambiar las credenciales del .env por root.
 
-Para una base nueva vacía, `database/setup-fresh-development.sql` ya incluye la tabla: diez tablas en total y tres roles. No ejecutar 005 después. No se modificaron columnas ni relaciones de Usuario, Empleado o Rol.
+Para una base nueva vacía, `database/setup-fresh-development.sql` ya incluye la tabla: 27 tablas en total y tres roles. No ejecutar 005 después. No se modificaron columnas ni relaciones de Usuario, Empleado o Rol.
 
 El backend no crea tablas al iniciar. Si la tabla falta o no se puede escribir, la operación administrativa falla y se revierte. Esto evita confirmar un cambio que no puede auditarse.
 
@@ -927,7 +929,7 @@ La baja lógica responde al caso de uso Cambiar estado del producto aunque el di
 
 La migración 006_products_stock.sql crea solo estas cuatro tablas en la base existente. Se ejecutó con acceso administrador, conservando las seis tablas anteriores, las identidades y los eventos demo. MySQL confirma DDL por sentencia; no repetir una migración parcial sin inspeccionar el estado. El backend no crea ni sincroniza tablas al iniciar.
 
-El instalador setup-fresh-development.sql incorpora el esquema completo de diez tablas y tres roles para una base nueva vacía. Fue comprobado en una base temporal independiente, luego eliminada. No ejecutar 001 a 006 sobre una instalación nueva hecha con ese archivo.
+El instalador setup-fresh-development.sql incorpora el esquema completo de 27 tablas y tres roles para una base nueva vacía. Fue comprobado en una base temporal independiente, luego eliminada. No ejecutar 001 a 010 sobre una instalación nueva hecha con ese archivo.
 
 STOCK_LOCALS define los valores habilitados del campo Local original, por defecto 1,2,3. Se admiten entre uno y veinte IDs distintos, enteros positivos dentro de INT. INT(1) conserva el tipo original y su ancho de presentación histórico: no limita el valor a un solo dígito. No existe una asignación de usuarios a locales; los roles habilitados trabajan sobre los locales configurados.
 
@@ -987,56 +989,199 @@ La auditoría general incorpora módulos productos, marcas y stock, y acciones i
 
 ### 14.8 Verificaciones y límites
 
-La suite tiene diecisiete pruebas backend. Las nuevas cubren precisión máxima DECIMAL, campos originales y límites, locales configurables, actor revocado, permisos de los tres roles, CSRF, código duplicado, stock inicial por local, mínimo y filtros, reintentos, egresos concurrentes, baja con existencias, carrera baja/ingreso, rollback de catálogo y stock ante fallo de auditoría, paginación y Swagger. Se ejecutan con registros temporales propios y se limpian al finalizar; nunca contra producción.
+La cobertura de productos forma parte de las 33 pruebas backend de esta edición. Las nuevas cubren precisión máxima DECIMAL, campos originales y límites, locales configurables, actor revocado, permisos de los tres roles, CSRF, código duplicado, stock inicial por local, mínimo y filtros, reintentos, egresos concurrentes, baja con existencias, carrera baja/ingreso, rollback de catálogo y stock ante fallo de auditoría, paginación y Swagger. Se ejecutan con registros temporales propios y se limpian al finalizar; nunca contra producción.
 
 El recorrido real de navegador con MySQL verifica marca fuera de la primera página, precios con coma, creación/edición, ingreso y egreso, mínimo, filtros e historial, rechazo de baja con stock, baja/reactivación, acceso del rol de ventas y escritorio/móvil sin errores JavaScript. El instalador limpio fue probado aparte. No se certifica carga productiva ni una reinstalación de dependencias mediante npm ci.
 
-Pendientes: relación con proveedores y tipos mencionados en el informe, compras y recepciones vinculadas a comprobantes, ventas y devoluciones, transferencias entre locales, reportes de valorización, reservas de stock, edición optimista de catálogo y políticas de conservación del historial. Las ediciones simultáneas de catálogo se serializan y prevalece la última confirmada; no existe control de versión de formulario. La futura venta deberá reutilizar la regla transaccional de stock, no descontar unidades desde el navegador.
+Pendientes: relación con proveedores y tipos mencionados en el informe, compras y recepciones vinculadas a comprobantes, transferencias entre locales, reportes de valorización, reservas de stock, edición optimista de catálogo y políticas de conservación del historial. Las ediciones simultáneas de catálogo se serializan y prevalece la última confirmada; no existe control de versión de formulario. Ventas y devoluciones ya utilizan la regla transaccional de stock en el servidor.
 
-## 15 Módulos comerciales previstos
+## 15 Clientes zonas y cuentas corrientes
 
-### 15.1 Alcance funcional completo
+### 15.1 Modelo original y ajustes aprobados
 
-Los módulos de esta tabla pertenecen al alcance documentado y siguen pendientes de implementación. Usuarios, empleados, auditoría, productos y stock ya están implementados y se explican en los capítulos anteriores. La tabla identifica preguntas pendientes sin fijar nuevas entidades ni modificar el diagrama aprobado.
+Se conservan Zona, SubZona, Cliente, Cuenta_Cte y Pago_Cte. Cliente mantiene su clave id y su relación IdZona; no se inventó una columna de subzona en Cliente. SubZona pertenece a Zona y se administra como catálogo. El CUIT opcional se transporta como cadena para conservar el BIGINT original sin pérdida de precisión; no se implementa validación fiscal del CUIT.
 
-| Módulo | Resultado previsto | Reglas que faltan cerrar |
+El usuario aprobó DECIMAL(22,2) para Saldo y Monto, reemplazando la ambigüedad de Saldo y el FLOAT original de pagos. Cada cliente tiene una cuenta única. Las claves foráneas y restricciones complementan las validaciones del servicio. La baja es lógica y requiere saldo cero; se permite reactivar.
+
+### 15.2 Recorrido por capas
+
+La interfaz de apps/frontend/src/clients consulta la API y presenta nombre, zona, saldo, vencido y próximo vencimiento. Información ampliada muestra contactos y demás datos. Editar contiene la baja. Los buscadores de zona y subzona admiten búsqueda y paginación; una zona encontrada no implica una subzona seleccionada.
+
+En apps/backend/src/clients los controladores reciben datos y los servicios aplican permisos, validación y transacciones SQL parametrizadas. clients.overdue.ts calcula la antigüedad. El servidor filtra clientes vencidos antes de contar y paginar; filtrar solamente la página visible produciría totales incorrectos.
+
+### 15.3 Saldo inicial y pagos
+
+Administrador del Sistema y Administrativo General pueden registrar una única carga inicial con motivo obligatorio y auditoría. Es una deuda anterior al sistema, no una venta ficticia ni un ajuste libre repetible. Los tres roles pueden consultar clientes y registrar pagos permitidos.
+
+Los pagos positivos no pueden superar la deuda. La nueva operación debe vincularse con una caja abierta propia; si se omite la selección, solo puede resolverse automáticamente cuando hay exactamente una caja propia abierta. Los pagos históricos no se asignan retroactivamente a una caja. Medio, referencia y observación se conservan en la trazabilidad sin añadir columnas arbitrarias al Pago_Cte original.
+
+### 15.4 FIFO y deuda vencida
+
+Cada pago consume la deuda más antigua. Un pago parcial mantiene la fecha del cargo pendiente: no reinicia sus treinta días. Se considera vencido cuando transcurrieron estrictamente más de treinta días; al cumplir exactamente treinta, vence hoy. Las fechas de deuda inicial se obtienen de su auditoría y las de ventas de remito_operacion; no se inventa antigüedad para registros sin respaldo.
+
+Ejemplo ilustrativo: deuda antigua de 1000 y deuda reciente de 600; un pago de 700 deja 300 antiguos y 600 recientes. El vencido será 300 si el primer cargo supera treinta días. La próxima fecha muestra únicamente el monto pendiente de ese vencimiento, no toda la deuda futura. Las devoluciones y correcciones se incorporan al cálculo efectivo.
+
+```ts
+// Extracto de clients.overdue.ts: cada pago consume primero lo más antiguo.
+const applied = availablePayments < amount
+  ? availablePayments : amount;
+availablePayments -= applied;
+const pending = amount - applied;
+if (now - charge.timestamp > 30 * DAY_MS) expired += pending;
+```
+
+amount y availablePayments representan centavos BigInt. La resta conserva exactitud, incluso con importes que exceden la precisión segura de Number. La comparación utiliza la fecha original del cargo. La interfaz muestra el importe vencido en rojo y permite filtrar por clientes vencidos; también muestra días y monto del próximo saldo a vencer.
+
+### 15.5 Corrección y anulación de movimientos
+
+La migración 009 añade movimiento_correccion. Se conserva el movimiento original y su auditoría; la corrección registra autor, motivo, versión, cambios y UUID. No se borra ni edita el log global. La operación POST /clientes/:id/movimientos/:eventId/correcciones admite modificar o anular con expectedVersion: una edición concurrente incompatible produce 409.
+
+Solo Administrador y Administrativo General pueden corregir. Se revalidan permisos y estado dentro de la transacción. En pagos se pueden corregir monto y medio; en saldo inicial, monto; en ventas, cantidades de los mismos productos y observación, conservando precios y descuentos históricos. Cambiar productos requiere anular y crear otra operación válida.
+
+La corrección comprueba que no haya crédito negativo ni pagos anteriores a la deuda que deberían respaldarlos. Anular una venta repone stock cuando corresponde; productos inactivos requieren reactivación antes de la reposición. Si hay devoluciones posteriores relacionadas, se rechazan cambios retroactivos incompatibles. Si el cobro ya pertenece a una caja cerrada, el ajuste se registra en una nueva caja propia abierta del mismo local y conserva el cierre anterior.
+
+### 15.6 API, datos de prueba y verificación
+
+Las rutas /clientes, /zonas y /subzonas ofrecen listados y operaciones autorizadas; las acciones de cuenta corriente dependen del cliente seleccionado. Consultar Swagger para cuerpos y parámetros exactos de la versión instalada. Los conflictos de versión, saldo o estado se informan como errores de negocio; no se muestran consultas SQL ni credenciales al usuario.
+
+Los scripts seed-clients-demo.mjs y seed-mixed-balance-demo.mjs son cargas de desarrollo identificadas como DEMO, con protección de base de pruebas e idempotencia. Permiten probar zonas, subzonas, clientes, deuda antigua y deuda nueva. No son migraciones ni deben ejecutarse en producción. No volver a cargar datos para resolver un error de conexión.
+
+Las pruebas verifican FIFO, pago parcial, límite exacto de treinta días, agrupación del próximo vencimiento, filtro antes de paginar, correcciones, versiones, anulaciones, stock, permisos y rollback. Los saldos de los ejemplos son ilustrativos; los datos de prueba cambian cuando el usuario opera sobre ellos.
+
+## 16 Ventas remitos y devoluciones
+
+### 16.1 Organización y contrato con la interfaz
+
+El módulo backend apps/backend/src/sales separa validaciones, servicios, controladores y representación de documentos. El frontend apps/frontend/src/sales divide formularios, historial, devoluciones, caja y vista de documentos. SalesWorkspace presenta cinco botones grandes: Nueva venta minorista, Nueva venta mayorista, Devoluciones, Caja y cierres e Historial de remitos. Inicialmente no selecciona una operación; solo se renderiza la vista elegida. El historial no se mezcla con el formulario de alta.
+
+El formulario de líneas toma como referencia visual la carga de comprobantes de AFIP: código, producto, cantidad, unidad, precio, bonificación, importe y subtotal. Esta referencia visual no implica integración fiscal. No se agregaron IVA, CAE ni otros tributos que el modelo no implementa. Los precios se muestran desde catálogo y no se editan libremente en la venta.
+
+### 16.2 Tablas y relaciones aprobadas
+
+| Grupo | Tablas | Relaciones y responsabilidad |
 | --- | --- | --- |
-| Clientes | Datos y cuenta corriente | Saldos iniciales, pagos parciales y ajustes |
-| Ventas | Minorista, mayorista y remitos | Numeración, precios, anulaciones y efectos |
-| Caja | Cobros y cierre | Turnos, retiros, medios de pago y diferencias |
-| Proveedores | Datos y obligaciones | Comprobantes, pagos y devoluciones |
-| Órdenes de compra | Pedidos al proveedor | Recepciones parciales y momento de ingreso |
-| Presupuestos | Cotizaciones imprimibles | Vigencia, descuentos y conversión posterior |
-| Reportes | Ventas, stock y deudas | Filtros, conciliación y exportación |
-| Asistente | Consultas de productos y clientes | Autorización, canal y comprensión de texto |
+| Mayorista original | Remito y Detalle_Remito | Cabecera de venta, cliente y líneas relacionadas con productos |
+| Respaldo técnico | remito_operacion | Actor, local, fecha, reintento y fotografía histórica de la operación |
+| Minorista aprobada | Venta_Minorista, Detalle_Venta_Minorista, Cobro_Minorista | Venta, líneas, cliente opcional y cobros divididos |
+| Caja aprobada | Caja_Turno y Movimiento_Caja | Turno propio por local y movimientos trazables a cobros, pagos o reintegros |
+| Devolución aprobada | Nota_Credito, Detalle_Nota_Credito, Reintegro_Cliente | Documento vinculado a una venta, cantidades devueltas y dinero reintegrado |
 
-### 15.2 Integridad entre módulos
+Las ocho tablas comerciales adicionales fueron aprobadas antes de implementarse en 010_complete_sales.sql. No se presentan como entidades del diagrama original ni como tablas exclusivamente técnicas. La tabla Factura del modelo corresponde a proveedores y no fue reutilizada para inventar facturación minorista. La migración 008 incorpora el remito mayorista y su respaldo; 009 conserva correcciones.
 
-El informe establece que un presupuesto no debe modificar stock, caja ni deuda. Esa independencia deberá probarse. Para una venta real es necesario definir qué entidad registra la operación y cuándo produce un movimiento de stock o cuenta corriente; no basta con restar una cantidad desde el navegador.
+### 16.3 Confirmación mayorista
 
-La recepción de mercadería no debe confundirse con emitir una orden de compra. El pedido expresa una intención; la recepción confirma cantidades efectivas. El diseño deberá contrastar esa diferencia con las tablas originales antes de representar ambos hechos en una única operación.
+POST /ventas recibe cliente, local, líneas y UUID; admite cobro al confirmar con caja propia abierta. Dentro de una transacción se revalida al actor, se bloquean cuenta, productos y stock en orden consistente, se consultan precios mayoristas y se valida cliente activo, cantidades y existencias. Se crean Remito y Detalle_Remito, se resta stock, se aumenta la cuenta y se registra auditoría y resultado del reintento.
 
-### 15.3 Concurrencia y consistencia pendiente
+Si se cobra, los pagos y movimientos de caja forman parte de la misma transacción. Un fallo revierte todos sus efectos. El pago aplica FIFO a toda la cuenta: cuando había deuda anterior, cobrar el importe de la venta nueva no implica que ese cargo nuevo quede cancelado primero. La fotografía histórica preserva nombre, código y precio aun si luego cambia el catálogo.
 
-Debe decidirse cómo impedir que dos usuarios vendan simultáneamente la última unidad disponible. El modelo y el aislamiento de transacciones deberán definir bloqueo o actualización condicionada, reversión e identificación de reintentos. Los movimientos manuales ya bloquean producto y stock con READ COMMITTED y validan saldo; las futuras ventas deberán reutilizar esa protección.
+GET /ventas permite buscar y filtrar por fechas, local y usuario con paginación; GET /ventas/:id entrega el documento histórico. Se conservan campos originales sin agregar un precio unitario arbitrario a Detalle_Remito.
 
-Los importes, descuentos y redondeos también requieren reglas explícitas. El diagrama original contiene tipos monetarios que deben revisarse con el usuario si pueden producir pérdida de precisión. Respetar la fuente implica explicar una propuesta de ajuste, no modificarla sin validación.
+### 16.4 Confirmación minorista y remito digital
 
-### 15.4 Chatbot y canales
+POST /ventas-minoristas permite cliente opcional: sin cliente se presenta Consumidor final. Requiere caja propia abierta del local y cobros cuya suma coincida exactamente con el total. Admite hasta diez partes de cobro. El servidor toma el precio minorista vigente, valida stock, guarda líneas y cobros, registra caja y auditoría y confirma todo junto. No crea deuda en cuenta corriente.
+
+Toda venta minorista guardada tiene un remito digital estable. El número se deriva de la identidad persistida de la venta; también funciona para ventas minoristas existentes.
+
+```ts
+// Código de retail-remittance.ts.
+export const retailRemittanceNumber = (saleId: number) =>
+  `MIN-${String(saleId).padStart(8, "0")}`;
+```
+
+La venta 25 produce MIN-00000025. padStart completa a ocho posiciones y no recorta identificadores más largos. La serie MIN separa esta representación de los remitos mayoristas. No se inserta una segunda venta ni un Remito mayorista; tampoco se duplica stock, deuda o cobro. Esta mejora no requiere una migración nueva.
+
+El número aparece al confirmar, consultar, buscar e imprimir y puede utilizarse para buscar el origen de una devolución. GET /ventas-minoristas y GET /ventas-minoristas/:id recuperan historial y documento; /ventas-minoristas/opciones proporciona opciones autorizadas para filtros. La planilla resume ventas, descuentos, devoluciones y neto; esos totales no equivalen al efectivo de caja.
+
+### 16.5 Precisión, descuentos y concurrencia
+
+Los importes viajan como cadenas y se almacenan DECIMAL(22,2). Los cálculos usan centavos BigInt. La bonificación admite de 0 a 99,99 por ciento y se redondea por línea a centavos con criterio de mitad hacia arriba. Las cantidades son enteras conforme al modelo; se rechazan productos duplicados y precios enviados por el navegador. El formulario admite hasta cincuenta líneas.
+
+Ejemplo explicado: una línea bruta de 10000 centavos con descuento de 1250 puntos básicos aplica 12,50 por ciento y descuenta 1250 centavos. El total de línea queda en 8750. El servidor vuelve a calcular aunque el navegador ya muestre una estimación.
+
+Las transacciones usan READ COMMITTED y bloqueos de filas. Bloquear productos y stock en orden consistente permite que una segunda venta vea la existencia después de esperar y evita vender dos veces la última unidad. No se implementaron reservas de mercadería ni operación desconectada.
+
+### 16.6 Reintentos y respuesta visible
+
+Cada confirmación lleva un UUID y contenido normalizado. Repetir la misma operación devuelve su resultado original; reutilizar el UUID con contenido distinto produce conflicto. Si se pierde la respuesta de red, la interfaz conserva el intento y no debe generar automáticamente otra venta con otra identidad.
+
+La confirmación minorista muestra validaciones junto al botón, estado Confirmando venta y resultado visible con número y Ver / Imprimir. Se desplaza y enfoca el aviso nuevo sin robar el foco al escribir la siguiente venta. La pérdida del clic por cierre del buscador de productos fue corregida. Un error 4xx permite corregir la entrada; una respuesta incierta requiere recuperar el mismo intento.
+
+### 16.7 Devoluciones y notas de crédito
+
+POST /notas-credito identifica venta minorista o mayorista, detalles, cantidades, reposición opcional, motivo y UUID. GET /notas-credito y GET /notas-credito/:id permiten consultar e imprimir. Se bloquea la venta y se verifica que las cantidades acumuladas no superen lo vendido. El precio es el histórico neto del descuento, no el catálogo actual.
+
+La distribución proporcional conserva los centavos de devoluciones parciales: si el total de dos unidades es 216,63, pueden devolverse 108,31 y luego 108,32, totalizando exactamente lo original. En mayoristas se reduce solo la porción impaga de esa venta y se reintegra la parte ya pagada; en minoristas corresponde reintegro porque la venta se cobró completa.
+
+La reposición vuelve al local de origen y puede desactivarse por mercadería dañada. La nota, sus detalles, cuenta corriente, stock, reintegros, caja y auditoría se guardan en una transacción. La API admite reintegros divididos; la pantalla actual selecciona un medio por nota. Las notas confirmadas son inmutables: no hay anulación o edición de nota de crédito implementada.
+
+### 16.8 Documentos y límites fiscales
+
+La vista de documento se monta en un portal React con estilos de impresión aislados. Ver / Imprimir abre el comprobante histórico y el navegador permite imprimir o Guardar como PDF. No se almacena un PDF por venta en el servidor. Los remitos y notas son documentos informativos: no sustituyen comprobantes fiscales autorizados por ARCA.
+
+Las pruebas cubren identidad MIN estable, precios exactos, descuentos, medios de cobro, permisos, CSRF, concurrencia, reintentos, rollback, devoluciones parciales y documentos. Se verificó un remito de prueba en PDF de una página; operaciones con más líneas pueden ocupar varias.
+
+## 17 Caja y cierres
+
+### 17.1 Propiedad y permisos
+
+Cada turno corresponde a un usuario y local configurado. Solo puede existir un turno abierto por usuario y local. Los tres roles operativos pueden abrir, cobrar y cerrar sus propias cajas. Administrador y Administrativo General pueden consultar cajas ajenas; esa capacidad no autoriza cerrar la caja de otra persona.
+
+No se incorporó una entidad Local ausente del modelo ni asignaciones inventadas entre usuarios y locales. STOCK_LOCALS configura los locales disponibles, por defecto 1, 2 y 3. El backend comprueba cada operación; ocultar un botón no es un control suficiente.
+
+### 17.2 Apertura y movimientos
+
+POST /caja abre una caja con fondo inicial no negativo y UUID. GET /caja/propias permite seleccionar cajas abiertas propias; GET /caja y GET /caja/:id ofrecen consulta y detalle autorizado, con filtros y movimientos paginados.
+
+Movimiento_Caja identifica ingresos y egresos y exige un origen trazable: Cobro_Minorista, Pago_Cte o Reintegro_Cliente. La clave de operación evita duplicar movimientos. No existe un endpoint para escribir movimientos arbitrarios manualmente. Los reintegros en efectivo verifican efectivo esperado suficiente y los importes respetan los límites DECIMAL.
+
+### 17.3 Cierre y diferencias
+
+POST /caja/:id/cerrar recibe efectivo declarado, observación y UUID. El efectivo esperado es fondo inicial más ingresos efectivos menos egresos efectivos; otros medios se presentan por separado. La diferencia entre declarado y esperado se almacena con signo. El cierre guarda fecha y un resumen congelado; repetir el mismo intento devuelve el mismo resultado.
+
+Ejemplo ilustrativo: fondo de 1000, cobros en efectivo de 2500 y reintegros efectivos de 300 producen 3200 esperados. Si se declaran 3150, la diferencia es -50. Un cobro por transferencia no aumenta esos 3200, aunque sí forme parte de las ventas y del desglose por medio.
+
+### 17.4 Correcciones posteriores y trazabilidad
+
+Una corrección de pago de una caja cerrada no reescribe ese cierre. Se exige una caja nueva propia abierta del mismo local y se registra allí el ajuste o reversión y el nuevo medio correspondiente. Así el resumen cerrado conserva lo contado y la corrección mantiene su autor, motivo y vínculo con el movimiento anterior.
+
+El log global sigue siendo de solo lectura para el Administrador. Caja, cuenta corriente y documentos permiten rastrear el origen comercial; la auditoría no se utiliza como una pantalla de edición directa de datos.
+
+### 17.5 Fechas y verificaciones
+
+El pool mysql2 declara timezone Z y los registros técnicos usan UTC. Los filtros por días de negocio interpretan fechas argentinas UTC-03 con límites inclusivos adecuados. La fecha de apertura del turno es el criterio de los filtros de caja; no debe confundirse con la fecha individual de cada movimiento.
+
+Las pruebas abarcan apertura duplicada, propiedad, cobros divididos, cierre, diferencia, idempotencia, reintegro, corrección posterior y conservación del resumen cerrado. No se implementaron retiros manuales, conciliación bancaria automática ni un módulo de contabilidad general.
+
+
+## 18 Módulos comerciales pendientes
+
+### 18.1 Alcance por completar
+
+Proveedores, compras y recepciones, presupuestos, reportes consolidados, backups administrables y asistente siguen pendientes. Los listados de ventas, deuda y caja existentes no equivalen a un módulo completo de reportes gerenciales. Deben contrastarse las relaciones de compras con el modelo original antes de implementarlas.
+
+### 18.2 Integridad entre módulos
+
+Un presupuesto futuro no deberá modificar stock, caja ni deuda. Emitir una orden de compra tampoco debe confundirse con recibir mercadería. Las ventas implementadas actualizan sus efectos en una transacción; compras deberá seguir el mismo criterio.
+
+### 18.3 Consistencia y evolución
+
+Ventas, devoluciones y correcciones ya validan concurrencia, límites monetarios y reintentos. Permanecen pendientes pruebas de carga, integración continua, despliegue productivo, restauración automatizada y operación sin conexión. No existe sincronización offline ni emisión fiscal ARCA.
+
+### 18.4 Chatbot y canales
 
 La propuesta actual es un asistente de consulta de precios, stock e información de clientes. Los diagramas describen un menú y estados conversacionales. No se implementó un proveedor de modelos de IA ni se eligió un servicio externo.
 
 WhatsApp aparece en el material como canal de colaboración con el mandatario; no prueba que el chatbot deba vivir en WhatsApp. El asistente deberá aplicar los mismos permisos que una consulta por pantalla, y no convertirse en una vía alternativa para leer cuentas corrientes sin autorización.
 
-## 16 Instalación y operación local
+## 19 Instalación y operación local
 
-### 16.1 Comprobaciones previas
+### 19.1 Comprobaciones previas
 
 La ruta local registrada es C:\Users\matia\OneDrive\Desktop\Proyecto Juan\del-sol. Antes de instalar dependencias debe verificarse la integridad de los archivos de raíz. No ejecutar git init para disimular una pérdida de metadatos ni generar otro package.json que pueda contradecir la versión remota.
 
 El repositorio utilizado durante el desarrollo fue https://github.com/MatiasYacob/del-sol y se cambió a público. El commit 5938ab8 se publicó en main tras recuperar el historial. Los cambios de auditoría de esta edición son locales y todavía no se publicaron con commit/push.
 
-### 16.2 Configuración sin secretos
+### 19.2 Configuración sin secretos
 
 | Variable | Finalidad | Ejemplo no secreto |
 | --- | --- | --- |
@@ -1051,7 +1196,7 @@ El repositorio utilizado durante el desarrollo fue https://github.com/MatiasYaco
 
 No mezclar localhost y 127.0.0.1 sin ajustar el origen. Son nombres distintos para el navegador y la comprobación es exacta. El proxy de Vite envía /api al backend y evita escribir su URL en cada componente. CORS no reemplaza ese proxy y tampoco autentica una solicitud.
 
-### 16.3 Comandos del proyecto
+### 19.3 Comandos del proyecto
 
 Los manifiestos y el archivo de bloqueo se recuperaron desde GitHub. Desde del-sol se dispone de npm ci, npm run dev y npm run build. npm run dev inicia backend y frontend mediante los scripts originales. No reinstalar dependencias si no es necesario para la tarea.
 
@@ -1073,15 +1218,15 @@ npm run dev
 
 Mantener MySQL80 iniciado y abrir http://127.0.0.1:5173. También puede usarse npm run dev desde la raíz después de la recuperación documentada.
 
-### 16.4 Alta administrativa y acceso
+### 19.4 Alta administrativa y acceso
 
 El procedimiento histórico desde la raíz es npm run create-admin -w @del-sol/backend. El archivo ejecutado es apps/backend/scripts/create-admin.mjs y puede invocarse desde esa carpeta con node scripts/create-admin.mjs cuando la instalación está completa. Carga el .env mediante una ruta relativa al propio script.
 
 Solicita nombre, apellido, usuario y contraseña confirmada, sin mostrarla. Crea Empleado, Usuario y usuario_seguridad dentro de una transacción y asigna el rol Administrador del sistema. No asigna locales ni reemplaza una cuenta existente. Completar documento y teléfono del empleado es una tarea distinta.
 
-## 17 Pruebas y calidad
+## 20 Pruebas y calidad
 
-### 17.1 Pruebas disponibles
+### 20.1 Pruebas disponibles
 
 | Archivo | Cobertura real | Necesita MySQL |
 | --- | --- | --- |
@@ -1094,25 +1239,25 @@ Solicita nombre, apellido, usuario y contraseña confirmada, sin mostrarla. Crea
 
 La prueba de integración crea una cuenta y un empleado temporales con nombres aleatorios. Levanta NestJS en un puerto asignado por el sistema y elimina las filas temporales al finalizar. No debe ejecutarse en producción ni suponerse completamente de solo lectura.
 
-### 17.2 Casos cubiertos por autenticación
+### 20.2 Casos cubiertos por autenticación
 
 Se comprueba acceso anónimo rechazado, contraseña incorrecta, origen no autorizado, cookie HttpOnly y SameSite, rol del administrador y ausencia del hash en la respuesta. También se prueba que /me no actualice la actividad, que activity la actualice sin cambiar la creación y que logout invalide el identificador.
 
 Se simulan ambos vencimientos modificando marcas de tiempo de sesiones temporales. Se cubre usuario desactivado y límite de intentos. Esas pruebas validan lógica y consultas relevantes, pero no sustituyen una prueba de seis horas reales, un análisis de carga o una evaluación completa de seguridad.
 
-### 17.3 Evidencia y límites de la edición
+### 20.3 Evidencia y límites de la edición
 
-Las verificaciones recientes incluyeron compilación de frontend y backend y las pruebas automatizadas de identidad: autenticación, restablecimiento local y administración (nueve pruebas antes de incorporar auditoría). La edición actual agrega tres pruebas de auditoría y verifica doce en total. Se comprobó la interfaz contra API y MySQL reales con registros temporales. El recorrido cubrió alta combinada, edición, contraseña, estado y vinculación de empleado existente, con vista móvil sin desborde ni errores JavaScript.
+La suite backend comprende 33 pruebas: identidad, auditoría, productos, FIFO, ventas, caja, devoluciones, correcciones y numeración minorista. Se verifican precisión decimal, permisos, CSRF, rollback, concurrencia y reintentos. Las pruebas de integración requieren MySQL y crean datos temporales; ejecutarlas únicamente en desarrollo.
 
-Las pruebas se ejecutaron con las dependencias instaladas. También se compiló desde la raíz recuperada; no se hizo una reinstalación limpia con npm ci. Los registros temporales fueron eliminados y al finalizar permanecieron un usuario y un empleado, como antes de la prueba. La ampliación de productos y stock lleva la suite a diecisiete pruebas, además de comprobar el instalador limpio y el recorrido real de navegador. No certifica rendimiento, carga ni disponibilidad productiva.
+El recorrido de navegador contra API y MySQL reales verifica formularios, navegación exclusiva, confirmación visible, recuperación de respuesta perdida, remitos, devoluciones, cierre y pantalla móvil. El instalador limpio fue comprobado en una base temporal independiente: 27 tablas, tres roles y ningún usuario. Las pruebas no acreditan carga ni disponibilidad productiva.
 
-### 17.4 Calidad pendiente
+### 20.4 Calidad pendiente
 
 No se encontraron en la raíz actual configuración verificable de integración continua, reglas de formato o un pipeline de publicación. Las pruebas futuras deberán cubrir autorización de cada módulo, transacciones concurrentes, idempotencia y recuperación de errores. Cada nuevo requisito debe vincularse con una prueba que compruebe comportamiento y no solo copie la implementación.
 
-## 18 Mantenimiento y diagnóstico
+## 21 Mantenimiento y diagnóstico
 
-### 18.1 Problemas habituales
+### 21.1 Problemas habituales
 
 | Síntoma | Comprobación | Acción prevista |
 | --- | --- | --- |
@@ -1124,7 +1269,7 @@ No se encontraron en la raíz actual configuración verificable de integración 
 | Tabla no encontrada | Estado de migraciones | Inspeccionar esquema antes de aplicar scripts |
 | Git no reconoce carpeta | Metadatos y archivos de raíz | Recuperar desde una copia o remoto sin sobrescribir trabajo |
 
-### 18.2 Consultas de inspección
+### 21.2 Consultas de inspección
 
 ```sql
 SELECT VERSION(), @@version_comment, @@port;
@@ -1145,43 +1290,43 @@ LEFT JOIN Empleado e ON e.Id = u.Id_empleado
 LEFT JOIN Rol r ON r.Id = u.Id_Rol;
 ```
 
-### 18.3 Respaldos y recuperación
+### 21.3 Respaldos y recuperación
 
 Una copia de respaldo debe incluir estructura y datos necesarios para restaurar consistencia, incluida la nueva tabla auditoria_eventos. La evidencia disponible es una copia local de tablas legacy creada antes de borrarlas; no demuestra una política de backups del sistema completo. Falta definir frecuencia, retención, ubicación separada, cifrado y prueba de restauración.
 
 Si una migración se interrumpe, no eliminar datos para poder ejecutarla otra vez. Primero determinar qué sentencias se aplicaron, guardar una copia y preparar un procedimiento concreto. Las filas de sesiones y los hashes no deben publicarse como material de diagnóstico.
 
-### 18.4 Cambios documentados
+### 21.4 Cambios documentados
 
 Para cada cambio registrar problema, comportamiento esperado, archivos afectados, impacto en datos, pruebas y forma de recuperación. Los cambios al modelo deben identificar el diagrama correspondiente y la aprobación obtenida. Las modificaciones de base se realizan mediante archivos versionados, no solo mediante clics en Workbench sin registro.
 
-## 19 Despliegue y escalabilidad futura
+## 22 Despliegue y escalabilidad futura
 
-### 19.1 Situación de publicación
+### 22.1 Situación de publicación
 
 La escucha actual del backend está limitada a 127.0.0.1 y el frontend utiliza el servidor de Vite en desarrollo. No se documentó un dominio, hosting, certificado o servidor productivo. Cambiar la escucha para aceptar conexiones externas no constituye por sí solo un despliegue seguro.
 
 Para publicar se deben resolver servicio de aplicación, gestión de procesos, archivos estáticos, HTTPS, origen del navegador, secretos y respaldo MySQL. NODE_ENV=production activa Secure, de modo que una cookie de producción no funcionará correctamente si el acceso continúa por HTTP.
 
-### 19.2 Crecimiento por etapas
+### 22.2 Crecimiento por etapas
 
 La primera escala consiste en medir consultas y ajustar índices y límites del pool. Los reportes grandes podrían necesitar trabajo en segundo plano, pero no hay un mecanismo de colas elegido. Varias instancias de NestJS pueden compartir las sesiones MySQL, aunque el contador de intentos actual no se comparte y debe resolverse antes de ese cambio.
 
 El aumento de locales exige modelar correctamente disponibilidad y permisos, no solamente agregar servidores. La aplicación todavía no tiene entidades comerciales ni reglas para sincronizar stock entre sucursales. Más infraestructura no corrige una regla de negocio ambigua.
 
-### 19.3 Operación sin internet
+### 22.3 Operación sin internet
 
 El funcionamiento desconectado es una decisión abierta. No existe almacenamiento local de ventas, cola de sincronización ni resolución de conflictos. La arquitectura descrita requiere comunicación con el backend para autenticar y operar.
 
 Si se exige vender durante cortes, debe definirse qué acciones se permiten, cómo se numeran comprobantes y cómo se reconcilian existencias y cobros al reconectar. Esa capacidad debe tratarse como un cambio arquitectónico con pruebas propias, no como una propiedad automática de React.
 
-### 19.4 Docker
+### 22.4 Docker
 
 Docker puede incorporarse posteriormente para empaquetar API, frontend y entorno MySQL, conservando los contratos actuales. Harán falta imágenes reproducibles, persistencia de datos mediante volúmenes, redes y tratamiento de secretos. No se debe guardar la base dentro de una imagen ni asumir que eliminar un contenedor elimina de forma segura todo dato persistente.
 
-## 20 Trazabilidad y mantenimiento del manual
+## 23 Trazabilidad y mantenimiento del manual
 
-### 20.1 Fuentes de esta edición
+### 23.1 Fuentes de esta edición
 
 La fuente principal es el código local inspeccionado y las migraciones SQL presentes. Se consultaron auth.controller.ts, auth.guard.ts, auth.service.ts, session-policy.ts, database.service.ts, main.ts, los módulos NestJS, AuthApp.tsx, HomePage.tsx, home-options.ts, los tsconfig y los manifiestos de cada aplicación.
 
@@ -1189,28 +1334,22 @@ Las fuentes documentales incluyen LOGIN.md, SEGURIDAD.md, MODELO-ORIGINAL.md, US
 
 La carpeta TALLER 2026 contiene el informe final, dictamen, diagrama de base, DER, casos de uso y diagramas del chatbot. El inventario que acompaña este manual registra rutas relativas y huellas de archivos seleccionados, sin copiar .env, backups, sesiones ni información real de usuarios.
 
-### 20.2 Cómo ampliar cada capítulo
+### 23.2 Cómo ampliar cada capítulo
 
 Para documentar un módulo nuevo incluir propósito, actores, entradas, salidas, reglas, permisos, tablas originales utilizadas, contrato de API, estados de error, transacciones, pruebas y límites. Explicar qué decisión se tomó, qué alternativa se descartó y qué consecuencia debe conocer quien mantenga el código.
 
 Un cambio no queda documentado solo por agregar una captura de pantalla. Debe poder seguirse su recorrido desde la interacción del usuario hasta la base. Si falta un módulo, mantenerlo como pendiente con las preguntas abiertas, en lugar de escribir instrucciones de operación ficticias.
 
-### 20.3 Criterio de actualización
+### 23.3 Criterio de actualización
 
 Incrementar la edición cuando cambien contratos, esquema, política de acceso o procedimientos de instalación. Registrar fecha, responsable de revisión y referencia de commit cuando Git vuelva a estar disponible. Regenerar el HTML y el PDF desde la fuente para evitar dos descripciones incompatibles.
 
 El control documental de esta entrega está en CONTROL-DOCUMENTAL.md. El contenido editable está en fuente/Manual-del-sistema.md. Los formatos HTML y PDF son representaciones de esa misma fuente. Mantener las credenciales y los datos de operación fuera de la documentación, incluso si la carpeta del manual permanece solo en el escritorio.
 
-### 20.4 Próximos hitos
+### 23.4 Próximos hitos
 
-1. Conservar la integridad del repositorio recuperado y registrar cada módulo con sus verificaciones.
-2. Conservar y verificar las migraciones aplicadas y los respaldos del esquema vigente.
-3. Revisar los datos del personal y definir los permisos de las futuras operaciones comerciales.
-4. Integrar compras y ventas con las reglas de stock transaccional existentes.
-5. Incorporar clientes, proveedores, ventas, caja y cuentas con pruebas transaccionales.
-6. Actualizar este manual al cerrar cada módulo y antes de cualquier despliegue.
-
-
-La edición 1.3 verifica la migración 005 aplicada y el acceso con la cuenta de aplicación sin ampliar sus permisos. Al finalizar las pruebas se conservaron las identidades originales y se eliminaron exclusivamente los registros temporales de comprobación.
-
-Esta edición verifica el catálogo y stock manual por local; sus cambios y la auditoría previa permanecen locales hasta un nuevo commit y push.
+1. Validar funcionalmente el circuito completo con usuarios de la distribuidora.
+2. Definir proveedores, compras y recepción respetando el modelo original.
+3. Implementar presupuestos y reportes consolidados.
+4. Definir backups, restauración, monitoreo y despliegue.
+5. Mantener migraciones, pruebas y este manual junto con cada entrega aprobada.

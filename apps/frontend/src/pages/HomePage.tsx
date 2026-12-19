@@ -4,6 +4,9 @@ import { homeOptions, type HomeOption } from "./home-options";
 import { AdministrationPage } from "../administration/AdministrationPage";
 import { AuditPage } from "../audit/AuditPage";
 import { ProductsPage } from "../products/ProductsPage";
+import { SalesWorkspace } from "../sales/SalesWorkspace";
+import { CashModulePage } from "../sales/CashPage";
+import { ClientsPage } from "../clients/ClientsPage";
 
 // #==========# MENÚ LATERAL PLEGABLE #==========#
 // Una sola sección abierta a la vez. Administración de cuentas solo para administradores.
@@ -77,7 +80,10 @@ function Sidebar({
                       option.group === group &&
                       (!["usuarios", "auditoria"].includes(option.id) ||
                         isAdmin) &&
-                      (option.id !== "productos" || canProducts),
+                      (!["productos", "clientes", "ventas", "caja"].includes(
+                        option.id,
+                      ) ||
+                        canProducts),
                   )
                   .map((option) => (
                     <button
@@ -161,6 +167,24 @@ export function HomePage({
               csrfToken={csrfToken}
               onUnauthorized={onUnauthorized}
             />
+          ) : selected?.id === "ventas" && canProducts ? (
+            <SalesWorkspace
+              csrfToken={csrfToken}
+              onUnauthorized={onUnauthorized}
+              currentUserId={currentUserId}
+            />
+          ) : selected?.id === "caja" && canProducts ? (
+            <CashModulePage
+              csrfToken={csrfToken}
+              onUnauthorized={onUnauthorized}
+              currentUserId={currentUserId}
+            />
+          ) : selected?.id === "clientes" && canProducts ? (
+            <ClientsPage
+              csrfToken={csrfToken}
+              roles={roles}
+              onUnauthorized={onUnauthorized}
+            />
           ) : (
             <section className="workspace-notice" aria-live="polite">
               <h2>
@@ -175,9 +199,14 @@ export function HomePage({
               </p>
             </section>
           )}
-          {!["usuarios", "auditoria", "productos"].includes(
-            selected?.id ?? "",
-          ) && (
+          {![
+            "usuarios",
+            "auditoria",
+            "productos",
+            "clientes",
+            "ventas",
+            "caja",
+          ].includes(selected?.id ?? "") && (
             <p className="home-note">
               Los módulos comerciales están en preparación.
             </p>
