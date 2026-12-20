@@ -1,7 +1,6 @@
 // #==========# REMITOS REALES; AISLAMIENTO Y LIMPIEZA DE DATOS PROPIOS #==========#
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadEnvFile } from "node:process";
 import { randomBytes, randomUUID } from "node:crypto";
 import mysql from "mysql2/promise";
 import * as argon2 from "argon2";
@@ -10,7 +9,7 @@ import { AppModule } from "../dist/app.module.js";
 import { AuthService } from "../dist/auth/auth.service.js";
 import { DatabaseService } from "../dist/database/database.service.js";
 
-loadEnvFile(new URL("../.env", import.meta.url));
+import "./test-env.mjs";
 test(
   "correcciones: importes, anulaciones, stock, FIFO, versiones, permisos y rollback",
   { timeout: 90000 },

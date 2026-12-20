@@ -13,7 +13,9 @@
     "test:auth": "npm run build && node --test test/auth.integration.test.mjs",
     "test:administration": "npm run build && node --test test/administration.rules.test.mjs test/administration.integration.test.mjs",
     "test": "npm run build && node --test test/*.test.mjs",
-    "test:stock-mode": "npm run build && node --test test/stock-mode.integration.mjs"
+    "test:stock-mode": "npm run build && node --test test/stock-mode.integration.mjs",
+    "test:ci": "node --test --test-reporter=spec --test-reporter=junit --test-reporter-destination=stdout --test-reporter-destination=../../test-results/backend.xml test/*.test.mjs",
+    "test:stock-mode:ci": "node --test --test-reporter=spec --test-reporter=junit --test-reporter-destination=stdout --test-reporter-destination=../../test-results/stock-mode.xml test/stock-mode.integration.mjs"
   },
   "dependencies": {
     "@nestjs/common": "12.1.3",

@@ -1,0 +1,109 @@
+# #==========# PRUEBAS AUTOMÁTICAS DEL SOL #==========#
+name: Verificaciones Del Sol
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# El flujo verifica código; no necesita modificar el repositorio.
+permissions:
+  contents: read
+
+# Evita gastar recursos en una ejecución anterior de la misma rama.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    name: Compilación, MySQL y navegador
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CI: "true"
+      DB_HOST: 127.0.0.1
+      DB_NAME: del_sol_ci
+      DB_USER: del_sol_ci
+      # Credencial ficticia: solo sirve dentro del contenedor temporal de este trabajo.
+      DB_PASSWORD: ci-only-app-password
+      FRONTEND_ORIGIN: http://127.0.0.1:5173
+      STOCK_LOCALS: 1,2,3
+    services:
+      mysql:
+        image: mysql:8.0.45
+        env:
+          MYSQL_ROOT_PASSWORD: ci-only-root-password
+          MYSQL_ROOT_HOST: "%"
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping --host=127.0.0.1 --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      # Versiones fijadas por SHA para que una etiqueta no cambie el código ejecutado.
+      - name: Descargar el repositorio
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Detectar el puerto temporal de MySQL
+        run: echo "DB_PORT=${{ job.services.mysql.ports['3306'] }}" >> "$GITHUB_ENV"
+      - name: Preparar Node.js 24
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24.13.1
+          cache: npm
+      - name: Instalar las dependencias fijadas
+        run: npm ci
+      - name: Comprobar avisos de seguridad altos y críticos
+        id: audit
+        run: npm audit --audit-level=high
+      - name: Verificar tipos de backend y frontend
+        id: types
+        run: npm run typecheck
+      - name: Compilar backend y frontend
+        id: build
+        run: npm run build
+      - name: Crear las tres bases de prueba y el usuario limitado
+        run: node scripts/ci/setup-databases.mjs
+        env:
+          CI_MYSQL_ROOT_PASSWORD: ci-only-root-password
+      - name: Ejecutar las 33 pruebas generales
+        id: backend
+        run: npm run test:ci -w @del-sol/backend
+      # Este test cambia el modo global; por eso usa otra base y corre después.
+      - name: Probar el control de stock opcional en otra base
+        id: stock
+        run: npm run test:stock-mode:ci -w @del-sol/backend
+        env:
+          DB_NAME: del_sol_stock_test_000000000001
+          STOCK_MODE_TEST_DATABASE: del_sol_stock_test_000000000001
+      - name: Instalar Chromium y sus dependencias de Linux
+        run: npx playwright install --with-deps chromium
+      - name: Probar ventas, remitos, caja y Administración en navegador
+        id: browser
+        run: npm run test:e2e -w @del-sol/frontend
+        timeout-minutes: 5
+        env:
+          DB_NAME: del_sol_ci_browser
+      - name: Guardar resultados y capturas
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: resultados-pruebas
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Publicar el resumen de verificaciones
+        if: ${{ !cancelled() }}
+        run: node scripts/ci/summary.mjs
+        env:
+          CI_AUDIT_RESULT: ${{ steps.audit.outcome }}
+          CI_TYPES_RESULT: ${{ steps.types.outcome }}
+          CI_BUILD_RESULT: ${{ steps.build.outcome }}
+          CI_BACKEND_RESULT: ${{ steps.backend.outcome }}
+          CI_STOCK_RESULT: ${{ steps.stock.outcome }}
+          CI_BROWSER_RESULT: ${{ steps.browser.outcome }}

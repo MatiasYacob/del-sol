@@ -2,9 +2,7 @@
 // Crea un usuario temporal y elimina solo sus sesiones, roles y cuenta al final.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadEnvFile } from 'node:process';
 import { randomBytes, createHash } from 'node:crypto';
-import { fileURLToPath } from 'node:url';
 import mysql from 'mysql2/promise';
 import * as argon2 from 'argon2';
 import { NestFactory } from '@nestjs/core';
@@ -13,7 +11,7 @@ import { AuthService } from '../dist/auth/auth.service.js';
 import { setupSwagger } from '../dist/config/swagger.config.js';
 import { IDLE_MS, ABSOLUTE_MS, sessionExpired } from '../dist/auth/session-policy.js';
 
-loadEnvFile(fileURLToPath(new URL('../.env', import.meta.url)));
+import "./test-env.mjs";
 
 test('límites exactos: cinco horas inactivo y seis horas absolutas', () => {
   const start = 1000;

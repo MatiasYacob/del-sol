@@ -1,0 +1,56 @@
+# Pruebas automáticas con GitHub Actions
+
+El flujo está en `.github/workflows/ci.yml`. Se ejecuta con cada push, con pull requests hacia main y manualmente con Run workflow. Usa una máquina nueva Ubuntu 24.04, Node.js 24.13.1, MySQL 8.0.45 como servicio temporal y Chromium instalado por Playwright.
+
+## Cómo seguir una ejecución
+
+1. Abrir https://github.com/MatiasYacob/del-sol/actions.
+2. Elegir **Verificaciones Del Sol** y la ejecución del commit que interesa.
+3. Abrir el trabajo **Compilación, MySQL y navegador**.
+4. Cada paso muestra sus comandos, salida, duración y resultado. Si falla, expandir el paso rojo.
+5. En el resumen se muestra una tabla de comprobaciones; en **Artifacts → resultados-pruebas** se pueden descargar los XML JUnit y las capturas/PDF de prueba. Se conservan siete días.
+
+Para ejecutarlo manualmente: Actions → Verificaciones Del Sol → Run workflow → elegir rama → Run workflow.
+
+## Qué hace cada paso
+
+| Paso | Comando o acción | Motivo |
+| --- | --- | --- |
+| Descargar código | actions/checkout | Probar el commit publicado o la integración de una pull request |
+| Preparar Node | actions/setup-node | Ejecutar la versión acordada y reutilizar la caché de paquetes npm |
+| Instalar | npm ci | Instalar lo fijado en package-lock.json en un entorno limpio |
+| Auditoría | npm audit --audit-level=high | Fallar ante avisos altos o críticos conocidos en las dependencias |
+| Tipos | npm run typecheck | Comprobar contratos TypeScript de frontend y backend |
+| Compilar | npm run build | Generar ambos proyectos y comprobar su construcción |
+| Preparar MySQL | node scripts/ci/setup-databases.mjs | Instalar el esquema real y un usuario con permisos de datos |
+| Backend | npm run test:ci -w @del-sol/backend | Ejecutar las 33 pruebas generales y generar backend.xml |
+| Stock opcional | npm run test:stock-mode:ci -w @del-sol/backend | Probar el cambio global en otra base y generar stock-mode.xml |
+| Chromium | npx playwright install --with-deps chromium | Instalar el navegador y bibliotecas que requiere Linux |
+| Pantallas | npm run test:e2e -w @del-sol/frontend | Recorrer ventas, remitos, devoluciones, caja, Administración y vista móvil |
+| Resultados | upload-artifact y scripts/ci/summary.mjs | Guardar evidencia y mostrar el resumen incluso si una prueba falla |
+
+## Separación de datos
+
+Se crean tres bases dentro del contenedor de MySQL de ese trabajo:
+
+- del_sol_ci: suite general.
+- del_sol_stock_test_000000000001: prueba que cambia globalmente el control de stock.
+- del_sol_ci_browser: recorrido del navegador.
+
+Se instala el mismo SQL de instalación limpia, adaptando únicamente los nombres de destino. Se comprueban las 29 tablas. La cuenta de aplicación tiene SELECT, INSERT, UPDATE y DELETE; la cuenta administradora se utiliza solo en la preparación. Las contraseñas del YAML son ficticias y exclusivas del servicio temporal: no corresponden al MySQL del usuario ni a producción. El contenedor se descarta al terminar el trabajo.
+
+Las pruebas reciben configuración mediante variables de entorno. test-env.mjs conserva la posibilidad de leer el .env local para el desarrollo, pero no exige ese archivo en GitHub ni reemplaza variables ya definidas. No se sube ningún .env al repositorio.
+
+## Qué cubre el navegador
+
+Login real, activación/desactivación de stock desde Administración, estado ausente en Ventas, apertura de caja, líneas de productos, cantidades/descuentos, validaciones, cobros divididos, respuesta perdida con reintento, remitos minoristas y mayoristas y su botón final Ver remito, búsqueda e impresión/PDF, devolución, cierre conservado y tamaño móvil. El script crea datos ficticios y elimina sus registros al terminar; por cambiar un ajuste global, rechaza la base habitual de desarrollo. No depende de Microsoft Edge ni de rutas de Windows.
+
+## Mantenimiento y límites
+
+Si una prueba falla, los siguientes pasos normales se detienen y la ejecución queda roja. Los resultados disponibles y el resumen se intentan publicar igualmente. La ejecución detecta fallos; corregirlos sigue siendo tarea de desarrollo. Los filtros de retención no almacenan una base de datos ni credenciales locales como artefactos.
+
+Las acciones están fijadas por SHA. El token del trabajo tiene solo contents:read y checkout no conserva credenciales. Las pull requests usan pull_request, no pull_request_target. El flujo no publica la aplicación ni despliega cambios. Tampoco configura reglas de protección de rama: un check rojo no impide por sí solo un push o merge si GitHub no tiene esa regla habilitada.
+
+La auditoría de npm depende del registro disponible y puede detectar nuevos avisos con el tiempo. Al preparar esta entrega se corrigieron Vite a 8.3.7 y cross-spawn a 7.1.2; no se ejecutó un arreglo forzado de todas las dependencias. Playwright está fijado a 1.66.1 en el lockfile.
+
+El manual PDF edición 1.6 describe el estado anterior a la automatización de CI; este documento explica la nueva configuración hasta su próxima edición integrada.

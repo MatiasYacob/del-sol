@@ -26,3 +26,7 @@ tmp/
 Thumbs.db
 .idea/
 .vscode/
+
+# Informes y capturas de pruebas automáticas
+test-results/
+playwright-report/

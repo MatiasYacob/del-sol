@@ -1,7 +1,6 @@
 // #==========# API REAL CON IDENTIDADES TEMPORALES #==========#
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadEnvFile } from "node:process";
 import { randomBytes } from "node:crypto";
 import mysql from "mysql2/promise";
 import * as argon2 from "argon2";
@@ -11,7 +10,7 @@ import { AuthService } from "../dist/auth/auth.service.js";
 import { DatabaseService } from "../dist/database/database.service.js";
 import { setupSwagger } from "../dist/config/swagger.config.js";
 
-loadEnvFile(new URL("../.env", import.meta.url));
+import "./test-env.mjs";
 test(
   "auditoría: permisos, filtros, detalles, transacciones y secreto excluido",
   { timeout: 60000 },

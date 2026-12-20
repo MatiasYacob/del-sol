@@ -1,5 +1,7 @@
 # Del Sol
 
+[![Verificaciones Del Sol](https://github.com/MatiasYacob/del-sol/actions/workflows/ci.yml/badge.svg)](https://github.com/MatiasYacob/del-sol/actions/workflows/ci.yml)
+
 Sistema de gestión para los tres locales de Distribuidora Del Sol, basado en el proyecto de Taller de Integración 2026.
 
 ## Estado
@@ -46,6 +48,7 @@ Copiar `apps/backend/.env.example` a `apps/backend/.env` y completar las credenc
 
 - [Preparación del proyecto](docs/PREPARACION.md)
 - [Estado y próximos pasos](docs/ESTADO.md)
+- [Pruebas automáticas con GitHub Actions](docs/CI.md)
 - [Login y alta del primer administrador](docs/LOGIN.md)
 - [Política de sesiones](docs/SEGURIDAD.md)
 - [Correspondencia con el modelo original de 2026](docs/MODELO-ORIGINAL.md)
@@ -61,3 +64,7 @@ Copiar `apps/backend/.env.example` a `apps/backend/.env` y completar las credenc
 La rama principal es `main`. Trabajar en ramas por tarea e integrar mediante pull requests. Versionar documentación y migraciones junto con los cambios de aplicación.
 
 No subir secretos, datos reales de clientes ni backups de producción. Los documentos académicos originales se conservan fuera de este repositorio.
+
+## Verificaciones automáticas
+
+Cada push y pull request hacia main ejecuta tipos, compilación, auditoría de dependencias, las pruebas backend y el recorrido Chromium con MySQL temporal. Revisar la pestaña Actions y el artefacto resultados-pruebas para ver los errores y las capturas. El flujo usa bases aisladas y credenciales ficticias; no se conecta al MySQL local. Ver docs/CI.md para seguir cada paso y ejecutar el flujo manualmente.

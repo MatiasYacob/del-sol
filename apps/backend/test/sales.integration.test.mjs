@@ -1,7 +1,6 @@
 // #==========# REMITOS REALES; AISLAMIENTO Y LIMPIEZA DE DATOS PROPIOS #==========#
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadEnvFile } from "node:process";
 import { randomBytes, randomUUID } from "node:crypto";
 import mysql from "mysql2/promise";
 import * as argon2 from "argon2";
@@ -11,7 +10,7 @@ import { AuthService } from "../dist/auth/auth.service.js";
 import { DatabaseService } from "../dist/database/database.service.js";
 import { saleInput } from "../dist/sales/sales.validation.js";
 
-loadEnvFile(new URL("../.env", import.meta.url));
+import "./test-env.mjs";
 test("ventas: rechaza precios enviados, productos repetidos y cantidades inválidas", () => {
   const input = {
     clientId: 1,

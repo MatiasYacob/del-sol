@@ -1,7 +1,6 @@
 // #==========# CAMBIO GLOBAL: EJECUTAR SOLO EN UNA BASE AISLADA #==========#
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadEnvFile } from "node:process";
 import { randomUUID, randomBytes } from "node:crypto";
 import mysql from "mysql2/promise";
 import * as argon2 from "argon2";
@@ -9,7 +8,7 @@ import { NestFactory } from "@nestjs/core";
 import { AppModule } from "../dist/app.module.js";
 import { AuthService } from "../dist/auth/auth.service.js";
 import { DatabaseService } from "../dist/database/database.service.js";
-loadEnvFile(new URL("../.env", import.meta.url));
+import "./test-env.mjs";
 // Evita que una suite altere el modo global mientras el usuario trabaja.
 if (
   !/^del_sol_stock_test_[a-f0-9]{12}$/.test(process.env.DB_NAME || "") ||
