@@ -1,3 +1,4 @@
+import { Modal } from "../components/Modal";
 // #==========# ALTA Y EDICIÓN DE EMPLEADOS #==========#
 import { useState } from "react";
 import type { FormEvent } from "react";
@@ -35,33 +36,39 @@ export function EmployeeForm({
     }
   }
   return (
-    <section className="admin-editor" aria-labelledby="employee-form-title">
-      <h2 id="employee-form-title">
-        {employee ? "Editar empleado" : "Nuevo empleado"}
-      </h2>
-      <p className="field-hint">
-        Estos datos pertenecen a la persona y se reflejan en todas sus cuentas
-        vinculadas. Documento: entero positivo hasta 2147483647, según el modelo
-        original.
-      </p>
-      <form onSubmit={submit}>
-        <fieldset disabled={busy} className="admin-fieldset">
-          <EmployeeFields prefix="employee" employee={employee} />
-          {error && (
-            <p className="login-error" role="alert">
-              {error}
-            </p>
-          )}
-          <div className="admin-actions">
-            <button type="submit" className="admin-primary">
-              {busy ? "Guardando…" : "Guardar empleado"}
-            </button>
-            <button type="button" onClick={onCancel}>
-              Cancelar
-            </button>
-          </div>
-        </fieldset>
-      </form>
-    </section>
+    <Modal
+      label={employee ? "Editar empleado" : "Nuevo empleado"}
+      onClose={onCancel}
+      busy={busy}
+    >
+      <section className="admin-editor" aria-labelledby="employee-form-title">
+        <h2 id="employee-form-title">
+          {employee ? "Editar empleado" : "Nuevo empleado"}
+        </h2>
+        <p className="field-hint">
+          Estos datos pertenecen a la persona y se reflejan en todas sus cuentas
+          vinculadas. Documento: entero positivo hasta 2147483647, según el
+          modelo original.
+        </p>
+        <form onSubmit={submit}>
+          <fieldset disabled={busy} className="admin-fieldset">
+            <EmployeeFields prefix="employee" employee={employee} />
+            {error && (
+              <p className="login-error" role="alert">
+                {error}
+              </p>
+            )}
+            <div className="admin-actions">
+              <button type="submit" className="admin-primary">
+                {busy ? "Guardando…" : "Guardar empleado"}
+              </button>
+              <button type="button" onClick={onCancel}>
+                Cancelar
+              </button>
+            </div>
+          </fieldset>
+        </form>
+      </section>
+    </Modal>
   );
 }

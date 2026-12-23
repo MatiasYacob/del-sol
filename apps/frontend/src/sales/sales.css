@@ -30,13 +30,8 @@
   font-size: 20px;
   font-weight: 700;
 }
-.sales-print-root {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  background: #0008;
-  overflow: auto;
-  padding: 24px;
+.app-modal.sales-print-root {
+  width: min(1040px, calc(100% - 32px));
 }
 .sales-print-tools,
 .sales-print-sheet {
@@ -48,6 +43,7 @@
 .sales-print-tools {
   display: flex;
   gap: 16px;
+  flex-wrap: wrap;
   justify-content: flex-end;
   border-bottom: 1px solid #ddd;
 }
@@ -84,7 +80,8 @@
   .sales-cash-selector {
     grid-template-columns: minmax(0, 1fr);
   }
-  .sales-print-root {
+  .app-modal.sales-print-root {
+    width: calc(100% - 24px);
     padding: 8px;
   }
   .sales-print-sheet,
@@ -109,12 +106,25 @@
   body > *:not(.sales-print-root) {
     display: none !important;
   }
-  .sales-print-root {
+  .app-modal.sales-print-root {
     position: static;
+    display: block;
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    height: auto;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
     background: white;
     padding: 0;
     overflow: visible;
   }
+  .sales-print-root::backdrop {
+    background: transparent;
+  }
+  .sales-print-root .app-modal-closebar,
   .sales-print-tools {
     display: none;
   }

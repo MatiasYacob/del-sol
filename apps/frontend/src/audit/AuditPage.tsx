@@ -1,3 +1,4 @@
+import { Modal } from "../components/Modal";
 // #==========# HISTORIAL CONSULTABLE SOLO POR ADMINISTRADORES #==========#
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
@@ -479,62 +480,68 @@ export function AuditPage({ onUnauthorized }: { onUnauthorized: () => void }) {
         </>
       )}
       {selected !== null && !loading && !error && (
-        <section
-          className="admin-editor audit-detail"
-          id="audit-detail"
-          aria-labelledby="audit-detail-heading"
+        <Modal
+          label={`Detalle del evento #${selected}`}
+          onClose={() => setSelected(null)}
+          wide
         >
-          <div className="admin-list-heading">
-            <h2 id="audit-detail-heading" tabIndex={-1} ref={detailHeading}>
-              Detalle del evento #{selected}
-            </h2>
-            <button
-              onClick={() => {
-                setSelected(null);
-                document.getElementById(`audit-event-${selected}`)?.focus();
-              }}
-            >
-              Cerrar detalle
-            </button>
-          </div>
-          {detailLoading && <p role="status">Cargando detalle…</p>}
-          {detailError && <p role="alert">{detailError}</p>}
-          {detail && (
-            <>
-              <p>
-                {ACTIONS[detail.action]} · {detail.actorName} ·{" "}
-                {formatTime(detail.occurredAt)} · Registro #{detail.recordId}
-              </p>
-              {keys.length ? (
-                <div className="audit-table-wrap">
-                  <table className="audit-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">Campo</th>
-                        <th scope="col">Antes</th>
-                        <th scope="col">Después</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {keys.map((key) => (
-                        <tr key={key}>
-                          <th scope="row">{FIELDS[key] ?? key}</th>
-                          <td>{displayValue(detail.detail.before?.[key])}</td>
-                          <td>{displayValue(detail.detail.after?.[key])}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
+          <section
+            className="admin-editor audit-detail"
+            id="audit-detail"
+            aria-labelledby="audit-detail-heading"
+          >
+            <div className="admin-list-heading">
+              <h2 id="audit-detail-heading" tabIndex={-1} ref={detailHeading}>
+                Detalle del evento #{selected}
+              </h2>
+              <button
+                onClick={() => {
+                  setSelected(null);
+                  document.getElementById(`audit-event-${selected}`)?.focus();
+                }}
+              >
+                Cerrar detalle
+              </button>
+            </div>
+            {detailLoading && <p role="status">Cargando detalle…</p>}
+            {detailError && <p role="alert">{detailError}</p>}
+            {detail && (
+              <>
                 <p>
-                  Se restableció la contraseña y se revocaron las sesiones. No
-                  se almacenan contraseñas ni hashes en la auditoría.
+                  {ACTIONS[detail.action]} · {detail.actorName} ·{" "}
+                  {formatTime(detail.occurredAt)} · Registro #{detail.recordId}
                 </p>
-              )}
-            </>
-          )}
-        </section>
+                {keys.length ? (
+                  <div className="audit-table-wrap">
+                    <table className="audit-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Campo</th>
+                          <th scope="col">Antes</th>
+                          <th scope="col">Después</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {keys.map((key) => (
+                          <tr key={key}>
+                            <th scope="row">{FIELDS[key] ?? key}</th>
+                            <td>{displayValue(detail.detail.before?.[key])}</td>
+                            <td>{displayValue(detail.detail.after?.[key])}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <p>
+                    Se restableció la contraseña y se revocaron las sesiones. No
+                    se almacenan contraseñas ni hashes en la auditoría.
+                  </p>
+                )}
+              </>
+            )}
+          </section>
+        </Modal>
       )}
     </section>
   );

@@ -1,3 +1,4 @@
+import { Modal } from "../components/Modal";
 // #==========# ALTA Y EDICIÓN DE CUENTAS #==========#
 import { useState } from "react";
 import type { FormEvent } from "react";
@@ -67,124 +68,133 @@ export function AccountForm({
     }
   }
   return (
-    <section className="admin-editor" aria-labelledby="account-form-title">
-      <h2 id="account-form-title">
-        {account ? `Editar usuario ${account.username}` : "Nuevo usuario"}
-      </h2>
-      <form onSubmit={submit}>
-        <fieldset disabled={busy} className="admin-fieldset">
-          <div className="admin-form-grid">
-            <label htmlFor="account-username">
-              Usuario
-              <input
-                id="account-username"
-                name="username"
-                required
-                maxLength={50}
-                defaultValue={account?.username}
-                autoComplete="off"
-                autoFocus
-              />
-            </label>
-            <label htmlFor="account-role">
-              Rol
-              <select
-                aria-label="Rol"
-                id="account-role"
-                name="roleId"
-                required
-                value={roleId}
-                onChange={(event) => setRoleId(event.target.value)}
-              >
-                <option value="" disabled>
-                  Seleccioná un rol
-                </option>
-                {roles.map((role) => (
-                  <option value={role.id} key={role.id}>
-                    {role.description}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-          {!account && (
+    <Modal
+      label={account ? `Editar usuario ${account.username}` : "Nuevo usuario"}
+      onClose={onCancel}
+      busy={busy}
+    >
+      <section className="admin-editor" aria-labelledby="account-form-title">
+        <h2 id="account-form-title">
+          {account ? `Editar usuario ${account.username}` : "Nuevo usuario"}
+        </h2>
+        <form onSubmit={submit}>
+          <fieldset disabled={busy} className="admin-fieldset">
             <div className="admin-form-grid">
-              <label htmlFor="account-password">
-                Contraseña nueva
+              <label htmlFor="account-username">
+                Usuario
                 <input
-                  id="account-password"
-                  name="password"
-                  type="password"
+                  id="account-username"
+                  name="username"
                   required
-                  minLength={12}
-                  maxLength={256}
-                  autoComplete="new-password"
+                  maxLength={50}
+                  defaultValue={account?.username}
+                  autoComplete="off"
                 />
               </label>
-              <label htmlFor="account-confirmation">
-                Repetir contraseña
-                <input
-                  id="account-confirmation"
-                  name="confirmation"
-                  type="password"
+              <label htmlFor="account-role">
+                Rol
+                <select
+                  aria-label="Rol"
+                  id="account-role"
+                  name="roleId"
                   required
-                  minLength={12}
-                  maxLength={256}
-                  autoComplete="new-password"
-                />
+                  value={roleId}
+                  onChange={(event) => setRoleId(event.target.value)}
+                >
+                  <option value="" disabled>
+                    Seleccioná un rol
+                  </option>
+                  {roles.map((role) => (
+                    <option value={role.id} key={role.id}>
+                      {role.description}
+                    </option>
+                  ))}
+                </select>
               </label>
             </div>
-          )}
-          {!account && (
-            <p className="field-hint">
-              Entre 12 y 256 caracteres. Nunca se guarda ni se muestra la
-              contraseña original.
-            </p>
-          )}
-          <label htmlFor="employee-mode">
-            Datos del empleado
-            <select
-              aria-label="Datos del empleado"
-              id="employee-mode"
-              value={mode}
-              onChange={(event) => setMode(event.target.value as typeof mode)}
-            >
-              {!account && (
-                <option value="new">Crear empleado junto con la cuenta</option>
-              )}
-              <option value="existing">Vincular empleado existente</option>
-              {account && <option value="none">Sin empleado vinculado</option>}
-            </select>
-          </label>
-          {mode === "new" && <EmployeeFields prefix="account-employee" />}
-          {mode === "existing" && (
-            <EmployeePicker
-              request={request}
-              value={employeeId}
-              onChange={setEmployeeId}
-            />
-          )}
-          {account && (
-            <p className="field-hint">
-              Cambiar usuario, rol o vinculación cierra las sesiones de esa
-              cuenta. Los datos personales se editan en la pestaña Empleados.
-            </p>
-          )}
-          {error && (
-            <p role="alert" className="login-error">
-              {error}
-            </p>
-          )}
-          <div className="admin-actions">
-            <button className="admin-primary" type="submit">
-              {busy ? "Guardando…" : "Guardar usuario"}
-            </button>
-            <button type="button" onClick={onCancel}>
-              Cancelar
-            </button>
-          </div>
-        </fieldset>
-      </form>
-    </section>
+            {!account && (
+              <div className="admin-form-grid">
+                <label htmlFor="account-password">
+                  Contraseña nueva
+                  <input
+                    id="account-password"
+                    name="password"
+                    type="password"
+                    required
+                    minLength={12}
+                    maxLength={256}
+                    autoComplete="new-password"
+                  />
+                </label>
+                <label htmlFor="account-confirmation">
+                  Repetir contraseña
+                  <input
+                    id="account-confirmation"
+                    name="confirmation"
+                    type="password"
+                    required
+                    minLength={12}
+                    maxLength={256}
+                    autoComplete="new-password"
+                  />
+                </label>
+              </div>
+            )}
+            {!account && (
+              <p className="field-hint">
+                Entre 12 y 256 caracteres. Nunca se guarda ni se muestra la
+                contraseña original.
+              </p>
+            )}
+            <label htmlFor="employee-mode">
+              Datos del empleado
+              <select
+                aria-label="Datos del empleado"
+                id="employee-mode"
+                value={mode}
+                onChange={(event) => setMode(event.target.value as typeof mode)}
+              >
+                {!account && (
+                  <option value="new">
+                    Crear empleado junto con la cuenta
+                  </option>
+                )}
+                <option value="existing">Vincular empleado existente</option>
+                {account && (
+                  <option value="none">Sin empleado vinculado</option>
+                )}
+              </select>
+            </label>
+            {mode === "new" && <EmployeeFields prefix="account-employee" />}
+            {mode === "existing" && (
+              <EmployeePicker
+                request={request}
+                value={employeeId}
+                onChange={setEmployeeId}
+              />
+            )}
+            {account && (
+              <p className="field-hint">
+                Cambiar usuario, rol o vinculación cierra las sesiones de esa
+                cuenta. Los datos personales se editan en la pestaña Empleados.
+              </p>
+            )}
+            {error && (
+              <p role="alert" className="login-error">
+                {error}
+              </p>
+            )}
+            <div className="admin-actions">
+              <button className="admin-primary" type="submit">
+                {busy ? "Guardando…" : "Guardar usuario"}
+              </button>
+              <button type="button" onClick={onCancel}>
+                Cancelar
+              </button>
+            </div>
+          </fieldset>
+        </form>
+      </section>
+    </Modal>
   );
 }

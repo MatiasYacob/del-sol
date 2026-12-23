@@ -1,3 +1,4 @@
+import { Modal } from "../components/Modal";
 // #==========# CONSULTA, SALDO INICIAL ÚNICO Y PAGOS #==========#
 import { useEffect, useRef, useState } from "react";
 import type {
@@ -172,7 +173,7 @@ export function ClientAccount({
         </div>
       </div>
       {loading && <p role="status">Consultando cuenta…</p>}
-      {error && <p role="alert">{error}</p>}
+      {error && !form && !correction && <p role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
       {client && account && (
         <>
@@ -228,40 +229,72 @@ export function ClientAccount({
             </p>
           )}
           {form && (
-            <section
-              className="client-financial-form"
-              aria-label={
-                form === "payment" ? "Registrar pago" : "Carga de saldo inicial"
+            <Modal
+              label={
+                form === "payment" ? "Registrar pago" : "Cargar saldo inicial"
               }
+              busy={busy}
+              onClose={() => {
+                setForm(null);
+                setError("");
+              }}
             >
-              <h3>
-                {form === "payment"
-                  ? "Registrar pago"
-                  : "Carga única de saldo inicial"}
-              </h3>
-              <FinancialForm
-                request={request}
-                key={form}
-                payment={form === "payment"}
-                balance={account.balance}
-                busy={busy || loading}
-                save={save}
-                cancel={() => setForm(null)}
-              />
-            </section>
+              {error && <p role="alert">{error}</p>}
+              <section
+                className="client-financial-form"
+                aria-label={
+                  form === "payment"
+                    ? "Registrar pago"
+                    : "Carga de saldo inicial"
+                }
+              >
+                <h3>
+                  {form === "payment"
+                    ? "Registrar pago"
+                    : "Carga única de saldo inicial"}
+                </h3>
+                <FinancialForm
+                  request={request}
+                  key={form}
+                  payment={form === "payment"}
+                  balance={account.balance}
+                  busy={busy || loading}
+                  save={save}
+                  cancel={() => {
+                    setForm(null);
+                    setError("");
+                  }}
+                />
+              </section>
+            </Modal>
           )}
         </>
       )}
       {correction && (
-        <MovementCorrectionForm
-          request={request}
-          key={`${correction.movement.id}-${correction.cancelling}`}
-          movement={correction.movement}
-          cancelling={correction.cancelling}
-          busy={busy || loading}
-          save={correct}
-          close={() => setCorrection(null)}
-        />
+        <Modal
+          label={
+            correction.cancelling ? "Anular movimiento" : "Modificar movimiento"
+          }
+          busy={busy}
+          onClose={() => {
+            setCorrection(null);
+            setError("");
+          }}
+        >
+          {error && <p role="alert">{error}</p>}
+          <MovementCorrectionForm
+            request={request}
+            key={`${correction.movement.id}-${correction.cancelling}`}
+            movement={correction.movement}
+            cancelling={correction.cancelling}
+            busy={busy || loading}
+            save={correct}
+            close={() => {
+              setCorrection(null);
+              setError("");
+            }}
+          />
+        </Modal>
       )}
       <h3>Historial financiero</h3>
       <p className="field-hint">

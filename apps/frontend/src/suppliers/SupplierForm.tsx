@@ -1,3 +1,4 @@
+import { Modal } from "../components/Modal";
 // #==========# ALTA Y EDICIÓN; LA BAJA CONSERVA TODOS LOS COMPROBANTES #==========#
 import { useState } from "react";
 import type { RequestApi } from "../products/api";
@@ -55,7 +56,7 @@ export function SupplierForm({
       setBusy(false);
     }
   }
-  return (
+  const content = (
     <section
       className="administration suppliers-panel"
       aria-label={supplier ? "Editar proveedor" : "Nuevo proveedor"}
@@ -116,5 +117,14 @@ export function SupplierForm({
         {error && <p role="alert">{error}</p>}
       </form>
     </section>
+  );
+  return (
+    <Modal
+      label={supplier ? "Editar proveedor" : "Nuevo proveedor"}
+      onClose={onCancel}
+      busy={busy}
+    >
+      {content}
+    </Modal>
   );
 }

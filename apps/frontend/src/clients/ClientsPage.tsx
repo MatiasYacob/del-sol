@@ -1,3 +1,4 @@
+import { Modal } from "../components/Modal";
 // #==========# CLIENTES, ZONAS Y ACCESO A LA CUENTA CORRIENTE #==========#
 import { Fragment, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
@@ -49,6 +50,7 @@ export function ClientsPage({
     [mutating, setMutating] = useState(false),
     [financeBusy, setFinanceBusy] = useState(false);
   const [error, setError] = useState(""),
+    [editorError, setEditorError] = useState(""),
     [notice, setNotice] = useState("");
   const heading = useRef<HTMLHeadingElement>(null),
     opener = useRef<HTMLButtonElement | null>(null);
@@ -107,6 +109,7 @@ export function ClientsPage({
     if (editor) heading.current?.focus();
   }, [editor]);
   function open(value: Editor, button: HTMLButtonElement) {
+    setEditorError("");
     setEditor(value);
     setSelected(null);
     opener.current = button;
@@ -114,6 +117,7 @@ export function ClientsPage({
     setNotice("");
   }
   function closeEditor() {
+    setEditorError("");
     setEditor(null);
     opener.current?.focus();
   }
@@ -143,7 +147,7 @@ export function ClientsPage({
     message: string,
   ) {
     setMutating(true);
-    setError("");
+    setEditorError("");
     setNotice("");
     try {
       await request(path, { method, body: JSON.stringify(body) });
@@ -152,12 +156,80 @@ export function ClientsPage({
       setSelected(null);
       setReload((v) => v + 1);
     } catch (failure) {
-      setError((failure as Error).message);
+      setEditorError((failure as Error).message);
       throw failure;
     } finally {
       setMutating(false);
     }
   }
+  const editorContent = editor ? (
+    <section className="admin-editor" aria-labelledby="client-editor-heading">
+      <h2 ref={heading} tabIndex={-1} id="client-editor-heading">
+        {editor.kind === "client"
+          ? editor.value
+            ? "Editar cliente"
+            : "Nuevo cliente"
+          : editor.kind === "zone"
+            ? editor.value
+              ? "Editar zona"
+              : "Nueva zona"
+            : editor.value
+              ? "Editar subzona"
+              : "Nueva subzona"}
+      </h2>
+      {editorError && <p role="alert">{editorError}</p>}
+      {editor.kind === "client" ? (
+        <ClientForm
+          key={editor.value?.id ?? "new"}
+          client={editor.value}
+          changeStatus={() => {
+            const client = editor.value;
+            if (
+              client &&
+              window.confirm(
+                `${client.active ? "Dar de baja" : "Reactivar"} a ${client.name}?${client.active ? " Se comprobará que su deuda esté en cero." : ""}`,
+              )
+            )
+              void save(
+                `/clientes/${client.id}/status`,
+                "PATCH",
+                { active: !client.active },
+                client.active ? "Cliente dado de baja." : "Cliente reactivado.",
+              ).catch(() => {});
+          }}
+          request={request}
+          busy={busy}
+          cancel={closeEditor}
+          save={(body) =>
+            save(
+              "/clientes" + (editor.value ? "/" + editor.value.id : ""),
+              editor.value ? "PATCH" : "POST",
+              body,
+              "Cliente guardado correctamente.",
+            )
+          }
+        />
+      ) : (
+        <ZoneForm
+          key={`${editor.kind}-${editor.value?.id ?? "new"}`}
+          zone={editor.value}
+          subzone={editor.kind === "subzone"}
+          request={request}
+          busy={busy}
+          cancel={closeEditor}
+          save={(body) =>
+            save(
+              (editor.kind === "zone" ? "/zonas" : "/subzonas") +
+                (editor.value ? "/" + editor.value.id : ""),
+              editor.value ? "PATCH" : "POST",
+              body,
+              "Zona o subzona guardada correctamente.",
+            )
+          }
+        />
+      )}
+    </section>
+  ) : null;
   const isLoading = loading || (loadedTab !== tab && !error);
   return (
     <section
@@ -308,12 +380,9 @@ export function ClientsPage({
         </div>
       )}
       {editor && (
-        <section
-          className="admin-editor"
-          aria-labelledby="client-editor-heading"
-        >
-          <h2 ref={heading} tabIndex={-1} id="client-editor-heading">
-            {editor.kind === "client"
+        <Modal
+          label={
+            editor.kind === "client"
               ? editor.value
                 ? "Editar cliente"
                 : "Nuevo cliente"
@@ -323,76 +392,35 @@ export function ClientsPage({
                   : "Nueva zona"
                 : editor.value
                   ? "Editar subzona"
-                  : "Nueva subzona"}
-          </h2>
-          {editor.kind === "client" ? (
-            <ClientForm
-              key={editor.value?.id ?? "new"}
-              client={editor.value}
-              changeStatus={() => {
-                const client = editor.value;
-                if (
-                  client &&
-                  window.confirm(
-                    `${client.active ? "Dar de baja" : "Reactivar"} a ${client.name}?${client.active ? " Se comprobará que su deuda esté en cero." : ""}`,
-                  )
-                )
-                  void save(
-                    `/clientes/${client.id}/status`,
-                    "PATCH",
-                    { active: !client.active },
-                    client.active
-                      ? "Cliente dado de baja."
-                      : "Cliente reactivado.",
-                  ).catch(() => {});
-              }}
-              request={request}
-              busy={busy}
-              cancel={closeEditor}
-              save={(body) =>
-                save(
-                  "/clientes" + (editor.value ? "/" + editor.value.id : ""),
-                  editor.value ? "PATCH" : "POST",
-                  body,
-                  "Cliente guardado correctamente.",
-                )
-              }
-            />
-          ) : (
-            <ZoneForm
-              key={`${editor.kind}-${editor.value?.id ?? "new"}`}
-              zone={editor.value}
-              subzone={editor.kind === "subzone"}
-              request={request}
-              busy={busy}
-              cancel={closeEditor}
-              save={(body) =>
-                save(
-                  (editor.kind === "zone" ? "/zonas" : "/subzonas") +
-                    (editor.value ? "/" + editor.value.id : ""),
-                  editor.value ? "PATCH" : "POST",
-                  body,
-                  "Zona o subzona guardada correctamente.",
-                )
-              }
-            />
-          )}
-        </section>
+                  : "Nueva subzona"
+          }
+          onClose={closeEditor}
+          busy={busy}
+        >
+          {editorContent}
+        </Modal>
       )}
       {selected !== null && (
-        <ClientAccount
-          key={selected}
-          id={selected}
-          request={request}
-          canOpen={canOpen}
-          reload={reload}
-          onChange={() => setReload((v) => v + 1)}
-          onBusyChange={setFinanceBusy}
-          close={() => {
-            setSelected(null);
-            opener.current?.focus();
-          }}
-        />
+        <Modal
+          label="Cuenta corriente del cliente"
+          wide
+          busy={busy}
+          onClose={() => setSelected(null)}
+        >
+          <ClientAccount
+            key={selected}
+            id={selected}
+            request={request}
+            canOpen={canOpen}
+            reload={reload}
+            onChange={() => setReload((v) => v + 1)}
+            onBusyChange={setFinanceBusy}
+            close={() => {
+              setSelected(null);
+              opener.current?.focus();
+            }}
+          />
+        </Modal>
       )}
       {isLoading && <p role="status">Cargando clientes o zonas…</p>}
       {!isLoading && !error && (
@@ -515,40 +543,41 @@ export function ClientsPage({
                             </td>
                           </tr>
                           {expanded === row.id && (
-                            <tr className="client-expanded-row">
-                              <td colSpan={5}>
-                                <section
-                                  id={`client-details-${row.id}`}
-                                  aria-label={`Información ampliada de ${row.name}`}
-                                >
-                                  <h3>Información ampliada de {row.name}</h3>
-                                  <dl className="client-expanded-details">
-                                    <div>
-                                      <dt>CUIT</dt>
-                                      <dd>{row.cuit ?? "Sin dato"}</dd>
-                                    </div>
-                                    <div>
-                                      <dt>Dirección</dt>
-                                      <dd>{row.address}</dd>
-                                    </div>
-                                    <div>
-                                      <dt>Teléfono</dt>
-                                      <dd>{row.phone}</dd>
-                                    </div>
-                                    <div>
-                                      <dt>Correo electrónico</dt>
-                                      <dd>{row.email}</dd>
-                                    </div>
-                                    <div>
-                                      <dt>Estado</dt>
-                                      <dd>
-                                        {row.active ? "Activo" : "Dado de baja"}
-                                      </dd>
-                                    </div>
-                                  </dl>
-                                </section>
-                              </td>
-                            </tr>
+                            <Modal
+                              label={`Información ampliada de ${row.name}`}
+                              onClose={() => setExpanded(null)}
+                            >
+                              <section
+                                id={`client-details-${row.id}`}
+                                aria-label={`Información ampliada de ${row.name}`}
+                              >
+                                <h3>Información ampliada de {row.name}</h3>
+                                <dl className="client-expanded-details">
+                                  <div>
+                                    <dt>CUIT</dt>
+                                    <dd>{row.cuit ?? "Sin dato"}</dd>
+                                  </div>
+                                  <div>
+                                    <dt>Dirección</dt>
+                                    <dd>{row.address}</dd>
+                                  </div>
+                                  <div>
+                                    <dt>Teléfono</dt>
+                                    <dd>{row.phone}</dd>
+                                  </div>
+                                  <div>
+                                    <dt>Correo electrónico</dt>
+                                    <dd>{row.email}</dd>
+                                  </div>
+                                  <div>
+                                    <dt>Estado</dt>
+                                    <dd>
+                                      {row.active ? "Activo" : "Dado de baja"}
+                                    </dd>
+                                  </div>
+                                </dl>
+                              </section>
+                            </Modal>
                           )}
                         </Fragment>
                       ))

@@ -1,3 +1,4 @@
+import { Modal } from "../components/Modal";
 // #==========# CUENTA DEL PROVEEDOR: DEUDA, CRÉDITO Y APLICACIONES REALES #==========#
 import { useEffect, useRef, useState } from "react";
 import type { Page, RequestApi } from "../products/api";
@@ -294,60 +295,66 @@ export function SupplierAccount({
         </>
       )}
       {selected && (
-        <section
-          className="suppliers-panel"
-          aria-label="Aplicaciones del comprobante"
+        <Modal
+          label="Aplicaciones del comprobante"
+          wide
+          onClose={() => setSelected(null)}
         >
-          <h3>
-            {SUPPLIER_KINDS[selected.kind]} {selected.number}
-          </h3>
-          <p>
-            Fecha: {supplierDate(selected.date)} · Importe:{" "}
-            {price(selected.amount)}
-          </p>
-          {selected.reason && <p>Motivo: {selected.reason}</p>}
-          {selected.invoiceId && (
-            <p>ID de factura de origen: {selected.invoiceId}</p>
-          )}
-          {detailLoading && <p role="status">Consultando aplicaciones…</p>}
-          {detailError && <p role="alert">{detailError}</p>}
-          {!detailLoading &&
-            !detailError &&
-            (applications.length ? (
-              <div className="products-table-wrap">
-                <table className="products-table">
-                  <thead>
-                    <tr>
-                      <th>Factura cancelada</th>
-                      <th>Origen</th>
-                      <th>Importe aplicado</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {applications.map((row) => (
-                      <tr key={row.id}>
-                        <th scope="row">{row.invoiceNumber}</th>
-                        <td>
-                          {row.paymentId
-                            ? `Pago ID ${row.paymentId}`
-                            : `Nota de crédito ID ${row.creditId}`}
-                        </td>
-                        <td>{price(row.amount)}</td>
+          <section
+            className="suppliers-panel"
+            aria-label="Aplicaciones del comprobante"
+          >
+            <h3>
+              {SUPPLIER_KINDS[selected.kind]} {selected.number}
+            </h3>
+            <p>
+              Fecha: {supplierDate(selected.date)} · Importe:{" "}
+              {price(selected.amount)}
+            </p>
+            {selected.reason && <p>Motivo: {selected.reason}</p>}
+            {selected.invoiceId && (
+              <p>ID de factura de origen: {selected.invoiceId}</p>
+            )}
+            {detailLoading && <p role="status">Consultando aplicaciones…</p>}
+            {detailError && <p role="alert">{detailError}</p>}
+            {!detailLoading &&
+              !detailError &&
+              (applications.length ? (
+                <div className="products-table-wrap">
+                  <table className="products-table">
+                    <thead>
+                      <tr>
+                        <th>Factura cancelada</th>
+                        <th>Origen</th>
+                        <th>Importe aplicado</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <p>
-                Este comprobante no tiene aplicaciones. Una nota disponible se
-                utilizará al registrar próximas facturas.
-              </p>
-            ))}
-          <button type="button" onClick={() => setSelected(null)}>
-            Cerrar aplicaciones
-          </button>
-        </section>
+                    </thead>
+                    <tbody>
+                      {applications.map((row) => (
+                        <tr key={row.id}>
+                          <th scope="row">{row.invoiceNumber}</th>
+                          <td>
+                            {row.paymentId
+                              ? `Pago ID ${row.paymentId}`
+                              : `Nota de crédito ID ${row.creditId}`}
+                          </td>
+                          <td>{price(row.amount)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p>
+                  Este comprobante no tiene aplicaciones. Una nota disponible se
+                  utilizará al registrar próximas facturas.
+                </p>
+              ))}
+            <button type="button" onClick={() => setSelected(null)}>
+              Cerrar aplicaciones
+            </button>
+          </section>
+        </Modal>
       )}
     </section>
   );

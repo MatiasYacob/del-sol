@@ -1,3 +1,4 @@
+import { Modal } from "../components/Modal";
 // #==========# CATÁLOGO, MARCAS, STOCK POR LOCAL E HISTORIAL #==========#
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
@@ -59,6 +60,7 @@ export function ProductsPage({
   const [loading, setLoading] = useState(true),
     [busy, setBusy] = useState(false);
   const [error, setError] = useState(""),
+    [editorError, setEditorError] = useState(""),
     [notice, setNotice] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
@@ -139,12 +141,14 @@ export function ProductsPage({
   }, [editor]);
 
   function open(value: Editor, button: HTMLButtonElement) {
+    setEditorError("");
     opener.current = button;
     setEditor(value);
     setError("");
     setNotice("");
   }
   function close() {
+    setEditorError("");
     setEditor(null);
     opener.current?.focus();
   }
@@ -155,6 +159,7 @@ export function ProductsPage({
     message: string,
   ) {
     setBusy(true);
+    setEditorError("");
     setError("");
     setNotice("");
     try {
@@ -163,7 +168,8 @@ export function ProductsPage({
       close();
       setReload((value) => value + 1);
     } catch (failure) {
-      setError((failure as Error).message);
+      if (editor) setEditorError((failure as Error).message);
+      else setError((failure as Error).message);
       throw failure;
     } finally {
       setBusy(false);
@@ -187,6 +193,90 @@ export function ProductsPage({
     setFilters({ ...EMPTY });
     setNotice("");
   }
+  const editorContent = editor ? (
+    <section className="admin-editor" aria-labelledby="product-editor-heading">
+      <h2 tabIndex={-1} ref={heading} id="product-editor-heading">
+        {editor.kind === "product"
+          ? editor.value
+            ? "Editar producto"
+            : "Nuevo producto"
+          : editor.kind === "brand"
+            ? editor.value
+              ? "Editar marca"
+              : "Nueva marca"
+            : editor.kind === "minimum"
+              ? "Editar mínimo"
+              : "Registrar movimiento"}
+      </h2>
+      {editorError && <p role="alert">{editorError}</p>}
+      {editor.kind === "product" && (
+        <ProductForm
+          key={editor.value?.id ?? "new"}
+          product={editor.value}
+          request={request}
+          busy={busy}
+          cancel={close}
+          save={(body) =>
+            mutate(
+              "/productos" + (editor.value ? "/" + editor.value.id : ""),
+              editor.value ? "PATCH" : "POST",
+              body,
+              "Producto guardado correctamente.",
+            )
+          }
+        />
+      )}
+      {editor.kind === "brand" && (
+        <BrandForm
+          key={editor.value?.id ?? "new"}
+          brand={editor.value}
+          busy={busy}
+          cancel={close}
+          save={(body) =>
+            mutate(
+              "/marcas" + (editor.value ? "/" + editor.value.id : ""),
+              editor.value ? "PATCH" : "POST",
+              body,
+              "Marca guardada correctamente.",
+            )
+          }
+        />
+      )}
+      {editor.kind === "minimum" && (
+        <MinimumForm
+          key={editor.value.id}
+          row={editor.value}
+          busy={busy}
+          cancel={close}
+          save={(body) =>
+            mutate(
+              `/stock/${editor.value.id}/minimo`,
+              "PATCH",
+              body,
+              "Stock mínimo actualizado.",
+            )
+          }
+        />
+      )}
+      {editor.kind === "move" && (
+        <MovementForm
+          key={`${editor.value.productId}-${editor.value.local ?? "any"}`}
+          target={editor.value}
+          locals={locals}
+          busy={busy}
+          cancel={close}
+          save={(body) =>
+            mutate(
+              "/stock/movimientos",
+              "POST",
+              body,
+              "Movimiento confirmado. Stock actualizado.",
+            )
+          }
+        />
+      )}
+    </section>
+  ) : null;
   const pages = Math.max(1, Math.ceil(result.total / 10));
   const isLoading = loading || (loadedTab !== tab && !error);
 
@@ -395,12 +485,9 @@ export function ProductsPage({
         </div>
       )}
       {editor && (
-        <section
-          className="admin-editor"
-          aria-labelledby="product-editor-heading"
-        >
-          <h2 tabIndex={-1} ref={heading} id="product-editor-heading">
-            {editor.kind === "product"
+        <Modal
+          label={
+            editor.kind === "product"
               ? editor.value
                 ? "Editar producto"
                 : "Nuevo producto"
@@ -410,75 +497,13 @@ export function ProductsPage({
                   : "Nueva marca"
                 : editor.kind === "minimum"
                   ? "Editar mínimo"
-                  : "Registrar movimiento"}
-          </h2>
-          {editor.kind === "product" && (
-            <ProductForm
-              key={editor.value?.id ?? "new"}
-              product={editor.value}
-              request={request}
-              busy={busy}
-              cancel={close}
-              save={(body) =>
-                mutate(
-                  "/productos" + (editor.value ? "/" + editor.value.id : ""),
-                  editor.value ? "PATCH" : "POST",
-                  body,
-                  "Producto guardado correctamente.",
-                )
-              }
-            />
-          )}
-          {editor.kind === "brand" && (
-            <BrandForm
-              key={editor.value?.id ?? "new"}
-              brand={editor.value}
-              busy={busy}
-              cancel={close}
-              save={(body) =>
-                mutate(
-                  "/marcas" + (editor.value ? "/" + editor.value.id : ""),
-                  editor.value ? "PATCH" : "POST",
-                  body,
-                  "Marca guardada correctamente.",
-                )
-              }
-            />
-          )}
-          {editor.kind === "minimum" && (
-            <MinimumForm
-              key={editor.value.id}
-              row={editor.value}
-              busy={busy}
-              cancel={close}
-              save={(body) =>
-                mutate(
-                  `/stock/${editor.value.id}/minimo`,
-                  "PATCH",
-                  body,
-                  "Stock mínimo actualizado.",
-                )
-              }
-            />
-          )}
-          {editor.kind === "move" && (
-            <MovementForm
-              key={`${editor.value.productId}-${editor.value.local ?? "any"}`}
-              target={editor.value}
-              locals={locals}
-              busy={busy}
-              cancel={close}
-              save={(body) =>
-                mutate(
-                  "/stock/movimientos",
-                  "POST",
-                  body,
-                  "Movimiento confirmado. Stock actualizado.",
-                )
-              }
-            />
-          )}
-        </section>
+                  : "Registrar movimiento"
+          }
+          onClose={close}
+          busy={busy}
+        >
+          {editorContent}
+        </Modal>
       )}
       {isLoading && <p role="status">Cargando listado…</p>}
       {!isLoading && !error && (

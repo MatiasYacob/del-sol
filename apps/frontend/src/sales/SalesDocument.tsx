@@ -1,6 +1,6 @@
 // #==========# DOCUMENTO IMPRIMIBLE; EL NAVEGADOR PERMITE GUARDAR COMO PDF #==========#
-import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useRef, useState } from "react";
+import { Modal } from "../components/Modal";
 import type { RequestApi } from "../products/api";
 import { price, eventDate } from "../products/api";
 import "./sales.css";
@@ -43,50 +43,18 @@ export function DocumentView({
   data: SaleDocument;
   close: () => void;
 }) {
-  const first = useRef<HTMLButtonElement>(null),
-    last = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    const opener = document.activeElement as HTMLElement,
-      old = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    first.current?.focus();
-    return () => {
-      document.body.style.overflow = old;
-      opener?.focus();
-    };
-  }, []);
-  return createPortal(
-    <div
+  return (
+    <Modal
+      label="Documento de venta"
+      onClose={close}
+      wide
       className="sales-print-root"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Documento de venta"
-      onKeyDown={(event) => {
-        if (event.key === "Escape") close();
-        if (
-          event.key === "Tab" &&
-          event.shiftKey &&
-          document.activeElement === first.current
-        ) {
-          event.preventDefault();
-          last.current?.focus();
-        } else if (
-          event.key === "Tab" &&
-          !event.shiftKey &&
-          document.activeElement === last.current
-        ) {
-          event.preventDefault();
-          first.current?.focus();
-        }
-      }}
     >
       <div className="sales-print-tools">
-        <button ref={first} onClick={() => window.print()}>
+        <button onClick={() => window.print()}>
           <strong>Imprimir / Guardar PDF</strong>
         </button>
-        <button ref={last} onClick={close}>
-          Cerrar documento
-        </button>
+        <button onClick={close}>Cerrar documento</button>
       </div>
       <article className="sales-print-sheet">
         <header>
@@ -166,8 +134,7 @@ export function DocumentView({
         )}
         <p>{data.note}</p>
       </article>
-    </div>,
-    document.body,
+    </Modal>
   );
 }
 export function DocumentButton({
@@ -184,9 +151,11 @@ export function DocumentButton({
   const [data, setData] = useState<SaleDocument | null>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
   return (
     <>
       <button
+        ref={opener}
         disabled={busy}
         onClick={async () => {
           setBusy(true);
@@ -213,7 +182,17 @@ export function DocumentButton({
         </strong>
       </button>
       {error && <p role="alert">{error}</p>}
-      {data && <DocumentView data={data} close={() => setData(null)} />}
+      {data && (
+        <DocumentView
+          data={data}
+          close={() => {
+            setData(null);
+            requestAnimationFrame(() =>
+              opener.current?.focus({ preventScroll: true }),
+            );
+          }}
+        />
+      )}
     </>
   );
 }

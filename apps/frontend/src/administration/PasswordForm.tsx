@@ -1,3 +1,4 @@
+import { Modal } from "../components/Modal";
 // #==========# RESTABLECIMIENTO ADMINISTRATIVO #==========#
 import { useState } from "react";
 import type { FormEvent } from "react";
@@ -41,58 +42,63 @@ export function PasswordForm({
     }
   }
   return (
-    <section className="admin-editor" aria-labelledby="password-form-title">
-      <h2 id="password-form-title">
-        Restablecer contraseña de {account.username}
-      </h2>
-      <p>
-        Se cerrarán todas las sesiones de esta cuenta. Si es tu cuenta, deberás
-        volver a ingresar.
-      </p>
-      <form onSubmit={submit}>
-        <fieldset disabled={busy} className="admin-fieldset">
-          <div className="admin-form-grid">
-            <label htmlFor="reset-password">
-              Contraseña nueva
-              <input
-                id="reset-password"
-                name="password"
-                type="password"
-                minLength={12}
-                maxLength={256}
-                required
-                autoComplete="new-password"
-                autoFocus
-              />
-            </label>
-            <label htmlFor="reset-confirmation">
-              Repetir contraseña
-              <input
-                id="reset-confirmation"
-                name="confirmation"
-                type="password"
-                minLength={12}
-                maxLength={256}
-                required
-                autoComplete="new-password"
-              />
-            </label>
-          </div>
-          {error && (
-            <p role="alert" className="login-error">
-              {error}
-            </p>
-          )}
-          <div className="admin-actions">
-            <button className="admin-primary" type="submit">
-              {busy ? "Restableciendo…" : "Confirmar nueva contraseña"}
-            </button>
-            <button type="button" onClick={onCancel}>
-              Cancelar
-            </button>
-          </div>
-        </fieldset>
-      </form>
-    </section>
+    <Modal
+      label={`Restablecer contraseña de ${account.username}`}
+      onClose={onCancel}
+      busy={busy}
+    >
+      <section className="admin-editor" aria-labelledby="password-form-title">
+        <h2 id="password-form-title">
+          Restablecer contraseña de {account.username}
+        </h2>
+        <p>
+          Se cerrarán todas las sesiones de esta cuenta. Si es tu cuenta,
+          deberás volver a ingresar.
+        </p>
+        <form onSubmit={submit}>
+          <fieldset disabled={busy} className="admin-fieldset">
+            <div className="admin-form-grid">
+              <label htmlFor="reset-password">
+                Contraseña nueva
+                <input
+                  id="reset-password"
+                  name="password"
+                  type="password"
+                  minLength={12}
+                  maxLength={256}
+                  required
+                  autoComplete="new-password"
+                />
+              </label>
+              <label htmlFor="reset-confirmation">
+                Repetir contraseña
+                <input
+                  id="reset-confirmation"
+                  name="confirmation"
+                  type="password"
+                  minLength={12}
+                  maxLength={256}
+                  required
+                  autoComplete="new-password"
+                />
+              </label>
+            </div>
+            {error && (
+              <p role="alert" className="login-error">
+                {error}
+              </p>
+            )}
+            <div className="admin-actions">
+              <button className="admin-primary" type="submit">
+                {busy ? "Restableciendo…" : "Confirmar nueva contraseña"}
+              </button>
+              <button type="button" onClick={onCancel}>
+                Cancelar
+              </button>
+            </div>
+          </fieldset>
+        </form>
+      </section>
+    </Modal>
   );
 }

@@ -1,0 +1,55 @@
+/* #==========# VENTANAS SOBRE EL LISTADO #==========# */
+.app-modal {
+  box-sizing: border-box;
+  width: min(740px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 24px;
+  border: 1px solid var(--border, #ded5c7);
+  border-radius: 16px;
+  background: var(--surface, #fffdf8);
+  color: inherit;
+  font: inherit;
+  overflow-y: auto;
+  box-shadow: 0 20px 55px rgba(32, 25, 14, 0.25);
+}
+.app-modal::backdrop {
+  background: rgba(32, 25, 14, 0.4);
+}
+.app-modal-wide {
+  width: min(1200px, calc(100% - 32px));
+}
+.app-modal-closebar {
+  display: flex;
+  justify-content: flex-end;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-bottom: 12px;
+  background: var(--surface, #fffdf8);
+}
+.app-modal .suppliers-panel {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.app-modal .admin-actions {
+  flex-wrap: wrap;
+}
+@media (max-width: 650px) {
+  .app-modal {
+    width: calc(100% - 24px);
+    max-height: calc(100dvh - 24px);
+    padding: 16px;
+  }
+}
+
+.app-modal .admin-editor {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.app-modal .client-form-actions {
+  flex-wrap: wrap;
+}

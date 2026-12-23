@@ -1,3 +1,4 @@
+import { Modal } from "../components/Modal";
 // #==========# PROVEEDORES: LISTADO, CONTACTOS Y CUENTA CORRIENTE #==========#
 import { useEffect, useState } from "react";
 import { price, useProductsApi } from "../products/api";
@@ -39,7 +40,6 @@ export function SuppliersPage({
     [info, setInfo] = useState<Supplier | null>(null),
     [accountId, setAccountId] = useState<number | null>(null);
   useEffect(() => {
-    if (accountId !== null) return;
     const abort = new AbortController();
     setLoading(true);
     setError("");
@@ -57,16 +57,7 @@ export function SuppliersPage({
         if (!abort.signal.aborted) setLoading(false);
       });
     return () => abort.abort();
-  }, [request, filters, page, reload, accountId]);
-  if (accountId !== null)
-    return (
-      <SupplierAccount
-        request={request}
-        id={accountId}
-        onBack={() => setAccountId(null)}
-        onChanged={() => setReload((v) => v + 1)}
-      />
-    );
+  }, [request, filters, page, reload]);
   return (
     <section
       className="administration suppliers"
@@ -88,6 +79,20 @@ export function SuppliersPage({
         </button>
       </div>
       {notice && <p role="status">{notice}</p>}
+      {accountId !== null && (
+        <Modal
+          label="Cuenta corriente del proveedor"
+          onClose={() => setAccountId(null)}
+          wide
+        >
+          <SupplierAccount
+            request={request}
+            id={accountId}
+            onBack={() => setAccountId(null)}
+            onChanged={() => setReload((v) => v + 1)}
+          />
+        </Modal>
+      )}
       {form && (
         <SupplierForm
           key={form.supplier?.id ?? "new"}
@@ -244,29 +249,34 @@ export function SuppliersPage({
         </>
       )}
       {info && (
-        <section
-          className="suppliers-panel"
-          aria-label="Información ampliada del proveedor"
+        <Modal
+          label="Información ampliada del proveedor"
+          onClose={() => setInfo(null)}
         >
-          <h2>{info.name}</h2>
-          <dl className="supplier-information">
-            {[
-              ["CUIT", info.cuit],
-              ["Dirección", info.address],
-              ["Teléfono", info.phone],
-              ["Correo", info.email],
-              ["Contacto", info.contact],
-            ].map(([label, value]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{value || "Sin informar"}</dd>
-              </div>
-            ))}
-          </dl>
-          <button type="button" onClick={() => setInfo(null)}>
-            Cerrar información ampliada
-          </button>
-        </section>
+          <section
+            className="suppliers-panel"
+            aria-label="Información ampliada del proveedor"
+          >
+            <h2>{info.name}</h2>
+            <dl className="supplier-information">
+              {[
+                ["CUIT", info.cuit],
+                ["Dirección", info.address],
+                ["Teléfono", info.phone],
+                ["Correo", info.email],
+                ["Contacto", info.contact],
+              ].map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value || "Sin informar"}</dd>
+                </div>
+              ))}
+            </dl>
+            <button type="button" onClick={() => setInfo(null)}>
+              Cerrar información ampliada
+            </button>
+          </section>
+        </Modal>
       )}
     </section>
   );
