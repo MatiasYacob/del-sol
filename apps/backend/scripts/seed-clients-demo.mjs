@@ -1,3 +1,4 @@
+import { mysqlSecurity } from "./mysql-security.mjs";
 // #==========# CLIENTES FICTICIOS PARA DESARROLLO #==========#
 // Ejecutar desde la raíz: node apps/backend/scripts/seed-clients-demo.mjs
 // Requiere compilar el backend. No modifica registros existentes ni el manual.
@@ -17,6 +18,7 @@ if (
 if (process.argv.length > 2) throw new Error("La carga no admite argumentos.");
 
 const pool = mysql.createPool({
+      ...mysqlSecurity(),
   host: process.env.DB_HOST,
   port: Number(process.env.DB_PORT || 3306),
   user: process.env.DB_USER,

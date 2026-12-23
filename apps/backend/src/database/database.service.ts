@@ -1,3 +1,4 @@
+import { mysqlSecurity } from "../../scripts/mysql-security.mjs";
 // #==========# IMPORTACIONES #==========#
 import { Injectable } from "@nestjs/common";
 import type { OnApplicationShutdown } from "@nestjs/common";
@@ -19,6 +20,7 @@ export class DatabaseService implements OnApplicationShutdown {
 
     // El pool abre conexiones cuando hacen falta. No crea ni sincroniza tablas.
     this.pool = createPool({
+      ...mysqlSecurity(config.get<string>("DB_SERVER_PUBLIC_KEY_FILE")),
       host: config.getOrThrow<string>("DB_HOST"),
       port,
       database: config.getOrThrow<string>("DB_NAME"),

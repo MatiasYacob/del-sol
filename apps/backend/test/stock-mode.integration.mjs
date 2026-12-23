@@ -1,3 +1,4 @@
+import { mysqlSecurity } from "../scripts/mysql-security.mjs";
 // #==========# CAMBIO GLOBAL: EJECUTAR SOLO EN UNA BASE AISLADA #==========#
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -22,6 +23,7 @@ test(
   { timeout: 90000 },
   async () => {
     const db = await mysql.createConnection({
+      ...mysqlSecurity(),
       host: process.env.DB_HOST,
       port: Number(process.env.DB_PORT),
       user: process.env.DB_USER,

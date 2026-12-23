@@ -1,3 +1,4 @@
+import { mysqlSecurity } from "../scripts/mysql-security.mjs";
 // #==========# INTEGRACIÓN EN DESARROLLO CON CUENTAS TEMPORALES #==========#
 // No cambia las cuentas existentes. Elimina únicamente los registros de la prueba.
 import test from "node:test";
@@ -17,6 +18,7 @@ test(
   { timeout: 60000 },
   async () => {
     const db = await mysql.createConnection({
+      ...mysqlSecurity(),
       host: process.env.DB_HOST,
       port: Number(process.env.DB_PORT || 3306),
       user: process.env.DB_USER,

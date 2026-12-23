@@ -1,3 +1,4 @@
+import { mysqlSecurity } from "../../backend/scripts/mysql-security.mjs";
 import { suppliersFlow } from "./suppliers.flow.mjs";
 // #==========# RECORRIDO REAL PORTABLE PARA DESARROLLO Y GITHUB ACTIONS #==========#
 import assert from "node:assert/strict";
@@ -29,6 +30,7 @@ await mkdir(output, { recursive: true });
 const prefix = "ui_s_" + randomBytes(4).toString("hex"),
   password = randomBytes(20).toString("hex");
 const db = await mysql.createConnection({
+  ...mysqlSecurity(),
   host: process.env.DB_HOST,
   port: Number(process.env.DB_PORT || 3306),
   user: process.env.DB_USER,

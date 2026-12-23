@@ -1,3 +1,4 @@
+import { mysqlSecurity } from "./mysql-security.mjs";
 // #==========# ASISTENTE LOCAL DE RESTABLECIMIENTO #==========#
 // Requiere acceso local al .env. No publica un endpoint de recuperación.
 import { loadEnvFile } from 'node:process';
@@ -31,6 +32,7 @@ try {
   process.stdout.write('\n');
 
   connection = await mysql.createConnection({
+      ...mysqlSecurity(),
     host: process.env.DB_HOST,
     port: Number(process.env.DB_PORT || 3306),
     user: process.env.DB_USER,

@@ -1,3 +1,4 @@
+import { mysqlSecurity } from "./mysql-security.mjs";
 // #==========# EVENTOS FICTICIOS PARA VISUALIZAR AUDITORÍA #==========#
 // Desde apps/backend: node scripts/seed-audit-demo.mjs
 // Para quitar solo estos eventos: node scripts/seed-audit-demo.mjs --remove
@@ -20,6 +21,7 @@ const owned = `actor_id BETWEEN ? AND ? AND actor_nombre IN (?,?,?)
   AND JSON_UNQUOTE(JSON_EXTRACT(detalle,'$.demo'))=?`;
 const params = [ACTOR_BASE, ACTOR_BASE + 2, ...actors, MARKER];
 const db = await mysql.createConnection({
+      ...mysqlSecurity(),
   host: process.env.DB_HOST,
   port: Number(process.env.DB_PORT || 3306),
   user: process.env.DB_USER,

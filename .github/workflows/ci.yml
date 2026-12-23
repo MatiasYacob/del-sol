@@ -56,6 +56,10 @@ jobs:
         with:
           node-version: 24.13.1
           cache: npm
+      - name: Fijar la clave pública del MySQL temporal
+        run: |
+          docker cp "${{ job.services.mysql.id }}:/var/lib/mysql/public_key.pem" "$RUNNER_TEMP/mysql-public-key.pem"
+          echo "DB_SERVER_PUBLIC_KEY_FILE=$RUNNER_TEMP/mysql-public-key.pem" >> "$GITHUB_ENV"
       - name: Instalar las dependencias fijadas
         run: npm ci
       - name: Comprobar avisos de seguridad altos y críticos

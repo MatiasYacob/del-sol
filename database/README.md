@@ -59,3 +59,7 @@ La migración 011_optional_stock.sql agrega configuracion_stock y operacion_stoc
 ## Proveedores y obligaciones
 
 La migración 012_suppliers.sql crea Proveedor, Cuenta_Con_Proveedor, Factura y Pago_a_Proveedor del modelo, con DECIMAL aprobado; proveedor_estado, Nota_Credito_Proveedor y Aplicacion_Cuenta_Proveedor completan la baja lógica y la imputación de notas/pagos. Una cuenta por proveedor, múltiples facturas, pagos FIFO y excedente de notas a favor. El instalador limpio ya incluye las siete tablas (36 en total): no repetir 012 sobre él. Ver [alcance y operación](../docs/PROVEEDORES.md).
+
+## Clave pública de MySQL
+
+El conector actualizado admite DB_SERVER_PUBLIC_KEY_FILE como ruta a la clave pública conocida del servidor para la autenticación completa sin TLS. Obtenerla por una vía de confianza; el entorno de CI la copia directamente de su contenedor. La configuración local guarda una copia privada de configuración en un archivo .pem ignorado por Git. No habilitar recuperación arbitraria de claves ni subir el .env o claves al repositorio.

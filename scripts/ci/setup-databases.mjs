@@ -1,3 +1,4 @@
+import { mysqlSecurity } from "../../apps/backend/scripts/mysql-security.mjs";
 // #==========# BASES DESECHABLES DEL RUNNER; NUNCA DEL_SOL_DEV #==========#
 import { readFile, mkdir } from "node:fs/promises";
 import mysql from "mysql2/promise";
@@ -24,6 +25,7 @@ if (
   throw Error("Falta la configuración exclusiva de MySQL para CI.");
 }
 const admin = await mysql.createConnection({
+  ...mysqlSecurity(),
   host: process.env.DB_HOST,
   port: Number(process.env.DB_PORT),
   user: "root",

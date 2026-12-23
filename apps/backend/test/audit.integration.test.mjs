@@ -1,3 +1,4 @@
+import { mysqlSecurity } from "../scripts/mysql-security.mjs";
 // #==========# API REAL CON IDENTIDADES TEMPORALES #==========#
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -16,6 +17,7 @@ test(
   { timeout: 60000 },
   async () => {
     const db = await mysql.createConnection({
+      ...mysqlSecurity(),
       host: process.env.DB_HOST,
       port: Number(process.env.DB_PORT || 3306),
       user: process.env.DB_USER,

@@ -1,3 +1,4 @@
+import { mysqlSecurity } from "./mysql-security.mjs";
 // #==========# CATÁLOGO FICTICIO Y STOCK DE PRUEBA EN TRES LOCALES #==========#
 // Desde apps/backend: node scripts/seed-products-demo.mjs
 // La carga es transaccional y no sobrescribe una demo que ya se esté usando.
@@ -150,6 +151,7 @@ const products = [
 ];
 
 const db = await mysql.createConnection({
+      ...mysqlSecurity(),
   host: process.env.DB_HOST,
   port: Number(process.env.DB_PORT || 3306),
   user: process.env.DB_USER,

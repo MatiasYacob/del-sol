@@ -56,3 +56,5 @@ La auditoría de npm depende del registro disponible y puede detectar nuevos avi
 El manual PDF edición 1.6 describe el estado anterior a la automatización de CI; este documento explica la nueva configuración hasta su próxima edición integrada.
 
 El recorrido del navegador también comprueba Proveedores: alta y datos ampliados, factura, pago, nota recibida con reintento, saldo a favor aplicado a facturas nuevas, aplicaciones y baja/reactivación. Las pruebas específicas del backend cubren permisos, concurrencia y reversión financiera.
+
+La conexión MySQL reciente fija la clave pública del servidor. CI obtiene public_key.pem directamente del contenedor creado por el trabajo y comunica su ruta en DB_SERVER_PUBLIC_KEY_FILE. La cuenta de aplicación, los tests y el instalador usan esa clave conocida; no se permite recuperar una clave arbitraria desde la red. La clave y el .env local no se versionan.

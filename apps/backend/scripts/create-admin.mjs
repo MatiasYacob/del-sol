@@ -1,3 +1,4 @@
+import { mysqlSecurity } from "./mysql-security.mjs";
 // #==========# ALTA LOCAL DEL PRIMER ADMINISTRADOR #==========#
 // Ejecutar: npm run create-admin -w @del-sol/backend
 import { loadEnvFile } from 'node:process';
@@ -30,7 +31,8 @@ try {
   validationMessage = validateAdminInput(name, username, password, confirmation);
   if (!surname || surname.length > 50) validationMessage = 'Ingresá un apellido de entre 1 y 50 caracteres.';
   if (validationMessage) throw new Error('INVALID_INPUT');
-  connection = await mysql.createConnection({ host: process.env.DB_HOST, port: Number(process.env.DB_PORT || 3306), user: process.env.DB_USER, password: process.env.DB_PASSWORD, database: process.env.DB_NAME });
+  connection = await mysql.createConnection({
+      ...mysqlSecurity(), host: process.env.DB_HOST, port: Number(process.env.DB_PORT || 3306), user: process.env.DB_USER, password: process.env.DB_PASSWORD, database: process.env.DB_NAME });
   await connection.beginTransaction();
   const [roles] = await connection.execute('SELECT Id FROM Rol WHERE `Descripción` = ?', ['Administrador del sistema']);
   if (!roles.length) throw Object.assign(new Error('MISSING_ROLE'), { code: 'MISSING_ROLE' });
