@@ -177,7 +177,10 @@ try {
   await page.getByRole("button", { name: "Caja", exact: true }).click();
   await page.getByRole("button", { name: "Abrir caja", exact: true }).click();
   await page.getByLabel("Fondo inicial", { exact: true }).fill("1000,00");
-  await page.getByRole("button", { name: "Abrir caja", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Abrir caja", exact: true })
+    .getByRole("button", { name: "Abrir caja", exact: true })
+    .click();
   await page
     .getByRole("dialog")
     .getByRole("status")
@@ -541,7 +544,10 @@ try {
     .click();
   await page.getByRole("button", { name: "Abrir caja", exact: true }).click();
   await page.getByLabel("Fondo inicial", { exact: true }).fill("991,69");
-  await page.getByRole("button", { name: "Abrir caja", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Abrir caja", exact: true })
+    .getByRole("button", { name: "Abrir caja", exact: true })
+    .click();
   await page
     .getByRole("dialog")
     .getByRole("status")
