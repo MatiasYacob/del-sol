@@ -4,7 +4,7 @@ const rows = [
   ["Dependencias y auditoría", "CI_AUDIT_RESULT"],
   ["Tipos", "CI_TYPES_RESULT"],
   ["Compilación", "CI_BUILD_RESULT"],
-  ["33 pruebas generales", "CI_BACKEND_RESULT"],
+  ["Pruebas generales", "CI_BACKEND_RESULT"],
   ["Stock opcional en base aislada", "CI_STOCK_RESULT"],
   ["Navegador Chromium", "CI_BROWSER_RESULT"],
 ];

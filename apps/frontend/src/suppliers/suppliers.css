@@ -1,0 +1,62 @@
+/* #==========# PROVEEDORES CON LA PALETA Y CONTROLES DEL SISTEMA #==========# */
+.suppliers-panel {
+  margin: 24px 0;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface, #fffdf8);
+  min-width: 0;
+}
+.suppliers-panel textarea {
+  width: 100%;
+  min-height: 90px;
+  resize: vertical;
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+}
+.suppliers-panel fieldset {
+  min-width: 0;
+}
+.supplier-overdue {
+  color: #a82824;
+  font-weight: 700;
+}
+.suppliers-status-action {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.supplier-information {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.supplier-information dt {
+  font-weight: 700;
+}
+.supplier-information dd {
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+.suppliers .admin-actions,
+.suppliers-account .admin-actions {
+  flex-wrap: wrap;
+}
+.suppliers-panel input,
+.suppliers-panel select,
+.suppliers-panel textarea {
+  max-width: 100%;
+}
+@media (max-width: 650px) {
+  .supplier-information {
+    grid-template-columns: 1fr;
+  }
+  .suppliers-panel {
+    padding: 14px;
+  }
+  .suppliers-account .admin-pagination {
+    flex-wrap: wrap;
+  }
+}

@@ -2,11 +2,11 @@
 
 ## Instalación nueva en una base vacía
 
-Para un servidor de pruebas nuevo, ejecutar `setup-fresh-development.sql` desde Workbench con una cuenta administradora. Crea del_sol_dev y directamente las 29 tablas vigentes (identidad, sesiones, auditoría, catálogo, clientes, ventas y caja), con los tres roles iniciales. No crea usuarios ni empleados y rechaza una base que ya contenga tablas.
+Para un servidor de pruebas nuevo, ejecutar `setup-fresh-development.sql` desde Workbench con una cuenta administradora. Crea del_sol_dev y directamente las 36 tablas vigentes (identidad, sesiones, auditoría, catálogo, clientes, ventas y caja), con los tres roles iniciales. No crea usuarios ni empleados y rechaza una base que ya contenga tablas.
 
 En una base existente con identidad instalada, aplicar una sola vez `migrations/005_audit.sql` con una conexión administradora antes de usar auditoría. Agrega únicamente auditoria_eventos. Si el instalador limpio actual ya la creó, no repetir 005. La cuenta limitada del .env no necesita permiso CREATE. Detalles en [AUDITORIA.md](../docs/AUDITORIA.md).
 
-Este camino sustituye las migraciones 001 a 011 para instalaciones nuevas. No ejecutar esa secuencia después del script limpio. Las bases anteriores siguen necesitando evaluar sus migraciones individualmente. El DDL no es atómico: ante un fallo parcial revisar el estado antes de reintentar.
+Este camino sustituye las migraciones 001 a 012 para instalaciones nuevas. No ejecutar esa secuencia después del script limpio. Las bases anteriores siguen necesitando evaluar sus migraciones individualmente. El DDL no es atómico: ante un fallo parcial revisar el estado antes de reintentar.
 
 Después preparar un usuario MySQL con permisos de datos sobre del_sol_dev, guardar sus credenciales en apps/backend/.env y verificar /api/health/database. Crear el administrador de la aplicación con `npm run create-admin` desde apps/backend. La cuenta MySQL y la cuenta del sistema son distintas.
 
@@ -55,3 +55,7 @@ Saldo, pagos y precios usan DECIMAL(22,2); los servicios calculan en centavos Bi
 ## Control de stock opcional
 
 La migración 011_optional_stock.sql agrega configuracion_stock y operacion_stock, con control activado inicialmente y referencias técnicas a ventas. El instalador limpio ya incluye ambas (29 tablas). Permite al Administrador desactivar globalmente la validación y actualización de existencias sin alterar cobros ni cuentas. No repetir 011 si ya fue aplicada. Ver [operación y pruebas aisladas](../docs/CONTROL-STOCK.md).
+
+## Proveedores y obligaciones
+
+La migración 012_suppliers.sql crea Proveedor, Cuenta_Con_Proveedor, Factura y Pago_a_Proveedor del modelo, con DECIMAL aprobado; proveedor_estado, Nota_Credito_Proveedor y Aplicacion_Cuenta_Proveedor completan la baja lógica y la imputación de notas/pagos. Una cuenta por proveedor, múltiples facturas, pagos FIFO y excedente de notas a favor. El instalador limpio ya incluye las siete tablas (36 en total): no repetir 012 sobre él. Ver [alcance y operación](../docs/PROVEEDORES.md).

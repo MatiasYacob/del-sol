@@ -51,6 +51,10 @@ const ACTIONS: Record<string, string> = {
   egreso: "Egreso de stock",
 };
 const MODULES: Record<string, string> = {
+  proveedores: "Proveedores",
+  facturas_proveedores: "Facturas de proveedores",
+  pagos_proveedores: "Pagos a proveedores",
+  notas_credito_proveedores: "Notas de crédito de proveedores",
   usuarios: "Usuarios",
   empleados: "Empleados",
   productos: "Productos",

@@ -23,7 +23,7 @@ Para ejecutarlo manualmente: Actions → Verificaciones Del Sol → Run workflow
 | Tipos | npm run typecheck | Comprobar contratos TypeScript de frontend y backend |
 | Compilar | npm run build | Generar ambos proyectos y comprobar su construcción |
 | Preparar MySQL | node scripts/ci/setup-databases.mjs | Instalar el esquema real y un usuario con permisos de datos |
-| Backend | npm run test:ci -w @del-sol/backend | Ejecutar las 33 pruebas generales y generar backend.xml |
+| Backend | npm run test:ci -w @del-sol/backend | Ejecutar la suite general y generar backend.xml |
 | Stock opcional | npm run test:stock-mode:ci -w @del-sol/backend | Probar el cambio global en otra base y generar stock-mode.xml |
 | Chromium | npx playwright install --with-deps chromium | Instalar el navegador y bibliotecas que requiere Linux |
 | Pantallas | npm run test:e2e -w @del-sol/frontend | Recorrer ventas, remitos, devoluciones, caja, Administración y vista móvil |
@@ -37,7 +37,7 @@ Se crean tres bases dentro del contenedor de MySQL de ese trabajo:
 - del_sol_stock_test_000000000001: prueba que cambia globalmente el control de stock.
 - del_sol_ci_browser: recorrido del navegador.
 
-Se instala el mismo SQL de instalación limpia, adaptando únicamente los nombres de destino. Se comprueban las 29 tablas. La cuenta de aplicación tiene SELECT, INSERT, UPDATE y DELETE; la cuenta administradora se utiliza solo en la preparación. Las contraseñas del YAML son ficticias y exclusivas del servicio temporal: no corresponden al MySQL del usuario ni a producción. El contenedor se descarta al terminar el trabajo.
+Se instala el mismo SQL de instalación limpia, adaptando únicamente los nombres de destino. Se comprueban las 36 tablas. La cuenta de aplicación tiene SELECT, INSERT, UPDATE y DELETE; la cuenta administradora se utiliza solo en la preparación. Las contraseñas del YAML son ficticias y exclusivas del servicio temporal: no corresponden al MySQL del usuario ni a producción. El contenedor se descarta al terminar el trabajo.
 
 Las pruebas reciben configuración mediante variables de entorno. test-env.mjs conserva la posibilidad de leer el .env local para el desarrollo, pero no exige ese archivo en GitHub ni reemplaza variables ya definidas. No se sube ningún .env al repositorio.
 
@@ -54,3 +54,5 @@ Las acciones están fijadas por SHA. El token del trabajo tiene solo contents:re
 La auditoría de npm depende del registro disponible y puede detectar nuevos avisos con el tiempo. Al preparar esta entrega se corrigieron Vite a 8.3.7 y cross-spawn a 7.1.2; no se ejecutó un arreglo forzado de todas las dependencias. Playwright está fijado a 1.66.1 en el lockfile.
 
 El manual PDF edición 1.6 describe el estado anterior a la automatización de CI; este documento explica la nueva configuración hasta su próxima edición integrada.
+
+El recorrido del navegador también comprueba Proveedores: alta y datos ampliados, factura, pago, nota recibida con reintento, saldo a favor aplicado a facturas nuevas, aplicaciones y baja/reactivación. Las pruebas específicas del backend cubren permisos, concurrencia y reversión financiera.

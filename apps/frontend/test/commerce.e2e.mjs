@@ -1,3 +1,4 @@
+import { suppliersFlow } from "./suppliers.flow.mjs";
 // #==========# RECORRIDO REAL PORTABLE PARA DESARROLLO Y GITHUB ACTIONS #==========#
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -420,14 +421,12 @@ try {
   await page
     .getByRole("button", { name: "Aplicar filtros", exact: true })
     .click();
-  const row = page
-    .getByRole("row")
-    .filter({
-      has: page.getByRole("button", {
-        name: `Devolver venta ${retail.id}`,
-        exact: true,
-      }),
-    });
+  const row = page.getByRole("row").filter({
+    has: page.getByRole("button", {
+      name: `Devolver venta ${retail.id}`,
+      exact: true,
+    }),
+  });
   await row
     .getByRole("button", { name: "Imprimir remito", exact: true })
     .click();
@@ -677,6 +676,7 @@ try {
     path: output + "/ventas-minoristas-desktop.png",
     fullPage: true,
   });
+  await suppliersFlow({ page, db, output });
   assert.deepEqual(errors, []);
   console.log(
     "UI remito digital minorista OK: número propio, búsqueda, impresión/PDF y devolución por número MIN; validaciones explicadas sin enviar ventas inválidas y comprobante disponible al guardar; edición de filas, teclado, precio protegido, validaciones y duplicados; apertura, minorista con descuento y cobro dividido, reintentos sin duplicados, PDF, devolución, cierre inmutable, mayorista con cobro FIFO y móvil.",

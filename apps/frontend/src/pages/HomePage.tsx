@@ -1,3 +1,4 @@
+import { SuppliersPage } from "../suppliers/SuppliersPage";
 import { StockSettingsPage } from "../settings/StockSettingsPage";
 import { useProductsApi } from "../products/api";
 // #==========# IMPORTACIONES #==========#
@@ -17,11 +18,13 @@ function Sidebar({
   onSelect,
   isAdmin,
   canProducts,
+  canSuppliers,
 }: {
   selected: HomeOption | null;
   onSelect: (option: HomeOption | null) => void;
   isAdmin: boolean;
   canProducts: boolean;
+  canSuppliers: boolean;
 }) {
   const [openGroup, setOpenGroup] = useState<string | null>("Operaciones");
 
@@ -80,6 +83,7 @@ function Sidebar({
                   .filter(
                     (option) =>
                       option.group === group &&
+                      (option.id !== "proveedores" || canSuppliers) &&
                       (![
                         "usuarios",
                         "auditoria",
@@ -127,6 +131,9 @@ export function HomePage({
 }) {
   const [selected, setSelected] = useState<HomeOption | null>(null);
   const request = useProductsApi(csrfToken, onUnauthorized);
+  const canSuppliers = roles.some((role) =>
+    ["administrador_sistema", "administrativo_general"].includes(role),
+  );
   const isAdmin = roles.includes("administrador_sistema");
   const canProducts = roles.some((role) =>
     [
@@ -143,6 +150,7 @@ export function HomePage({
         onSelect={setSelected}
         isAdmin={isAdmin}
         canProducts={canProducts}
+        canSuppliers={canSuppliers}
       />
       <div className="workspace">
         <header className="workspace-header">
@@ -188,6 +196,11 @@ export function HomePage({
               onUnauthorized={onUnauthorized}
               currentUserId={currentUserId}
             />
+          ) : selected?.id === "proveedores" && canSuppliers ? (
+            <SuppliersPage
+              csrfToken={csrfToken}
+              onUnauthorized={onUnauthorized}
+            />
           ) : selected?.id === "clientes" && canProducts ? (
             <ClientsPage
               csrfToken={csrfToken}
@@ -213,6 +226,7 @@ export function HomePage({
             "usuarios",
             "auditoria",
             "productos",
+            "proveedores",
             "clientes",
             "ventas",
             "caja",

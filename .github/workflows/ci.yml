@@ -71,7 +71,7 @@ jobs:
         run: node scripts/ci/setup-databases.mjs
         env:
           CI_MYSQL_ROOT_PASSWORD: ci-only-root-password
-      - name: Ejecutar las 33 pruebas generales
+      - name: Ejecutar las pruebas generales
         id: backend
         run: npm run test:ci -w @del-sol/backend
       # Este test cambia el modo global; por eso usa otra base y corre después.
@@ -83,7 +83,7 @@ jobs:
           STOCK_MODE_TEST_DATABASE: del_sol_stock_test_000000000001
       - name: Instalar Chromium y sus dependencias de Linux
         run: npx playwright install --with-deps chromium
-      - name: Probar ventas, remitos, caja y Administración en navegador
+      - name: Probar ventas, proveedores y Administración en navegador
         id: browser
         run: npm run test:e2e -w @del-sol/frontend
         timeout-minutes: 5
