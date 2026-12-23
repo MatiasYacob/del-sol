@@ -175,9 +175,11 @@ try {
   );
 
   await page.getByRole("button", { name: "Caja", exact: true }).click();
+  await page.getByRole("button", { name: "Abrir caja", exact: true }).click();
   await page.getByLabel("Fondo inicial", { exact: true }).fill("1000,00");
   await page.getByRole("button", { name: "Abrir caja", exact: true }).click();
   await page
+    .getByRole("dialog")
     .getByRole("status")
     .filter({ hasText: /Caja .* abierta/ })
     .waitFor();
@@ -186,6 +188,13 @@ try {
       await page.request.get(origin + "/api/caja/propias?state=open")
     ).json()
   ).items[0];
+  await page
+    .getByRole("dialog", {
+      name: `Detalle de caja ${fixtureTill.id}`,
+      exact: true,
+    })
+    .getByRole("button", { name: "Cerrar ventana", exact: true })
+    .click();
   await page.getByRole("button", { name: "Ventas", exact: true }).click();
   await page
     .getByRole("button", { name: "Nueva venta minorista", exact: true })
@@ -509,11 +518,13 @@ try {
   await page
     .getByRole("button", { name: `Ver caja ${fixtureTill.id}`, exact: true })
     .click();
+  await page.getByRole("button", { name: "Cerrar caja", exact: true }).click();
   await page.getByLabel("Efectivo contado", { exact: true }).fill("991,69");
   await page
     .getByRole("button", { name: "Confirmar cierre de caja", exact: true })
     .click();
   await page
+    .getByRole("dialog")
     .getByRole("status")
     .filter({ hasText: /cerrada.*conservado/ })
     .waitFor();
@@ -521,9 +532,18 @@ try {
     await page.request.get(origin + `/api/caja/${fixtureTill.id}`)
   ).json();
   assert.equal(closed.difference, "0.00");
+  await page
+    .getByRole("dialog", {
+      name: `Detalle de caja ${fixtureTill.id}`,
+      exact: true,
+    })
+    .getByRole("button", { name: "Cerrar ventana", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Abrir caja", exact: true }).click();
   await page.getByLabel("Fondo inicial", { exact: true }).fill("991,69");
   await page.getByRole("button", { name: "Abrir caja", exact: true }).click();
   await page
+    .getByRole("dialog")
     .getByRole("status")
     .filter({ hasText: /Caja .* abierta/ })
     .waitFor();
@@ -532,6 +552,13 @@ try {
       await page.request.get(origin + "/api/caja/propias?state=open")
     ).json()
   ).items[0];
+  await page
+    .getByRole("dialog", {
+      name: `Detalle de caja ${nextTill.id}`,
+      exact: true,
+    })
+    .getByRole("button", { name: "Cerrar ventana", exact: true })
+    .click();
   await page.getByRole("button", { name: "Ventas", exact: true }).click();
   await page
     .getByRole("button", { name: "Nueva venta mayorista", exact: true })

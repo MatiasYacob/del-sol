@@ -73,6 +73,10 @@ export async function suppliersFlow({ page, db, output }) {
         .getByRole("status")
         .filter({ hasText: "Factura registrada." })
         .waitFor();
+      await page
+        .getByRole("dialog", { name: "Registrar factura", exact: true })
+        .getByRole("button", { name: "Cerrar formulario", exact: true })
+        .click();
     }
     await invoice("UI-F1", "100,00");
     await page.waitForFunction(() =>
@@ -93,6 +97,10 @@ export async function suppliersFlow({ page, db, output }) {
       .getByRole("status")
       .filter({ hasText: "Pago registrado." })
       .waitFor();
+    await page
+      .getByRole("dialog", { name: "Registrar pago", exact: true })
+      .getByRole("button", { name: "Cerrar formulario", exact: true })
+      .click();
     await page.waitForFunction(
       () =>
         document.querySelector(".sales-summary dd")?.textContent === "$ 60,00",
@@ -136,6 +144,10 @@ export async function suppliersFlow({ page, db, output }) {
       .getByRole("status")
       .filter({ hasText: "Nota de crédito registrada." })
       .waitFor();
+    await page
+      .getByRole("dialog", { name: "Registrar nota de crédito", exact: true })
+      .getByRole("button", { name: "Cerrar formulario", exact: true })
+      .click();
     await page.waitForFunction(
       () =>
         document.querySelectorAll(".sales-summary dd")[1]?.textContent ===
