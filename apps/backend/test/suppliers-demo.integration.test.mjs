@@ -9,6 +9,7 @@ import { seedSuppliersDemo } from "../scripts/seed-suppliers-demo.mjs";
 import { SuppliersRepository } from "../dist/suppliers/suppliers.repository.js";
 import {
   supplierFinancial,
+  supplierInput,
   supplierToday,
 } from "../dist/suppliers/suppliers.validation.js";
 import "./test-env.mjs";
@@ -103,7 +104,19 @@ test(
           "payment",
         ),
       );
+      const renamed = prefix + "Editado";
+      await repository.save(
+        actor,
+        supplierInput({
+          name: renamed,
+          address: "DEMO cambio del usuario",
+          contact: "Contacto cambiado",
+        }),
+        first[0].id,
+      );
       const third = await seedSuppliersDemo(pool, actor, { prefix });
+      assert.equal(third[0].id, first[0].id);
+      assert.equal(third[0].name, renamed);
       assert.equal(third[0].debt, "177000.00");
       assert.equal(third[0].overdue, "99000.00");
       assert.deepEqual(await counts(), [9, 7, 6]);

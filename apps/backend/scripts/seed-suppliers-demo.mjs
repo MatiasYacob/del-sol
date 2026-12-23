@@ -89,10 +89,16 @@ export async function seedSuppliersDemo(
           "Los nombres de esta carga deben ser DEMO y respetar CHAR(50).",
         );
       const email = `proveedor-demo-${index + 1}@demo.invalid`;
-      const [existing] = await lock.execute(
-        "SELECT Id FROM Proveedor WHERE Razon_Social=?",
-        [name],
+      // La auditoría conserva la identidad DEMO aunque el usuario edite el contacto.
+      const [owned] = await lock.execute(
+        "SELECT p.Id FROM Proveedor p JOIN auditoria_eventos a ON a.registro_id=p.Id WHERE a.modulo='proveedores' AND a.accion='crear' AND JSON_UNQUOTE(JSON_EXTRACT(a.detalle,'$.after.name'))=? AND JSON_UNQUOTE(JSON_EXTRACT(a.detalle,'$.after.contact'))=? AND JSON_UNQUOTE(JSON_EXTRACT(a.detalle,'$.after.email'))=?",
+        [name, MARKER, email],
       );
+      const [existing] = owned.length
+        ? [owned]
+        : await lock.execute("SELECT Id FROM Proveedor WHERE Razon_Social=?", [
+            name,
+          ]);
       if (existing.length > 1)
         throw Error(
           "Hay más de un proveedor con el nombre DEMO esperado; no se modificó ninguno.",
