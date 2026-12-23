@@ -412,7 +412,7 @@ export class SuppliersRepository {
   }
   private historySql() {
     return `SELECT f.Id AS id,'invoice' AS kind,f.Numero AS number,f.Monto AS amount,DATE_FORMAT(f.\`Fecha_emisión\`,'%Y-%m-%d') AS date,DATE_FORMAT(f.Fecha_Vencimiento,'%Y-%m-%d') AS dueDate,${PENDING} AS pending,NULL AS method,NULL AS reason,NULL AS invoiceId FROM Factura f WHERE f.Id_Proveedor=?
- UNION ALL SELECT p.Id,'payment',CAST(p.Nro_Recibo AS CHAR),p.Monto,DATE_FORMAT(p.Fecha,'%Y-%m-%d'),NULL,0.00,p.Tipo_Pago,NULL,NULL FROM Pago_a_Proveedor p WHERE p.Id_Proveedor=?
+ UNION ALL SELECT p.Id,'payment',CAST(p.Nro_Recibo AS CHAR CHARACTER SET utf8mb4) COLLATE utf8mb4_unicode_ci,p.Monto,DATE_FORMAT(p.Fecha,'%Y-%m-%d'),NULL,0.00,p.Tipo_Pago,NULL,NULL FROM Pago_a_Proveedor p WHERE p.Id_Proveedor=?
  UNION ALL SELECT n.Id,'credit',n.Numero,n.Monto,DATE_FORMAT(n.Fecha,'%Y-%m-%d'),NULL,n.Monto-COALESCE((SELECT SUM(ap.Monto) FROM Aplicacion_Cuenta_Proveedor ap WHERE ap.Id_Nota_Credito_Proveedor=n.Id),0.00),NULL,n.Motivo,n.Id_Factura_Origen FROM Nota_Credito_Proveedor n WHERE n.Id_Proveedor=?`;
   }
   async history(id: number, q: ReturnType<typeof supplierQuery>) {
