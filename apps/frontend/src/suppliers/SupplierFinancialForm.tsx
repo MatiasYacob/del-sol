@@ -185,6 +185,7 @@ export function SupplierFinancialForm({
               <label>
                 Medio de pago
                 <select
+                  aria-label="Medio de pago"
                   value={method}
                   onChange={(e) => setMethod(e.target.value)}
                 >
@@ -214,6 +215,7 @@ export function SupplierFinancialForm({
                 <label>
                   Factura relacionada
                   <select
+                    aria-label="Factura relacionada"
                     disabled={invoiceLoading}
                     value={invoiceId}
                     onChange={(e) => {

@@ -124,6 +124,7 @@ export function SuppliersPage({
         <label>
           Estado del proveedor
           <select
+            aria-label="Estado del proveedor"
             value={draft.active}
             onChange={(e) =>
               setDraft((v) => ({ ...v, active: e.target.value }))
@@ -137,6 +138,7 @@ export function SuppliersPage({
         <label>
           Situación de cuenta
           <select
+            aria-label="Situación de cuenta"
             value={draft.debt}
             onChange={(e) => setDraft((v) => ({ ...v, debt: e.target.value }))}
           >

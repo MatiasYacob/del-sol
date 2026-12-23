@@ -190,6 +190,7 @@ export function SupplierAccount({
         <label>
           Tipo de movimiento
           <select
+            aria-label="Tipo de movimiento"
             value={draft.kind}
             onChange={(e) => setDraft((v) => ({ ...v, kind: e.target.value }))}
           >
