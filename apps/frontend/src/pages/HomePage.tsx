@@ -1,3 +1,4 @@
+import { PurchasesPage } from "../purchases/PurchasesPage";
 import { SuppliersPage } from "../suppliers/SuppliersPage";
 import { StockSettingsPage } from "../settings/StockSettingsPage";
 import { useProductsApi } from "../products/api";
@@ -83,7 +84,8 @@ function Sidebar({
                   .filter(
                     (option) =>
                       option.group === group &&
-                      (option.id !== "proveedores" || canSuppliers) &&
+                      (!["proveedores", "compras"].includes(option.id) ||
+                        canSuppliers) &&
                       (![
                         "usuarios",
                         "auditoria",
@@ -196,6 +198,11 @@ export function HomePage({
               onUnauthorized={onUnauthorized}
               currentUserId={currentUserId}
             />
+          ) : selected?.id === "compras" && canSuppliers ? (
+            <PurchasesPage
+              csrfToken={csrfToken}
+              onUnauthorized={onUnauthorized}
+            />
           ) : selected?.id === "proveedores" && canSuppliers ? (
             <SuppliersPage
               csrfToken={csrfToken}
@@ -227,6 +234,7 @@ export function HomePage({
             "auditoria",
             "productos",
             "proveedores",
+            "compras",
             "clientes",
             "ventas",
             "caja",

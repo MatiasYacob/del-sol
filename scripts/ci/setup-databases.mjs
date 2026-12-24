@@ -50,9 +50,9 @@ try {
       "SELECT COUNT(*) AS total FROM information_schema.tables WHERE table_schema=?",
       [name],
     );
-    if (tables[0].total !== 36)
-      throw Error("El esquema de CI no coincide con las 36 tablas esperadas.");
-    console.log(`Esquema instalado: ${name} (36 tablas).`);
+    if (tables[0].total !== 41)
+      throw Error("El esquema de CI no coincide con las 41 tablas esperadas.");
+    console.log(`Esquema instalado: ${name} (41 tablas).`);
   }
   await admin.query("CREATE USER ?@'%' IDENTIFIED BY ?", [
     user,

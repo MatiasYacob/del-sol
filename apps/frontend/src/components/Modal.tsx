@@ -3,6 +3,9 @@ import { useLayoutEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import "./modal.css";
+// Varias ventanas pueden desmontarse juntas al confirmar o cambiar de módulo.
+let openModals = 0;
+let originalOverflow = "";
 export function Modal({
   label,
   children,
@@ -25,13 +28,15 @@ export function Modal({
     if (!element) return;
     if (opener.current === undefined)
       opener.current = document.activeElement as HTMLElement | null;
-    const previousOverflow = document.body.style.overflow;
+    if (openModals === 0) originalOverflow = document.body.style.overflow;
+    openModals += 1;
     if (!element.open) element.showModal();
     document.body.style.overflow = "hidden";
     element.querySelector<HTMLElement>("input, select, textarea")?.focus();
     return () => {
       element.close();
-      document.body.style.overflow = previousOverflow;
+      openModals -= 1;
+      if (openModals === 0) document.body.style.overflow = originalOverflow;
       if (opener.current?.isConnected)
         opener.current.focus({ preventScroll: true });
     };

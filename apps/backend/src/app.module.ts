@@ -1,3 +1,4 @@
+import { PurchasesModule } from "./purchases/purchases.module.js";
 import { SuppliersModule } from "./suppliers/suppliers.module.js";
 // #==========# IMPORTACIONES #==========#
 import { Module } from "@nestjs/common";
@@ -29,6 +30,7 @@ import { SalesModule } from "./sales/sales.module.js";
     ClientsModule,
     SalesModule,
     SuppliersModule,
+    PurchasesModule,
     SettingsModule,
   ],
 })

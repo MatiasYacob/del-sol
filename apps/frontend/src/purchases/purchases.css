@@ -1,0 +1,15 @@
+/* #==========# COMPRAS LEGIBLES Y FORMULARIOS EN VENTANAS #==========# */
+.purchases .admin-actions {
+  flex-wrap: wrap;
+}
+.app-modal .products-table input {
+  width: 100%;
+  min-width: 95px;
+  max-width: 150px;
+}
+.app-modal .client-zone-picker button {
+  margin: 10px 0;
+}
+.app-modal .admin-pagination {
+  flex-wrap: wrap;
+}
