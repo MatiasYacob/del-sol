@@ -2,11 +2,11 @@
 
 Arquitectura por capas, tecnologías y procedimientos de mantenimiento
 
-Edición 1.6 · Stock opcional y comprobantes · 19 de diciembre de 2026
+Edición 1.7 · Ventanas de operación y consulta · 23 de diciembre de 2026
 
-Este manual permite comprender, mantener y continuar el sistema de gestión de Distribuidora Del Sol. Describe autenticación, administración de usuarios y empleados, conexión MySQL, interfaz y relación con los modelos académicos de 2026. Explica las decisiones tomadas y establece los límites que deben respetarse al incorporar operaciones comerciales. La edición 1.6 integra identidad, auditoría, productos, clientes, cuentas corrientes, ventas, devoluciones y caja en un único manual.
+Este manual permite comprender, mantener y continuar el sistema de gestión de Distribuidora Del Sol. Describe autenticación, administración de usuarios y empleados, conexión MySQL, interfaz y relación con los modelos académicos de 2026. Explica las decisiones tomadas y establece los límites que deben respetarse al incorporar operaciones comerciales. La edición 1.7 integra las ventanas de operación y consulta de identidad, auditoría, catálogo, clientes, proveedores, cuentas corrientes, caja y remitos. El capítulo 24 explica su uso y su implementación compartida.
 
-El sistema está en desarrollo. Están implementados el login, las sesiones, el menú y la gestión de usuarios, empleados y roles y la consulta de auditoría administrativa. El catálogo, las marcas y el stock manual por local están implementados. Clientes, cuentas corrientes, ventas minoristas y mayoristas, remitos, devoluciones y caja están implementados. Compras, proveedores, presupuestos y el asistente siguen pendientes. El manual cubre el alcance identificado distinguiendo funciones existentes y futuras; no es una certificación de una aplicación comercial terminada.
+El sistema está en desarrollo. Están implementados el login, las sesiones, el menú y la gestión de usuarios, empleados y roles y la consulta de auditoría administrativa. El catálogo, las marcas y el stock manual por local están implementados. Clientes, cuentas corrientes, ventas minoristas y mayoristas, remitos, devoluciones y caja están implementados. Proveedores dispone de su cuenta corriente; compras y recepción de mercadería, presupuestos y el asistente siguen pendientes. El manual cubre el alcance identificado distinguiendo funciones existentes y futuras; no es una certificación de una aplicación comercial terminada.
 
 Lectores previstos: integrantes del proyecto, docentes, desarrolladores que se incorporen y responsables de mantenimiento. Las ventas y devoluciones utilizan las transacciones de stock; las futuras compras deberán mantener esa integridad.
 
@@ -30,7 +30,7 @@ La aprobación del informe académico no acredita una aplicación terminada ni d
 | --- | --- | --- |
 | Frontend | React, login, menú y formularios de identidad | Clientes, ventas, devoluciones y caja disponibles; compras pendientes |
 | Backend | NestJS, salud, autenticación, usuarios, empleados y roles | Transacciones comerciales y permisos disponibles; compras pendientes |
-| Datos | Identidad original, catálogo/stock, sesiones y auditoría técnica | 29 tablas vigentes; compras pendientes |
+| Datos | Identidad original, catálogo/stock, sesiones y auditoría técnica | 36 tablas vigentes tras la migración 012 de proveedores; compras pendientes |
 | Seguridad | Hash, cookie, CSRF, expiración y rol administrador | Roles comerciales y restricciones por caja propia implementados |
 | Documentación | Swagger, SQL y archivos Markdown | Este manual amplía la explicación por capas |
 | Operación | Desarrollo local previsto | Sin despliegue productivo documentado |
@@ -451,7 +451,7 @@ Se envía un JSON con username y password. El token de sesión no se almacena en
 
 ### 5.3 Menú y área de trabajo
 
-HomePage contiene un Sidebar con Inicio y los grupos Operaciones y Administración. Solo se despliega un grupo a la vez. home-options.ts define las opciones; Usuarios y permisos abre el módulo funcional de identidad y solo se muestra a administradores. Las demás opciones comerciales mantienen sus vistas de preparación. La selección permanece en memoria y no utiliza un router de URLs.
+HomePage contiene un Sidebar con Inicio y los grupos Operaciones y Administración. Solo se despliega un grupo a la vez. home-options.ts define las opciones; Usuarios y permisos abre el módulo funcional de identidad y solo se muestra a administradores. Productos y stock, clientes, proveedores, ventas y caja abren sus módulos implementados; las opciones todavía pendientes conservan sus vistas de preparación. La selección permanece en memoria y no utiliza un router de URLs.
 
 Los botones conservan buen tamaño y la selección activa utiliza ámbar. La paleta centraliza fondo crema, superficies marfil, texto carbón, bordes arena y acento ámbar en variables CSS. En pantallas estrechas el menú deja su posición lateral y se presenta sobre el contenido.
 
@@ -460,6 +460,10 @@ Los botones conservan buen tamaño y la selección activa utiliza ámbar. La pal
 La aplicación escucha pointerdown, keydown y scroll. Solo eventos confiables y con documento visible pueden disparar una actualización; se limita el envío a una vez por minuto y se evita una segunda actualización simultánea. GET /me se consulta cada 30 segundos y al recuperar foco, sin renovar la actividad del servidor.
 
 La interfaz usa marcas de tiempo para anticipar el vencimiento, pero la decisión autoritativa pertenece al backend con los datos MySQL. Un reloj incorrecto puede afectar la presentación, no eludir los límites del servidor. GET /me también actualiza los datos del usuario en memoria si cambian; los límites siguen duplicados en frontend y backend y deben revisarse juntos al modificarlos.
+
+### 5.5 Ventanas compartidas para operar y consultar
+
+Los formularios breves y los detalles se presentan en ventanas sobre el listado. El componente común es `apps/frontend/src/components/Modal.tsx`, con estilos en `modal.css`. La cuenta corriente puede permanecer abierta mientras se consulta o registra un movimiento en una segunda ventana. El capítulo 24 detalla cobertura, teclado, impresión, errores y ejemplos de código.
 
 ## 6 Capa HTTP y contrato de la API
 
@@ -905,6 +909,10 @@ Se comprueban permisos en listado y detalle, caché, filtros combinados, SQL com
 
 La API es de solo lectura; esto no vuelve el historial inalterable frente a un administrador de MySQL o quien tenga acceso a las credenciales de escritura. Aún no se implementaron firma de eventos, exportación, limpieza automática, política de retención ni respaldo del historial. La tabla debe incorporarse al futuro módulo de backups. Los logs técnicos del servidor siguen siendo un mecanismo separado.
 
+### 13.12 Ventanas de administración y auditoría
+
+Nuevo usuario, Editar usuario, Nuevo empleado, Editar empleado y Restablecer contraseña se presentan en ventanas. Cada formulario conserva su estado de envío, su validación y sus mensajes de error. El detalle de Auditoría también se abre en una ventana amplia, con las columnas Antes y Después y los filtros del listado conservados. Ver 24.2 y 24.6.
+
 ## 14 Productos marcas y stock por local
 
 
@@ -1043,6 +1051,10 @@ Además de las 33 pruebas generales, stock-mode.integration.mjs verifica el camb
 
 El comando npm run test:stock-mode -w @del-sol/backend exige DB_NAME con el prefijo del_sol_stock_test_ y doce dígitos hexadecimales, y STOCK_MODE_TEST_DATABASE coincidente. La base debe tener el esquema instalado; después de la prueba se descarta exclusivamente esa base aislada. El recorrido de navegador verifica la opción administrativa, el estado limitado a esa sección y los botones finales Ver remito de ambas modalidades.
 
+### 14.14 Ventanas del catálogo y del stock
+
+Nuevo producto, Editar producto, Nueva marca, Editar marca, Registrar movimiento y Editar mínimo utilizan la misma ventana compartida. El local del movimiento y el mínimo actual siguen proviniendo del registro elegido. El cambio de presentación no altera existencias ni precios por sí solo. Ver 24.2 y 24.5.
+
 ## 15 Clientes zonas y cuentas corrientes
 
 ### 15.1 Modelo original y ajustes aprobados
@@ -1095,6 +1107,10 @@ Las rutas /clientes, /zonas y /subzonas ofrecen listados y operaciones autorizad
 Los scripts seed-clients-demo.mjs y seed-mixed-balance-demo.mjs son cargas de desarrollo identificadas como DEMO, con protección de base de pruebas e idempotencia. Permiten probar zonas, subzonas, clientes, deuda antigua y deuda nueva. No son migraciones ni deben ejecutarse en producción. No volver a cargar datos para resolver un error de conexión.
 
 Las pruebas verifican FIFO, pago parcial, límite exacto de treinta días, agrupación del próximo vencimiento, filtro antes de paginar, correcciones, versiones, anulaciones, stock, permisos y rollback. Los saldos de los ejemplos son ilustrativos; los datos de prueba cambian cuando el usuario opera sobre ellos.
+
+### 15.7 Ventanas de clientes y cuenta corriente
+
+Nuevo cliente, Editar, Información ampliada y Cuenta corriente se abren sobre el listado. Nueva zona, Editar zona, Nueva subzona y Editar subzona también usan ventanas; la zona asociada a una subzona se conserva al editarla. Desde la cuenta corriente se abren Registrar pago, Cargar saldo inicial, Modificar movimiento y Anular movimiento. Cerrar el formulario devuelve a la cuenta corriente y mantiene sus filtros. Las reglas FIFO, el saldo inicial único, los permisos y la auditoría continúan en el backend. Ver 24.3.
 
 ## 16 Ventas remitos y devoluciones
 
@@ -1168,6 +1184,10 @@ La vista de documento se monta en un portal React con estilos de impresión aisl
 
 Las pruebas cubren identidad MIN estable, precios exactos, descuentos, medios de cobro, permisos, CSRF, concurrencia, reintentos, rollback, devoluciones parciales y documentos. Se verificó un remito de prueba en PDF de una página; operaciones con más líneas pueden ocupar varias.
 
+### 16.9 Ventana de remitos e impresión
+
+Los remitos minoristas y mayoristas del historial se consultan en una ventana con Imprimir / Guardar PDF. El mismo DocumentView se usa al consultar un remito recién confirmado y las notas de crédito que lo reutilizan. El estilo de impresión oculta el listado y todos los botones y permite que un documento largo ocupe varias páginas. Ver 24.7.
+
 ## 17 Caja y cierres
 
 ### 17.1 Propiedad y permisos
@@ -1201,11 +1221,15 @@ El pool mysql2 declara timezone Z y los registros técnicos usan UTC. Los filtro
 Las pruebas abarcan apertura duplicada, propiedad, cobros divididos, cierre, diferencia, idempotencia, reintegro, corrección posterior y conservación del resumen cerrado. No se implementaron retiros manuales, conciliación bancaria automática ni un módulo de contabilidad general.
 
 
+### 17.6 Ventanas de apertura detalle y cierre
+
+Abrir caja muestra el formulario en una ventana. Al confirmar correctamente, se abre el detalle de la caja y se informa su número. Ver caja abre un resumen amplio con medios de pago y movimientos; el botón Cerrar caja aparece para una caja abierta del usuario actual. El cierre cambia a su formulario dentro de la misma ventana, con Volver al detalle. Una confirmación exitosa vuelve al resumen actualizado; el mensaje de cierre queda visible. Ver 24.4.
+
 ## 18 Módulos comerciales pendientes
 
 ### 18.1 Alcance por completar
 
-Proveedores, compras y recepciones, presupuestos, reportes consolidados, backups administrables y asistente siguen pendientes. Los listados de ventas, deuda y caja existentes no equivalen a un módulo completo de reportes gerenciales. Deben contrastarse las relaciones de compras con el modelo original antes de implementarlas.
+Compras y recepciones, presupuestos, reportes consolidados, backups administrables y asistente siguen pendientes. La cuenta corriente de proveedores está implementada; sus ventanas se describen en el capítulo 24 y su modelo en docs/PROVEEDORES.md. Los listados de ventas, deuda y caja existentes no equivalen a un módulo completo de reportes gerenciales. Deben contrastarse las relaciones de compras con el modelo original antes de implementarlas.
 
 ### 18.2 Integridad entre módulos
 
@@ -1213,7 +1237,7 @@ Un presupuesto futuro no deberá modificar stock, caja ni deuda. Emitir una orde
 
 ### 18.3 Consistencia y evolución
 
-Ventas, devoluciones y correcciones ya validan concurrencia, límites monetarios y reintentos. Permanecen pendientes pruebas de carga, integración continua, despliegue productivo, restauración automatizada y operación sin conexión. No existe sincronización offline ni emisión fiscal ARCA.
+Ventas, devoluciones y correcciones ya validan concurrencia, límites monetarios y reintentos. GitHub Actions ejecuta la integración continua; permanecen pendientes pruebas de carga, despliegue productivo, restauración automatizada y operación sin conexión. No existe sincronización offline ni emisión fiscal ARCA.
 
 ### 18.4 Chatbot y canales
 
@@ -1301,7 +1325,7 @@ El recorrido de navegador contra API y MySQL reales verifica formularios, navega
 
 ### 20.4 Calidad pendiente
 
-No se encontraron en la raíz actual configuración verificable de integración continua, reglas de formato o un pipeline de publicación. Las pruebas futuras deberán cubrir autorización de cada módulo, transacciones concurrentes, idempotencia y recuperación de errores. Cada nuevo requisito debe vincularse con una prueba que compruebe comportamiento y no solo copie la implementación.
+La integración continua está configurada en .github/workflows/ci.yml y ejecuta las verificaciones con MySQL temporal en GitHub Actions. El resultado del commit de referencia está documentado en 24.8. La publicación productiva y las pruebas de carga continúan pendientes. Las pruebas futuras deberán cubrir autorización de cada módulo, transacciones concurrentes, idempotencia y recuperación de errores. Cada nuevo requisito debe vincularse con una prueba que compruebe comportamiento y no solo copie la implementación.
 
 ## 21 Mantenimiento y diagnóstico
 
@@ -1397,7 +1421,120 @@ El control documental de esta entrega está en CONTROL-DOCUMENTAL.md. El conteni
 ### 23.4 Próximos hitos
 
 1. Validar funcionalmente el circuito completo con usuarios de la distribuidora.
-2. Definir proveedores, compras y recepción respetando el modelo original.
+2. Integrar compras y recepción con proveedores respetando el modelo original.
 3. Implementar presupuestos y reportes consolidados.
 4. Definir backups, restauración, monitoreo y despliegue.
 5. Mantener migraciones, pruebas y este manual junto con cada entrega aprobada.
+
+## 24 Ventanas de operación y consulta
+
+### 24.1 Propósito y decisiones de presentación
+
+Las ventanas permiten realizar una operación o consultar un detalle sin abandonar el listado que dio origen a la acción. Mantienen visibles como contexto los filtros, la página y el módulo seleccionado. Mientras la ventana está abierta, el contenido situado detrás no admite interacción. Las ventas minoristas, mayoristas y devoluciones conservan sus pantallas completas porque necesitan espacio para cargar productos y revisar totales.
+
+La implementación usa el elemento nativo `dialog`, abierto con `showModal()`, y React `createPortal` para insertarlo directamente en `document.body`. El navegador coloca la ventana en su capa superior y vuelve inerte el contenido que queda detrás. Se eligió este mecanismo para compartir comportamiento de teclado y presentación entre módulos, sin incorporar otra biblioteca de ventanas. El formulario y sus reglas permanecen en su componente específico.
+
+No cambia ninguna tabla, migración, endpoint, regla FIFO ni permiso como consecuencia de abrir una ventana. Las comprobaciones autoritativas, la sesión, CSRF, transacciones y auditoría siguen perteneciendo al servidor. Ocultar un botón o bloquear el fondo nunca sustituye un permiso del backend.
+
+### 24.2 Cobertura por módulo
+
+| Módulo | Acciones que abren ventanas | Contenido conservado |
+| --- | --- | --- |
+| Proveedores | Nuevo proveedor, Editar e Información ampliada | Identidad, contactos y baja dentro de Editar |
+| Proveedores | Cuenta corriente, Registrar factura, Registrar pago, Registrar nota de crédito y Ver aplicaciones | Deuda, vencimientos, crédito y facturas canceladas por cada comprobante |
+| Clientes | Nuevo cliente, Editar e Información ampliada | Datos originales, zona y estado |
+| Clientes | Nueva zona, Editar zona, Nueva subzona y Editar subzona | Descripción y relación de subzona con zona |
+| Clientes | Cuenta corriente, Registrar pago, Cargar saldo inicial, Modificar y Anular movimientos | Saldo, historial financiero, versiones y motivos |
+| Productos y stock | Nuevo producto, Editar producto, Nueva marca y Editar marca | Código, marca y precios decimales |
+| Stock | Registrar movimiento y Editar mínimo | Producto, local, cantidad, motivo y mínimo vigente |
+| Administración | Nuevo usuario, Editar usuario, Nuevo empleado, Editar empleado y Restablecer contraseña | Rol, vínculo con empleado y validación de contraseña |
+| Auditoría | Ver detalle del evento | Actor, fecha, registro y comparación Antes y Después |
+| Caja | Abrir caja, Ver caja y Cerrar caja | Fondo inicial, resumen por medio, movimientos y diferencia |
+| Remitos | Ver / Imprimir e Imprimir remito desde el historial | Comprobante minorista o mayorista e impresión o PDF |
+
+Los nombres de los botones pueden incluir un número de caja, de comprobante o de movimiento para identificar el registro. La disponibilidad depende del rol, del estado y de las condiciones originales: saldo inicial único, proveedor activo, deuda para pagar y caja propia abierta, entre otras.
+
+### 24.3 Cuenta corriente y formularios secundarios
+
+La cuenta corriente de clientes y la de proveedores son ventanas amplias. Desde ellas se puede abrir una ventana secundaria, por ejemplo Registrar pago. El navegador mantiene inerte la cuenta mientras ese formulario está activo. Cerrar ventana, Cancelar operación, Cancelar corrección o Cerrar formulario devuelve a la cuenta; los textos dependen del formulario. Escape cierra únicamente la ventana superior. Para lograrlo, el manejador cancela el cierre nativo y detiene la propagación del evento antes de invocar `onClose`.
+
+En clientes, los errores de un pago, saldo inicial o corrección se muestran dentro de su ventana. Un registro exitoso cierra ese formulario, actualiza la cuenta y conserva el aviso de resultado. El importe positivo, el límite de pago, la caja de cobro, el motivo obligatorio y los reintentos idempotentes se mantienen. Una anulación conserva el movimiento original y su trazabilidad; abrir su ventana no lo elimina.
+
+En proveedores, los formularios conservan su confirmación visible y el saldo resultante después de guardar; permanecen abiertos para poder leer el resultado y se cierran con Cerrar formulario o Cerrar ventana. Ver aplicaciones muestra factura cancelada, origen e importe aplicado, o el estado sin aplicaciones. El crédito excedente y el orden FIFO no dependen de esta presentación. Registrar factura no recibe mercadería y registrar pago no genera automáticamente un egreso en Caja.
+
+### 24.4 Caja y transiciones entre ventanas
+
+El botón Abrir caja del listado abre el formulario; el botón Abrir caja dentro de la ventana confirma la operación. Son dos pasos distintos. Durante el envío se bloquea el cierre. Si se recibe una respuesta correcta, el formulario de apertura se cierra y se presenta el detalle de la caja creada con el mensaje de confirmación.
+
+Ver caja permite consultar fondo, efectivo esperado, medios y movimientos. Cerrar caja sustituye ese contenido por el formulario de efectivo contado y observación, dentro de la misma ventana. Volver al detalle conserva la consulta sin confirmar el cierre. Al cerrar correctamente la caja se actualiza el resumen, se informa el cierre y se muestran efectivo declarado y diferencia. La autorización real de cerrar una caja propia se revalida en la API.
+
+La carga del detalle y sus errores se muestran dentro de la ventana. Los filtros del listado no se reinician al consultarlo. Los reintentos conservan la solicitud pendiente mediante `useSafeOperation`; el cambio visual no debe generar un UUID nuevo para una operación de resultado incierto que se está recuperando.
+
+### 24.5 Componente compartido y ejemplo de uso
+
+`Modal.tsx` recibe `label`, `children`, `onClose`, `busy`, `wide` y `className`. El ancho normal es de hasta 740 píxeles; el amplio, hasta 1200. El documento imprimible utiliza hasta 1040. Todos reservan margen respecto de la pantalla, limitan la altura disponible y permiten desplazamiento interno. En pantallas pequeñas el ancho se adapta y los botones pueden distribuirse en varias líneas.
+
+Ejemplo simplificado del patrón utilizado en los editores:
+
+```tsx
+import { Modal } from "../components/Modal";
+
+{editor && (
+  <Modal
+    label={editor.value ? "Editar producto" : "Nuevo producto"}
+    onClose={close}
+    busy={busy}
+  >
+    {editorContent}
+  </Modal>
+)}
+```
+
+`label` identifica la ventana para lectores de pantalla. `editorContent` contiene el título, los campos, la validación y las acciones del formulario existente. `close` actualiza el estado del módulo y `busy` impide cerrar durante la solicitud. La ventana no sabe calcular precios ni ejecutar SQL. Para cuentas corrientes y detalles extensos se agrega `wide`.
+
+El inicio usa `useLayoutEffect` para abrir el diálogo y conservar el elemento que lo invocó antes de los efectos de los formularios. Un `useRef` guarda ese elemento para evitar reemplazarlo durante las comprobaciones de montaje de React. Al desmontar se cierra el diálogo, se restaura el desplazamiento del documento y se devuelve el foco al elemento invocador si sigue conectado.
+
+### 24.6 Teclado cierre y estado de guardado
+
+El fondo queda bloqueado mediante el comportamiento nativo de `showModal()`. Se deshabilita el desplazamiento del documento mientras está abierta la ventana. El teclado recorre sus controles; al abrir un formulario se enfoca el primer campo disponible, y algunos detalles conservan el enfoque de su título. Escape no envía el formulario. Un clic en el fondo no está implementado como acción de cierre.
+
+El botón Cerrar ventana y Escape se bloquean con `busy`. Los botones internos de cancelar respetan el mismo estado. En una ventana secundaria, el evento de cancelación no debe propagarse a la cuenta corriente que permanece debajo:
+
+```tsx
+onCancel={(event) => {
+  event.preventDefault();
+  event.stopPropagation();
+  if (!busy) onClose();
+}}
+```
+
+El bloqueo cubre el tiempo de envío; no constituye una advertencia sobre cambios sin guardar. Cerrar un formulario puede descartar campos aún no confirmados. Si una respuesta se pierde, se debe usar el reintento disponible o consultar el historial antes de iniciar otra operación. Los formularios conservan sus reglas de UUID y recuperación; la ventana no convierte una cancelación visual en una reversión de una operación ya confirmada.
+
+### 24.7 Remitos e impresión desde la ventana
+
+`SalesDocument.tsx` reutiliza el componente compartido mediante `DocumentView`. `DocumentButton` consulta el documento y, al recibirlo, abre la ventana. El comprobante contiene número, fecha, local, cliente cuando corresponde, líneas de productos, descuentos y total. Mantiene su carácter informativo sin valor fiscal y no emite una factura ARCA.
+
+```tsx
+<Modal
+  label="Documento de venta"
+  onClose={close}
+  wide
+  className="sales-print-root"
+>
+  {/* Herramientas de impresión y hoja del documento */}
+</Modal>
+```
+
+El botón Imprimir / Guardar PDF llama a `window.print()`. El navegador ofrece impresora o guardado en PDF. Los estilos `@media print` ocultan los elementos ajenos al comprobante, la barra Cerrar ventana y las herramientas de impresión. El diálogo pierde sus límites de altura, ancho y desplazamiento para dejar fluir todas las líneas; el formato de impresión usa A4 con márgenes de 15 mm y evita dividir una fila entre páginas cuando es posible.
+
+Al cerrar se vuelve al historial y al botón que inició la consulta. `DocumentButton` guarda una referencia a ese botón y restaura el foco después de cerrar la ventana; esto cubre la carga asíncrona durante la que el botón estuvo deshabilitado. Los permisos para obtener el documento se mantienen en su endpoint.
+
+### 24.8 Validación realizada y límites de cobertura
+
+Los cambios de interfaz y la adaptación de recorridos están publicados hasta el commit `cac07d8668274037b361c09f3dbe464c5b8ae8a5`. La ejecución de GitHub Actions 51227466667 terminó aprobada: avisos de seguridad altos y críticos, tipos, compilación, bases MySQL temporales, pruebas generales, stock opcional y recorrido de ventas, proveedores y Administración en Chromium. La dirección de consulta es https://github.com/MatiasYacob/del-sol/actions/runs/51227466667.
+
+Las pruebas de navegador se adaptaron para abrir y cerrar las ventanas antes de continuar. En Caja se diferencia el botón del listado del botón de confirmación dentro del diálogo; en proveedores se cierra el formulario confirmado antes de operar con la cuenta. La corrección de estos selectores no modifica la lógica financiera. El resultado de CI corresponde al código citado, no acredita pruebas de carga ni un despliegue productivo.
+
+Además se realizaron comprobaciones locales con respuestas simuladas en escritorio de 1440 píxeles y pantalla estrecha de 390. Cubrieron ventanas principales y secundarias, datos de edición, relación zona y subzona, errores dentro de la ventana, cierre mediante botones y Escape, devolución del foco y bloqueo durante solicitudes. Esas comprobaciones no escribieron en MySQL y no equivalen a integración real de cada combinación de permisos. Se generaron PDF de remitos minoristas y mayoristas con 65 líneas; se verificó la última línea, la paginación y la exclusión del listado y los botones.
+
+Para mantener el sistema, revisar primero el componente común cuando falle el cierre, el foco o el tamaño en varios módulos. Si el error afecta importe, permisos, stock o saldo, seguir el formulario, el cliente HTTP y el endpoint correspondiente. Los navegadores de escritorio y móvil reales deben validarse antes de producción; no se certificó compatibilidad con navegadores antiguos ni tecnologías de asistencia específicas.
