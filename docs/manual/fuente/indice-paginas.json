@@ -1,5 +1,5 @@
 {
-  "fuente_sha256": "ee35beff0043154455861121994e4f2994b0464036ad8c17f6bdedf52a7810d8",
+  "fuente_sha256": "7895561a06cd964b171cdff21f2caf7b35d49f00879b4090fa6396a29013abbd",
   "paginas": {
     "1-alcance-y-estado-del-sistema": 3,
     "2-arquitectura-general-por-capas": 4,
@@ -12,18 +12,19 @@
     "9-capa-de-acceso-a-datos": 21,
     "10-modelo-de-identidad-y-diccionario-de-datos": 22,
     "11-migraciones-y-conservacion-de-datos": 24,
-    "12-decisiones-de-arquitectura-y-sus-consecuencias": 25,
-    "13-gestion-de-usuarios-empleados-y-roles": 26,
-    "14-productos-marcas-y-stock-por-local": 34,
-    "15-clientes-zonas-y-cuentas-corrientes": 40,
+    "12-decisiones-de-arquitectura-y-sus-consecuencias": 26,
+    "13-gestion-de-usuarios-empleados-y-roles": 27,
+    "14-productos-marcas-y-stock-por-local": 35,
+    "15-clientes-zonas-y-cuentas-corrientes": 41,
     "16-ventas-remitos-y-devoluciones": 43,
-    "17-caja-y-cierres": 46,
-    "18-modulos-comerciales-pendientes": 47,
-    "19-instalacion-y-operacion-local": 48,
+    "17-caja-y-cierres": 47,
+    "18-modulos-comerciales-pendientes": 48,
+    "19-instalacion-y-operacion-local": 49,
     "20-pruebas-y-calidad": 50,
-    "21-mantenimiento-y-diagnostico": 51,
-    "22-despliegue-y-escalabilidad-futura": 52,
-    "23-trazabilidad-y-mantenimiento-del-manual": 53,
-    "24-ventanas-de-operacion-y-consulta": 54
+    "21-mantenimiento-y-diagnostico": 52,
+    "22-despliegue-y-escalabilidad-futura": 53,
+    "23-trazabilidad-y-mantenimiento-del-manual": 54,
+    "24-ventanas-de-operacion-y-consulta": 55,
+    "25-compras-y-recepcion-de-mercaderia": 60
   }
 }

@@ -1,11 +1,11 @@
 # Manual del Sistema Del Sol
 
-Edición 1.7 — 23 de diciembre de 2026.
+Edición 1.8 — 24 de diciembre de 2026.
 
-58 páginas, 24 capítulos y 144 apartados. Integra tecnologías con código explicado, arquitectura por capas y las ventanas de operación y consulta de Administración, Auditoría, productos y stock, clientes, zonas, subzonas, proveedores, cuentas corrientes, caja y remitos.
+67 páginas, 25 capítulos y 156 apartados. Integra Compras y Recepción con la arquitectura por capas, tecnologías, seguridad y los módulos ya documentados. El capítulo 25 explica órdenes originales, las tres tablas adicionales aprobadas, ventanas, recepciones parciales, stock opcional, vínculo de factura, auditoría, reintentos, API, impresión y pruebas.
 
-Abrir Manual-tecnico-Del-Sol.pdf para lectura e impresión o manual.html para navegación y búsqueda. La fuente editable está en fuente/Manual-del-sistema.md. El capítulo 24 reúne el funcionamiento y los ejemplos de código de las ventanas; los capítulos de cada módulo incluyen sus referencias. El índice de páginas está asociado al SHA-256 de la fuente.
+Abrir Manual-tecnico-Del-Sol.pdf para lectura e impresión o manual.html para navegación y búsqueda. La fuente editable está en fuente/Manual-del-sistema.md. El índice de páginas está asociado a su SHA-256. El capítulo 24 conserva la explicación de las ventanas compartidas; los capítulos de instalación, estado y calidad se actualizan a 41 tablas y 40 pruebas backend aprobadas.
 
-La edición explica Escape, cierre y cancelación, retorno del foco, bloqueo durante guardado, formularios secundarios, errores y resultados visibles, y la impresión de remitos completos sin controles ni listado. Conserva los capítulos anteriores de seguridad, identidad, auditoría, catálogo, clientes y ventas.
+El módulo distingue pedido, recepción y factura: la orden no mueve stock ni deuda; la recepción aplica el control de stock vigente; vincular una factura existente no duplica deuda ni genera pagos. Incluye ejemplos SQL y JSON explicados y los límites de la versión.
 
 La copia del escritorio conserva la edición anterior en historial. Consultar CONTROL-DOCUMENTAL.md para evidencia y límites. No incorporar .env, contraseñas, respaldos ni datos reales al manual.

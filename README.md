@@ -57,7 +57,7 @@ Copiar `apps/backend/.env.example` a `apps/backend/.env` y completar las credenc
 - [Productos y stock](docs/PRODUCTOS-STOCK.md)
 - [Control de stock opcional](docs/CONTROL-STOCK.md)
 - [Proveedores y obligaciones, para prueba funcional](docs/PROVEEDORES.md)
-- [Manual técnico integrado, edición 1.7](docs/manual/manual.html)
+- [Manual técnico integrado, edición 1.8](docs/manual/manual.html)
 - [Reporte de avances del 19/12/2026](docs/reportes/2026-12-19-avances.md)
 
 ## Trabajo con Git

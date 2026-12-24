@@ -75,7 +75,7 @@ def main():
             if not path.is_relative_to(project/'docs/manual') and path.is_file() and path.suffix in ('.ts','.tsx','.css','.mjs','.sql','.md','.json','.yml','.yaml'):
                 data=path.read_bytes();inventory.append({'archivo':path.relative_to(project).as_posix(),'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest()})
         missing=[name for name in ['README.md','package.json','package-lock.json','.gitignore','.git/HEAD','.git/config'] if not (project/name).is_file()]
-        (ROOT/'fuente/inventario-fuentes.json').write_text(json.dumps({'fecha':'2026-12-23','proyecto':str(project),'archivos_ausentes':missing,'fuentes':inventory},ensure_ascii=False,indent=2),encoding='utf-8')
+        (ROOT/'fuente/inventario-fuentes.json').write_text(json.dumps({'fecha':'2026-12-24','proyecto':str(project),'archivos_ausentes':missing,'fuentes':inventory},ensure_ascii=False,indent=2),encoding='utf-8')
         logo=project/'apps/frontend/public/logo-del-sol.png'
         if logo.exists():shutil.copy2(logo,ROOT/'recursos/logo-del-sol.png')
     print(json.dumps({'capitulos':sum(l==2 for l,_,_ in headings),'subsecciones':sum(l==3 for l,_,_ in headings),'palabras':len(text.split()),'html':str(ROOT/'manual.html')},ensure_ascii=False))

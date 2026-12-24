@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-23",
+  "fecha": "2026-12-24",
   "proyecto": "C:\\Users\\matia\\OneDrive\\Desktop\\Proyecto Juan\\del-sol",
   "archivos_ausentes": [],
   "fuentes": [
@@ -90,8 +90,8 @@
     },
     {
       "archivo": "apps/backend/src/app.module.ts",
-      "bytes": 1232,
-      "sha256": "ff004bdf87ec74f6d038f51f796c645fa33dad3e80593d80805a9f01bbc16813"
+      "bytes": 1320,
+      "sha256": "1e9bcb3b87eda6abd55ac3b3be46c63ce0f896a75274f2d067380c080a530f19"
     },
     {
       "archivo": "apps/backend/src/audit/audit.controller.ts",
@@ -120,8 +120,8 @@
     },
     {
       "archivo": "apps/backend/src/audit/audit.writer.ts",
-      "bytes": 5182,
-      "sha256": "51d79ef4233dd73d9ce13a1c16c27a384eddd8074fff1dfc2970f9516b1b658e"
+      "bytes": 5265,
+      "sha256": "5566da4bf8599909dd0dec1ccfc34f9c12764740f633d6258e0955a587066b8e"
     },
     {
       "archivo": "apps/backend/src/auth/auth.controller.ts",
@@ -289,6 +289,31 @@
       "sha256": "dd6aaa86498160cced65ebcc2328c2d0fe5ef072d7a12cb20128856e0a6e8f40"
     },
     {
+      "archivo": "apps/backend/src/purchases/purchases.api-models.ts",
+      "bytes": 1268,
+      "sha256": "1d7145ec072f8cf84ac9472a7f5234a8a392e910ff5bb43ad9dbaf367751be27"
+    },
+    {
+      "archivo": "apps/backend/src/purchases/purchases.controller.ts",
+      "bytes": 3734,
+      "sha256": "e159ee0b39c6b2717c5a41b48b65b1f7bfb2bf6872122119ef903a0602f4e585"
+    },
+    {
+      "archivo": "apps/backend/src/purchases/purchases.module.ts",
+      "bytes": 570,
+      "sha256": "5b3d9e7fcdf36717537f653d33a228778b325368daf38aff1ca813219680d02f"
+    },
+    {
+      "archivo": "apps/backend/src/purchases/purchases.repository.ts",
+      "bytes": 20269,
+      "sha256": "b38762e7a5ecf5b9b900292965d193d028586c76587b1592108e1c7d8cc8f6ba"
+    },
+    {
+      "archivo": "apps/backend/src/purchases/purchases.validation.ts",
+      "bytes": 3908,
+      "sha256": "e64f71bc0c44a8e575042620ddba730721c3ca04faadf987f069a853c1c540b9"
+    },
+    {
       "archivo": "apps/backend/src/sales/cash.core.ts",
       "bytes": 3751,
       "sha256": "79f94226baebe32e1f478219f03ff701811f0f4c663af2fa475469a1a302113d"
@@ -454,6 +479,16 @@
       "sha256": "ebbddfd827c0dfdbb48eceff1558b576169478532a76f785f426f20e779bd012"
     },
     {
+      "archivo": "apps/backend/test/purchases.integration.test.mjs",
+      "bytes": 12194,
+      "sha256": "97ed98a85c09ff61b8ff1f78fbf75aeb5d59e4496da1474a88a8a3fa9137fb79"
+    },
+    {
+      "archivo": "apps/backend/test/purchases.rules.test.mjs",
+      "bytes": 1380,
+      "sha256": "e32eef5ed794132d4766313e32860fe64ea6df4ac676eea75f59bca20740636b"
+    },
+    {
       "archivo": "apps/backend/test/reset-password.test.mjs",
       "bytes": 1840,
       "sha256": "9cc848061febe0500d6876e8d563b86a5fac292a4316692a65c34e8257c32dca"
@@ -545,8 +580,8 @@
     },
     {
       "archivo": "apps/frontend/src/audit/AuditPage.tsx",
-      "bytes": 17420,
-      "sha256": "99af397fa8235a134636f6e3c2c21461e44e08ceac6074cb2bab6abaaef23a1a"
+      "bytes": 17456,
+      "sha256": "0c0baf14bd1504fb56cd23bdf69c72076d9cf687f62f60d3997f7beb68b38cd0"
     },
     {
       "archivo": "apps/frontend/src/auth/AuthApp.tsx",
@@ -595,8 +630,8 @@
     },
     {
       "archivo": "apps/frontend/src/components/Modal.tsx",
-      "bytes": 1812,
-      "sha256": "ce4f6d23e51ce9b69ab433d6f986ecfcfc9a4c8cb218a24edce2bbe52493d191"
+      "bytes": 2021,
+      "sha256": "955566eec62b1b2f6a211a14504f3a8d315cb3f5c7448d0acca6960a6134c35e"
     },
     {
       "archivo": "apps/frontend/src/main.tsx",
@@ -610,8 +645,8 @@
     },
     {
       "archivo": "apps/frontend/src/pages/HomePage.tsx",
-      "bytes": 8401,
-      "sha256": "9309ee9ff2c17066f6e258cc9e73369437a5b7772cdc41b5152a667fa04ee1df"
+      "bytes": 8713,
+      "sha256": "a586ea31fb6d2d4a8ac240afc2bae321b05df2e8535695dca12724ad2119cf43"
     },
     {
       "archivo": "apps/frontend/src/products/api.ts",
@@ -637,6 +672,31 @@
       "archivo": "apps/frontend/src/products/ProductsPage.tsx",
       "bytes": 27358,
       "sha256": "dd819c91aadb6d5ab46a9c221661066ea4d62b314a30994e0b00c399ddbd4513"
+    },
+    {
+      "archivo": "apps/frontend/src/purchases/api.ts",
+      "bytes": 1126,
+      "sha256": "9a1dfd6d6408ab98a2482c5e010fdb5a47aeaea1fea18d39059c76873f29a506"
+    },
+    {
+      "archivo": "apps/frontend/src/purchases/PurchaseForms.tsx",
+      "bytes": 15350,
+      "sha256": "390b57808509fb4942f5e6cf59f1248e23717bfc9efa6285dd04d2fcbb6c5dbf"
+    },
+    {
+      "archivo": "apps/frontend/src/purchases/PurchasePicker.tsx",
+      "bytes": 3344,
+      "sha256": "c2ccb60e6ca5adcf272cc4251e52f652157ee10bb03ca69bfbb6ee3a1e870d48"
+    },
+    {
+      "archivo": "apps/frontend/src/purchases/purchases.css",
+      "bytes": 327,
+      "sha256": "befbc4dc7ad9281eb1d2c22c44db7960d5f297cdc5327407f3f2f3c1a32a217b"
+    },
+    {
+      "archivo": "apps/frontend/src/purchases/PurchasesPage.tsx",
+      "bytes": 20235,
+      "sha256": "6e426eb9e56e74d77719fd54cdaf6b95308f2bc94881976b07c84e516e2965d8"
     },
     {
       "archivo": "apps/frontend/src/sales/BusinessFilters.tsx",
@@ -685,8 +745,8 @@
     },
     {
       "archivo": "apps/frontend/src/sales/SalesDocument.tsx",
-      "bytes": 5196,
-      "sha256": "52c6aff6bd2e5faab6e701b6f1bf8046e7920c2300796850db6bdd29f34b4dc9"
+      "bytes": 5442,
+      "sha256": "5656c13cb97edaca8151377412e209f30fb25b17d6d63bc27a71298f0eb9fadc"
     },
     {
       "archivo": "apps/frontend/src/sales/SalesPage.tsx",
@@ -745,8 +805,13 @@
     },
     {
       "archivo": "apps/frontend/test/commerce.e2e.mjs",
-      "bytes": 26828,
-      "sha256": "2aec31ee43601e1d0110b943add5e8077748fc59fd6edbb7c3fe83272afcfb6a"
+      "bytes": 26927,
+      "sha256": "715377f460a9f50f57ce32041f587a3b96cf75d7a12f41a9f94fa5800644e43e"
+    },
+    {
+      "archivo": "apps/frontend/test/purchases.flow.mjs",
+      "bytes": 10444,
+      "sha256": "12cf4ea3e981086ff2b6a245a673e7bf22e4cce47ff306dddad58fc7d8c5567f"
     },
     {
       "archivo": "apps/frontend/test/suppliers.flow.mjs",
@@ -824,6 +889,11 @@
       "sha256": "324a2be3f61758a365302487738d2376778900738e4d68a152dfdb52f3225bc6"
     },
     {
+      "archivo": "database/migrations/013_purchases.sql",
+      "bytes": 3228,
+      "sha256": "2cccdfae3a5e1dc2fdf1c5d122a5f7ea7ce705ed43f93e272ef66286ff1010a1"
+    },
+    {
       "archivo": "database/README.md",
       "bytes": 7152,
       "sha256": "fc0f9c8a229dfe40581e4c55f210493637456b98316a28874f287060b977ed3f"
@@ -835,8 +905,8 @@
     },
     {
       "archivo": "database/setup-fresh-development.sql",
-      "bytes": 22396,
-      "sha256": "9f6e1c7dec8c48f09c0c7483c48c52fd507079982991b863122be46d9dbeed67"
+      "bytes": 25529,
+      "sha256": "746791b01fd2ceda19112049bdbc5f9d44296ac87166989ea3b65811c771bc5d"
     },
     {
       "archivo": "docs/AUDITORIA.md",
@@ -906,7 +976,7 @@
     {
       "archivo": "scripts/ci/setup-databases.mjs",
       "bytes": 2333,
-      "sha256": "8d3d7a16a8b7b380529062bc0938f970603d2504a86af13621e2c48dbb2954e7"
+      "sha256": "5b4202da8a837b41f66e362022350f52589e53a8989b53d1043552a84053acd3"
     },
     {
       "archivo": "scripts/ci/summary.mjs",

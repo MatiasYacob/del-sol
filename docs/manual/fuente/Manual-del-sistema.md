@@ -2,13 +2,13 @@
 
 Arquitectura por capas, tecnologías y procedimientos de mantenimiento
 
-Edición 1.7 · Ventanas de operación y consulta · 23 de diciembre de 2026
+Edición 1.8 · Compras y recepción de mercadería · 24 de diciembre de 2026
 
-Este manual permite comprender, mantener y continuar el sistema de gestión de Distribuidora Del Sol. Describe autenticación, administración de usuarios y empleados, conexión MySQL, interfaz y relación con los modelos académicos de 2026. Explica las decisiones tomadas y establece los límites que deben respetarse al incorporar operaciones comerciales. La edición 1.7 integra las ventanas de operación y consulta de identidad, auditoría, catálogo, clientes, proveedores, cuentas corrientes, caja y remitos. El capítulo 24 explica su uso y su implementación compartida.
+Este manual permite comprender, mantener y continuar el sistema de gestión de Distribuidora Del Sol. Describe autenticación, administración de usuarios y empleados, conexión MySQL, interfaz y relación con los modelos académicos de 2026. Explica las decisiones tomadas y establece los límites que deben respetarse al incorporar operaciones comerciales. La edición 1.8 incorpora órdenes de compra y recepción de mercadería por local. Conserva el capítulo 24 de ventanas y agrega el capítulo 25, con el modelo original, las ampliaciones aprobadas, la operación y el recorrido por capas.
 
-El sistema está en desarrollo. Están implementados el login, las sesiones, el menú y la gestión de usuarios, empleados y roles y la consulta de auditoría administrativa. El catálogo, las marcas y el stock manual por local están implementados. Clientes, cuentas corrientes, ventas minoristas y mayoristas, remitos, devoluciones y caja están implementados. Proveedores dispone de su cuenta corriente; compras y recepción de mercadería, presupuestos y el asistente siguen pendientes. El manual cubre el alcance identificado distinguiendo funciones existentes y futuras; no es una certificación de una aplicación comercial terminada.
+El sistema está en desarrollo. Están implementados el login, las sesiones, el menú y la gestión de usuarios, empleados y roles y la consulta de auditoría administrativa. El catálogo, las marcas y el stock manual por local están implementados. Clientes, cuentas corrientes, ventas minoristas y mayoristas, remitos, devoluciones y caja están implementados. Proveedores dispone de su cuenta corriente. Compras y recepción de mercadería están implementadas; presupuestos, reportes consolidados, backups administrables y el asistente siguen pendientes. El manual cubre el alcance identificado distinguiendo funciones existentes y futuras; no es una certificación de una aplicación comercial terminada.
 
-Lectores previstos: integrantes del proyecto, docentes, desarrolladores que se incorporen y responsables de mantenimiento. Las ventas y devoluciones utilizan las transacciones de stock; las futuras compras deberán mantener esa integridad.
+Lectores previstos: integrantes del proyecto, docentes, desarrolladores que se incorporen y responsables de mantenimiento. Las ventas, devoluciones y recepciones utilizan transacciones para mantener la integridad de los cambios de stock.
 
 ## 1 Alcance y estado del sistema
 
@@ -28,9 +28,9 @@ La aprobación del informe académico no acredita una aplicación terminada ni d
 
 | Área | Situación documentada | Límite actual |
 | --- | --- | --- |
-| Frontend | React, login, menú y formularios de identidad | Clientes, ventas, devoluciones y caja disponibles; compras pendientes |
-| Backend | NestJS, salud, autenticación, usuarios, empleados y roles | Transacciones comerciales y permisos disponibles; compras pendientes |
-| Datos | Identidad original, catálogo/stock, sesiones y auditoría técnica | 36 tablas vigentes tras la migración 012 de proveedores; compras pendientes |
+| Frontend | React, login, menú y formularios de identidad | Clientes, proveedores, ventas, caja y compras disponibles; presupuestos pendientes |
+| Backend | NestJS, salud, autenticación, usuarios, empleados y roles | Órdenes, recepción, transacciones comerciales y permisos disponibles |
+| Datos | Identidad original, catálogo/stock, sesiones y auditoría técnica | 41 tablas vigentes hasta la migración 013 de compras |
 | Seguridad | Hash, cookie, CSRF, expiración y rol administrador | Roles comerciales y restricciones por caja propia implementados |
 | Documentación | Swagger, SQL y archivos Markdown | Este manual amplía la explicación por capas |
 | Operación | Desarrollo local previsto | Sin despliegue productivo documentado |
@@ -451,7 +451,7 @@ Se envía un JSON con username y password. El token de sesión no se almacena en
 
 ### 5.3 Menú y área de trabajo
 
-HomePage contiene un Sidebar con Inicio y los grupos Operaciones y Administración. Solo se despliega un grupo a la vez. home-options.ts define las opciones; Usuarios y permisos abre el módulo funcional de identidad y solo se muestra a administradores. Productos y stock, clientes, proveedores, ventas y caja abren sus módulos implementados; las opciones todavía pendientes conservan sus vistas de preparación. La selección permanece en memoria y no utiliza un router de URLs.
+HomePage contiene un Sidebar con Inicio y los grupos Operaciones y Administración. Solo se despliega un grupo a la vez. home-options.ts define las opciones; Usuarios y permisos abre el módulo funcional de identidad y solo se muestra a administradores. Productos y stock, clientes, proveedores, compras, ventas y caja abren sus módulos implementados; las opciones todavía pendientes conservan sus vistas de preparación. La selección permanece en memoria y no utiliza un router de URLs.
 
 Los botones conservan buen tamaño y la selección activa utiliza ámbar. La paleta centraliza fondo crema, superficies marfil, texto carbón, bordes arena y acento ámbar en variables CSS. En pantallas estrechas el menú deja su posición lateral y se presenta sobre el contenido.
 
@@ -480,6 +480,7 @@ Los formularios breves y los detalles se presentan en ventanas sobre el listado.
 | /api/usuarios y sus acciones | Solo administrador; CSRF para escrituras | Alta, consulta, edición, estado y contraseña |
 | /api/empleados y sus acciones | Solo administrador; CSRF para escrituras | Alta, consulta y edición del personal |
 | GET /api/roles | Solo administrador | Catálogo de los tres roles originales |
+| /api/compras y /api/compras/recepciones | Administrador y Administrativo general | Órdenes, cantidades pendientes, recepciones y vínculo de factura; detalle en 25.10 |
 
 Las rutas de salud son públicas porque HealthController está marcado con Public. La comprobación de base no verifica todas las tablas ni certifica migraciones; una base vacía que acepte SELECT 1 puede responder correctamente.
 
@@ -649,12 +650,16 @@ sesiones contiene token_hash como PK de 64 caracteres, usuario_id como FK INT, c
 | 004_remove_legacy.sql | Borrar tablas archivadas | Destructiva; requiere comprobar respaldo y estado |
 | 005_audit.sql | Agregar auditoria_eventos | Una vez con permiso CREATE en una base existente; no altera el modelo original |
 | 006_products_stock.sql | Catálogo y stock por local | Cuatro tablas, DECIMAL y estado técnico aprobados; ejecutar una vez |
+| 012_suppliers.sql | Proveedores, facturas, pagos, notas y aplicaciones | Siete tablas; no vuelve a ejecutar las migraciones anteriores |
+| 013_purchases.sql | Órdenes originales y recepciones parciales | Cinco tablas; aplicar una vez con cuenta administradora |
 
-No se reescribieron 001 y 002 para ocultar el cambio de diseño. Una base histórica se evalúa mediante sus migraciones pendientes. Para una instalación nueva vacía se dispone de setup-fresh-development.sql, que crea directamente las 29 tablas vigentes, incluidos clientes, ventas y caja, y los tres roles. No se ejecutan después 001 a 011 sobre esa instalación limpia. Aún no existe tabla de control ni ejecutor automático de migraciones.
+No se reescribieron 001 y 002 para ocultar el cambio de diseño. Una base histórica se evalúa mediante sus migraciones pendientes. Para una instalación nueva vacía se dispone de setup-fresh-development.sql, que crea directamente las 41 tablas vigentes, incluidos proveedores y compras, y los tres roles. No se ejecutan después 001 a 013 sobre esa instalación limpia. Aún no existe tabla de control ni ejecutor automático de migraciones.
 
 La migración 011_optional_stock.sql añade configuracion_stock y operacion_stock, dos tablas técnicas descritas en 14.9 a 14.13. No cambia las entidades del modelo original. El estado inicial del control es activado.
 
 La secuencia continúa con 007_clients.sql (Zona, SubZona, Cliente, Cuenta_Cte y Pago_Cte), 008_wholesale_sales.sql (Remito, Detalle_Remito y remito_operacion), 009_movement_corrections.sql (movimiento_correccion) y 010_complete_sales.sql (ocho tablas aprobadas de minoristas, devoluciones y caja). Estas migraciones ya se aplicaron al entorno de desarrollo; evaluar el estado real antes de ejecutarlas en otra base.
+
+La migración 013 ya fue aplicada a la base de desarrollo. Error 1142 significa que la conexión no tiene permiso CREATE; usar una cuenta administradora para el cambio de esquema, sin ampliar los permisos normales de la aplicación. Error 1050 indica una tabla ya existente: inspeccionar las cinco tablas antes de repetir el script. No borrar tablas ni datos para resolver ese mensaje.
 
 ### 11.2 Procedimiento de la migración 003
 
@@ -670,7 +675,7 @@ Se preparó una copia local JSON de estructuras y filas antes de la limpieza, de
 
 ### 11.4 Estado actual y prevención de errores
 
-La migración 003 fue verificada durante octubre y la estructura vigente volvió a comprobarse al implementar identidad. Las primeras pruebas de identidad usaron cinco tablas; el esquema actual tiene 27 y conserva las identidades originales. La ejecución histórica de 004 no quedó confirmada. Antes de aplicar scripts en otra instancia, identificar servidor, base y estructura: no inferir su estado solo por el nombre de la conexión de Workbench.
+La migración 003 fue verificada durante octubre y la estructura vigente volvió a comprobarse al implementar identidad. Las primeras pruebas de identidad usaron cinco tablas; el esquema actual tiene 41 y conserva las identidades originales. La ejecución histórica de 004 no quedó confirmada. Antes de aplicar scripts en otra instancia, identificar servidor, base y estructura: no inferir su estado solo por el nombre de la conexión de Workbench.
 
 No repetir scripts porque aparezcan en una carpeta. La recuperación de una ejecución parcial requiere inspeccionar tablas y restricciones. El DDL puede confirmar cambios aunque el script falle después. Detener los procesos de desarrollo durante una modificación estructural evita mezclar dos versiones del esquema y del código.
 
@@ -852,7 +857,7 @@ No registra solicitudes de lectura, login/logout, rechazos, errores técnicos, S
 
 En una base existente, ejecutar una sola vez `database/migrations/005_audit.sql` con una cuenta que tenga permiso CREATE, antes de usar la versión del backend que escribe auditoría. No ejecutar de nuevo el instalador limpio. Error 1142 con `CREATE command denied` significa que la conexión de Workbench no tiene ese permiso: usar una conexión administradora; no cambiar las credenciales del .env por root.
 
-Para una base nueva vacía, `database/setup-fresh-development.sql` ya incluye la tabla: 29 tablas en total y tres roles. No ejecutar 005 después. No se modificaron columnas ni relaciones de Usuario, Empleado o Rol.
+Para una base nueva vacía, `database/setup-fresh-development.sql` ya incluye la tabla: 41 tablas en total y tres roles. No ejecutar 005 después. No se modificaron columnas ni relaciones de Usuario, Empleado o Rol.
 
 El backend no crea tablas al iniciar. Si la tabla falta o no se puede escribir, la operación administrativa falla y se revierte. Esto evita confirmar un cambio que no puede auditarse.
 
@@ -918,7 +923,7 @@ Nuevo usuario, Editar usuario, Nuevo empleado, Editar empleado y Restablecer con
 
 ### 14.1 Alcance y correspondencia original
 
-Fuentes: Diagrama BD.drawio y DER Del Sol.drawio de TALLER 2026, informe final y casos de uso Administrativo de Ventas V7. Se implementan catálogo, marcas, existencias por local, mínimos, ingresos/egresos manuales y consulta de movimientos. Ventas, compras, facturación, transferencias y valorización de inventario no forman parte de esta entrega.
+Fuentes: Diagrama BD.drawio y DER Del Sol.drawio de TALLER 2026, informe final y casos de uso Administrativo de Ventas V7. Se implementan catálogo, marcas, existencias por local, mínimos, ingresos/egresos manuales y consulta de movimientos. El capítulo describe el catálogo y los movimientos manuales. Las ventas y las recepciones tienen sus propios circuitos en los capítulos 16 y 25; las transferencias y la valorización de inventario siguen pendientes.
 
 Se conserva el nombre Produto, tal como aparece en el diagrama físico. La API y la interfaz hablan de productos. No se agregan categorías, tipos, relación a proveedor, asignaciones de usuarios a locales ni una entidad Local ausentes en ese modelo físico. El informe menciona tipo y proveedor; esa diferencia queda pendiente de resolver al desarrollar las relaciones correspondientes, sin inventar columnas.
 
@@ -939,7 +944,7 @@ La baja lógica responde al caso de uso Cambiar estado del producto aunque el di
 
 La migración 006_products_stock.sql crea solo estas cuatro tablas en la base existente. Se ejecutó con acceso administrador, conservando las seis tablas anteriores, las identidades y los eventos demo. MySQL confirma DDL por sentencia; no repetir una migración parcial sin inspeccionar el estado. El backend no crea ni sincroniza tablas al iniciar.
 
-El instalador setup-fresh-development.sql incorpora el esquema completo de 29 tablas y tres roles para una base nueva vacía. Fue comprobado en una base temporal independiente, luego eliminada. No ejecutar 001 a 011 sobre una instalación nueva hecha con ese archivo.
+El instalador setup-fresh-development.sql incorpora el esquema completo de 41 tablas y tres roles para una base nueva vacía. Fue comprobado en una base temporal independiente, luego eliminada. No ejecutar 001 a 013 sobre una instalación nueva hecha con ese archivo.
 
 STOCK_LOCALS define los valores habilitados del campo Local original, por defecto 1,2,3. Se admiten entre uno y veinte IDs distintos, enteros positivos dentro de INT. INT(1) conserva el tipo original y su ancho de presentación histórico: no limita el valor a un solo dígito. No existe una asignación de usuarios a locales; los roles habilitados trabajan sobre los locales configurados.
 
@@ -999,11 +1004,11 @@ La auditoría general incorpora módulos productos, marcas y stock, y acciones i
 
 ### 14.8 Verificaciones y límites
 
-La cobertura de productos forma parte de las 33 pruebas backend de esta edición. Las nuevas cubren precisión máxima DECIMAL, campos originales y límites, locales configurables, actor revocado, permisos de los tres roles, CSRF, código duplicado, stock inicial por local, mínimo y filtros, reintentos, egresos concurrentes, baja con existencias, carrera baja/ingreso, rollback de catálogo y stock ante fallo de auditoría, paginación y Swagger. Se ejecutan con registros temporales propios y se limpian al finalizar; nunca contra producción.
+La cobertura de productos forma parte de la suite general; el resultado vigente de 39 pruebas generales y una de stock opcional está documentado en 25.12. Las nuevas cubren precisión máxima DECIMAL, campos originales y límites, locales configurables, actor revocado, permisos de los tres roles, CSRF, código duplicado, stock inicial por local, mínimo y filtros, reintentos, egresos concurrentes, baja con existencias, carrera baja/ingreso, rollback de catálogo y stock ante fallo de auditoría, paginación y Swagger. Se ejecutan con registros temporales propios y se limpian al finalizar; nunca contra producción.
 
 El recorrido real de navegador con MySQL verifica marca fuera de la primera página, precios con coma, creación/edición, ingreso y egreso, mínimo, filtros e historial, rechazo de baja con stock, baja/reactivación, acceso del rol de ventas y escritorio/móvil sin errores JavaScript. El instalador limpio fue probado aparte. No se certifica carga productiva ni una reinstalación de dependencias mediante npm ci.
 
-Pendientes: relación con proveedores y tipos mencionados en el informe, compras y recepciones vinculadas a comprobantes, transferencias entre locales, reportes de valorización, reservas de stock, edición optimista de catálogo y políticas de conservación del historial. Las ediciones simultáneas de catálogo se serializan y prevalece la última confirmada; no existe control de versión de formulario. Ventas y devoluciones ya utilizan la regla transaccional de stock en el servidor.
+La relación entre pedido, proveedor y productos se implementa en el capítulo 25. Permanecen pendientes los tipos mencionados en el informe, la relación directa de catálogo con proveedores, las transferencias entre locales, reportes de valorización, reservas de stock, edición optimista de catálogo y políticas de conservación del historial. Las ediciones simultáneas de catálogo se serializan y prevalece la última confirmada; no existe control de versión de formulario. Ventas y devoluciones ya utilizan la regla transaccional de stock en el servidor.
 
 ### 14.9 Control de stock opcional y operación
 
@@ -1019,7 +1024,7 @@ La migración 011 agrega configuracion_stock, con una fila de identidad 1, indic
 
 Las ventas anteriores a la migración se consideran controladas porque descontaban stock. Las nuevas guardan su modo dentro de la misma transacción de venta. Devolver una venta realizada sin control no repone unidades al reactivar la opción. Una corrección de remito realizada sin control conserva las existencias y deja esa venta fuera de posteriores ajustes automáticos de stock; sus cantidades, importes y cuenta se actualizan según las reglas de corrección.
 
-El instalador limpio incorpora ambas tablas: 29 tablas y tres roles. Una base ya creada hasta 010 requiere aplicar 011 una sola vez con cuenta administradora. La cuenta del .env mantiene permisos de datos, sin CREATE. No se crean tablas al arrancar ni se repite la migración sobre una instalación que ya las incluya.
+Al incorporar la migración 011, el instalador contaba con 29 tablas y tres roles. El instalador vigente, ampliado hasta 013, tiene 41 tablas. Una base ya creada hasta 010 requiere aplicar 011 una sola vez con cuenta administradora. La cuenta del .env mantiene permisos de datos, sin CREATE. No se crean tablas al arrancar ni se repite la migración sobre una instalación que ya las incluya.
 
 ### 14.11 API, permisos y transacciones del ajuste
 
@@ -1047,7 +1052,7 @@ En backend, SettingsModule publica el contrato y StockSettingsService coordina v
 
 Las existencias quedan congeladas durante la desactivación. Antes de volver a usar control hay que revisar el inventario físico y, con el modo activado, registrar los ajustes necesarios mediante movimientos autorizados. No hay reconstrucción retroactiva automática de las operaciones realizadas sin control.
 
-Además de las 33 pruebas generales, stock-mode.integration.mjs verifica el cambio global en una base desechable independiente: permisos, CSRF, validación, versiones concurrentes, persistencia, ventas con stock cero y fila ausente, devoluciones sin reposición ficticia, ventas históricas, correcciones, reintentos tras cambiar modo y rollback si falla auditoría. Nunca ejecutar esa prueba en la base de trabajo del usuario.
+Además de la suite general, stock-mode.integration.mjs verifica el cambio global en una base desechable independiente: permisos, CSRF, validación, versiones concurrentes, persistencia, ventas con stock cero y fila ausente, devoluciones sin reposición ficticia, ventas históricas, correcciones, reintentos tras cambiar modo y rollback si falla auditoría. Nunca ejecutar esa prueba en la base de trabajo del usuario.
 
 El comando npm run test:stock-mode -w @del-sol/backend exige DB_NAME con el prefijo del_sol_stock_test_ y doce dígitos hexadecimales, y STOCK_MODE_TEST_DATABASE coincidente. La base debe tener el esquema instalado; después de la prueba se descarta exclusivamente esa base aislada. El recorrido de navegador verifica la opción administrativa, el estado limitado a esa sección y los botones finales Ver remito de ambas modalidades.
 
@@ -1229,11 +1234,11 @@ Abrir caja muestra el formulario en una ventana. Al confirmar correctamente, se 
 
 ### 18.1 Alcance por completar
 
-Compras y recepciones, presupuestos, reportes consolidados, backups administrables y asistente siguen pendientes. La cuenta corriente de proveedores está implementada; sus ventanas se describen en el capítulo 24 y su modelo en docs/PROVEEDORES.md. Los listados de ventas, deuda y caja existentes no equivalen a un módulo completo de reportes gerenciales. Deben contrastarse las relaciones de compras con el modelo original antes de implementarlas.
+Presupuestos, reportes consolidados, backups administrables y asistente siguen pendientes. Compras y recepciones están implementadas y se describen en el capítulo 25. La cuenta corriente de proveedores está implementada; sus ventanas se describen en el capítulo 24 y su modelo en docs/PROVEEDORES.md. Los listados de ventas, deuda y caja existentes no equivalen a un módulo completo de reportes gerenciales. Las tablas originales de órdenes se conservaron; las tablas adicionales de recepción fueron aprobadas antes de implementarse.
 
 ### 18.2 Integridad entre módulos
 
-Un presupuesto futuro no deberá modificar stock, caja ni deuda. Emitir una orden de compra tampoco debe confundirse con recibir mercadería. Las ventas implementadas actualizan sus efectos en una transacción; compras deberá seguir el mismo criterio.
+Un presupuesto futuro no deberá modificar stock, caja ni deuda. Emitir una orden de compra tampoco debe confundirse con recibir mercadería. Las ventas y las recepciones implementadas actualizan sus efectos en una transacción.
 
 ### 18.3 Consistencia y evolución
 
@@ -1319,9 +1324,9 @@ Se simulan ambos vencimientos modificando marcas de tiempo de sesiones temporale
 
 ### 20.3 Evidencia y límites de la edición
 
-La suite backend comprende 33 pruebas: identidad, auditoría, productos, FIFO, ventas, caja, devoluciones, correcciones y numeración minorista. Se verifican precisión decimal, permisos, CSRF, rollback, concurrencia y reintentos. Las pruebas de integración requieren MySQL y crean datos temporales; ejecutarlas únicamente en desarrollo.
+La suite general del commit de referencia comprende 39 pruebas: identidad, auditoría, productos, FIFO, ventas, caja, devoluciones, correcciones, proveedores y compras. Otra prueba dedicada verifica el control de stock opcional en una base aislada, para un total de 40. Se verifican precisión decimal, permisos, CSRF, rollback, concurrencia y reintentos. Las pruebas de integración requieren MySQL y crean datos temporales; ejecutarlas únicamente en desarrollo.
 
-El recorrido de navegador contra API y MySQL reales verifica formularios, navegación exclusiva, confirmación visible, recuperación de respuesta perdida, remitos, devoluciones, cierre y pantalla móvil. El instalador limpio fue comprobado en una base temporal independiente: 29 tablas, tres roles y ningún usuario. Las pruebas no acreditan carga ni disponibilidad productiva. La edición 1.6 suma una prueba de integración dedicada al stock opcional, ejecutada aparte por modificar un ajuste global, y la revisión del estado visible solo en Administración.
+El recorrido de navegador contra API y MySQL reales verifica formularios, navegación exclusiva, confirmación visible, recuperación de respuesta perdida, remitos, devoluciones, cierre y pantalla móvil. El instalador limpio vigente fue comprobado en una base temporal independiente: 41 tablas, tres roles y ningún usuario. Las pruebas no acreditan carga ni disponibilidad productiva. La edición 1.6 suma una prueba de integración dedicada al stock opcional, ejecutada aparte por modificar un ajuste global, y la revisión del estado visible solo en Administración.
 
 ### 20.4 Calidad pendiente
 
@@ -1421,7 +1426,7 @@ El control documental de esta entrega está en CONTROL-DOCUMENTAL.md. El conteni
 ### 23.4 Próximos hitos
 
 1. Validar funcionalmente el circuito completo con usuarios de la distribuidora.
-2. Integrar compras y recepción con proveedores respetando el modelo original.
+2. Validar el circuito de compras y recepción con usuarios de la distribuidora.
 3. Implementar presupuestos y reportes consolidados.
 4. Definir backups, restauración, monitoreo y despliegue.
 5. Mantener migraciones, pruebas y este manual junto con cada entrega aprobada.
@@ -1451,6 +1456,7 @@ No cambia ninguna tabla, migración, endpoint, regla FIFO ni permiso como consec
 | Auditoría | Ver detalle del evento | Actor, fecha, registro y comparación Antes y Después |
 | Caja | Abrir caja, Ver caja y Cerrar caja | Fondo inicial, resumen por medio, movimientos y diferencia |
 | Remitos | Ver / Imprimir e Imprimir remito desde el historial | Comprobante minorista o mayorista e impresión o PDF |
+| Compras | Nueva orden, detalle, edición, anulación, recepción y vínculo de factura | Pendientes por producto, local de recepción e impresión |
 
 Los nombres de los botones pueden incluir un número de caja, de comprobante o de movimiento para identificar el registro. La disponibilidad depende del rol, del estado y de las condiciones originales: saldo inicial único, proveedor activo, deuda para pagar y caja propia abierta, entre otras.
 
@@ -1492,7 +1498,7 @@ import { Modal } from "../components/Modal";
 
 `label` identifica la ventana para lectores de pantalla. `editorContent` contiene el título, los campos, la validación y las acciones del formulario existente. `close` actualiza el estado del módulo y `busy` impide cerrar durante la solicitud. La ventana no sabe calcular precios ni ejecutar SQL. Para cuentas corrientes y detalles extensos se agrega `wide`.
 
-El inicio usa `useLayoutEffect` para abrir el diálogo y conservar el elemento que lo invocó antes de los efectos de los formularios. Un `useRef` guarda ese elemento para evitar reemplazarlo durante las comprobaciones de montaje de React. Al desmontar se cierra el diálogo, se restaura el desplazamiento del documento y se devuelve el foco al elemento invocador si sigue conectado.
+El inicio usa `useLayoutEffect` para abrir el diálogo y conservar el elemento que lo invocó antes de los efectos de los formularios. Un `useRef` guarda ese elemento para evitar reemplazarlo durante las comprobaciones de montaje de React. Al desmontar se cierra el diálogo y se devuelve el foco al elemento invocador si sigue conectado. Un contador compartido mantiene el desplazamiento del documento bloqueado mientras quede al menos una ventana abierta; esto contempla los casos en que varias ventanas se desmontan juntas al confirmar una recepción.
 
 ### 24.6 Teclado cierre y estado de guardado
 
@@ -1527,14 +1533,195 @@ El bloqueo cubre el tiempo de envío; no constituye una advertencia sobre cambio
 
 El botón Imprimir / Guardar PDF llama a `window.print()`. El navegador ofrece impresora o guardado en PDF. Los estilos `@media print` ocultan los elementos ajenos al comprobante, la barra Cerrar ventana y las herramientas de impresión. El diálogo pierde sus límites de altura, ancho y desplazamiento para dejar fluir todas las líneas; el formato de impresión usa A4 con márgenes de 15 mm y evita dividir una fila entre páginas cuando es posible.
 
-Al cerrar se vuelve al historial y al botón que inició la consulta. `DocumentButton` guarda una referencia a ese botón y restaura el foco después de cerrar la ventana; esto cubre la carga asíncrona durante la que el botón estuvo deshabilitado. Los permisos para obtener el documento se mantienen en su endpoint.
+Al cerrar se vuelve al historial y al botón que inició la consulta. `DocumentButton` guarda una referencia a ese botón y usa `useLayoutEffect` para restaurar el foco en el mismo render del cierre. Esto cubre la carga asíncrona durante la que el botón estuvo deshabilitado y evita que un callback tardío interrumpa la escritura en la siguiente venta. Los permisos para obtener el documento se mantienen en su endpoint.
 
 ### 24.8 Validación realizada y límites de cobertura
 
-Los cambios de interfaz y la adaptación de recorridos están publicados hasta el commit `cac07d8668274037b361c09f3dbe464c5b8ae8a5`. La ejecución de GitHub Actions 51227466667 terminó aprobada: avisos de seguridad altos y críticos, tipos, compilación, bases MySQL temporales, pruebas generales, stock opcional y recorrido de ventas, proveedores y Administración en Chromium. La dirección de consulta es https://github.com/MatiasYacob/del-sol/actions/runs/51227466667.
+La edición 1.7 documentó los cambios de interfaz y la adaptación de recorridos publicados hasta el commit `cac07d8668274037b361c09f3dbe464c5b8ae8a5`. La ejecución de GitHub Actions 51227466667 terminó aprobada: avisos de seguridad altos y críticos, tipos, compilación, bases MySQL temporales, pruebas generales, stock opcional y recorrido de ventas, proveedores y Administración en Chromium. La dirección de consulta es https://github.com/MatiasYacob/del-sol/actions/runs/51227466667.
 
 Las pruebas de navegador se adaptaron para abrir y cerrar las ventanas antes de continuar. En Caja se diferencia el botón del listado del botón de confirmación dentro del diálogo; en proveedores se cierra el formulario confirmado antes de operar con la cuenta. La corrección de estos selectores no modifica la lógica financiera. El resultado de CI corresponde al código citado, no acredita pruebas de carga ni un despliegue productivo.
 
 Además se realizaron comprobaciones locales con respuestas simuladas en escritorio de 1440 píxeles y pantalla estrecha de 390. Cubrieron ventanas principales y secundarias, datos de edición, relación zona y subzona, errores dentro de la ventana, cierre mediante botones y Escape, devolución del foco y bloqueo durante solicitudes. Esas comprobaciones no escribieron en MySQL y no equivalen a integración real de cada combinación de permisos. Se generaron PDF de remitos minoristas y mayoristas con 65 líneas; se verificó la última línea, la paginación y la exclusión del listado y los botones.
 
 Para mantener el sistema, revisar primero el componente común cuando falle el cierre, el foco o el tamaño en varios módulos. Si el error afecta importe, permisos, stock o saldo, seguir el formulario, el cliente HTTP y el endpoint correspondiente. Los navegadores de escritorio y móvil reales deben validarse antes de producción; no se certificó compatibilidad con navegadores antiguos ni tecnologías de asistencia específicas.
+
+## 25 Compras y recepción de mercadería
+
+### 25.1 Alcance y decisiones funcionales
+
+El módulo registra qué mercadería se pide a un proveedor y qué cantidades llegan a cada local. Se accede desde Operaciones, Órdenes de compra. Permite crear, consultar, editar antes de recibir, anular sin recepciones, registrar entregas parciales, consultar recepciones, vincular una factura existente e imprimir los documentos informativos.
+
+Se distinguen tres hechos. La orden expresa un pedido y no mueve stock ni deuda. La recepción registra mercadería y aplica el control de stock configurado. La factura de proveedor, registrada desde Proveedores, genera la obligación financiera y aplica el crédito disponible de acuerdo con el módulo existente. Relacionar esa factura con una recepción no vuelve a generar deuda ni registra un pago.
+
+No se agregó una tabla Compra ambigua para duplicar el circuito. Se conservaron las dos entidades originales de órdenes de 2026 y se aprobaron tres tablas adicionales para estado y recepción. Las cantidades permanecen INT; en este módulo no se incorporan precios al pedido ni costos por línea recibida. Los precios existentes del catálogo y los importes de proveedores siguen utilizando DECIMAL.
+
+### 25.2 Modelo original y relaciones
+
+La referencia física es Diagrama BD.drawio de TALLER 2026, contrastada con el informe final y el DER. El informe pide conservar un registro detallado de productos pedidos y fecha. El diagrama físico contiene Orden_Compra y Orden_Compra_Detalle; no detalla una estructura suficiente para recepciones parciales por local.
+
+| Tabla original | Campos conservados | Relación |
+| --- | --- | --- |
+| Orden_Compra | Id INT, Numero INT, Fecha_Pedido DATE, Id_Proveedor INT | Cada orden pertenece a un Proveedor |
+| Orden_Compra_Detalle | Id INT, Id_Producto INT, Id_Orden_Compra INT, Cantidad INT | Cada línea relaciona una orden con Produto |
+
+Se mantiene la grafía Produto de la base original. Fecha_Pedido admite NULL en SQL conforme al modelo; el formulario y la API exigen una fecha válida para nuevos pedidos. Se agregan autoincrementos, claves foráneas, número de orden positivo y único y una línea por producto dentro de una orden como precisiones de integridad. No se crea una entidad Local: se usa el campo entero y los locales habilitados por STOCK_LOCALS.
+
+Un proveedor puede tener muchas órdenes; una orden tiene muchas líneas y puede tener varias recepciones. Cada recepción corresponde a una orden y un local. Sus líneas apuntan a las líneas de esa misma orden. Una factura puede respaldar varias recepciones; una recepción admite como máximo un vínculo de factura en esta versión.
+
+### 25.3 Tablas adicionales aprobadas
+
+La migración 013_purchases.sql crea cinco tablas: las dos originales y las tres de esta sección. El instalador limpio incorpora las mismas definiciones y crea 41 tablas en total. La aplicación no sincroniza ni crea el esquema al arrancar.
+
+| Tabla adicional | Campos | Función |
+| --- | --- | --- |
+| orden_compra_estado | orden_id, anulada, motivo, usuario_anulacion, fecha_anulacion, version | Estado técnico, anulación trazable y control de edición concurrente |
+| Recepcion_Compra | Id, Id_Orden_Compra, Local, Fecha, Comprobante, Observacion, Id_Factura, Id_Usuario, Controla_Stock, Creada_En | Cabecera del hecho de recepción |
+| Recepcion_Compra_Detalle | Id, Id_Recepcion, Id_Orden_Compra, Id_Orden_Detalle, Cantidad | Cantidades recibidas de cada línea del pedido |
+
+Recepcion_Compra y su detalle son entidades nuevas de negocio, no simples tablas técnicas. El motivo de anulación admite hasta 250 caracteres. El comprobante de recepción es obligatorio, admite hasta 50 caracteres y es único dentro de una orden. Observacion admite hasta 250 y puede guardarse vacía. Id_Factura es opcional; se comprueba que corresponda al mismo proveedor antes de confirmarlo. Controla_Stock conserva el criterio aplicado a esa recepción, aunque luego cambie la configuración global.
+
+Las claves foráneas compuestas de recepción y detalle incluyen Id_Orden_Compra. Evitan que una línea de recepción quede asociada a una línea de otra orden incluso ante una escritura fuera de la API. La cantidad debe ser positiva y la misma línea del pedido no se puede repetir dentro de una recepción. No se agregan columnas a las tablas originales para guardar totales derivados o estado de interfaz.
+
+### 25.4 Estados edición y anulación
+
+El estado se calcula a partir de las cantidades y la marca de anulación. No se mantiene una cadena de estado que pueda quedar desactualizada respecto de las recepciones.
+
+| Estado visible | Condición | Acciones principales |
+| --- | --- | --- |
+| Pendiente | Orden vigente sin recepciones | Editar, anular, recibir e imprimir |
+| Parcial | Existe recepción y queda cantidad pendiente | Recibir lo pendiente, consultar e imprimir |
+| Recibida | Todas las líneas están completas | Consultar recepciones e imprimir |
+| Anulada | Se confirmó la anulación sin recepciones | Consultar motivo e imprimir el registro conservado |
+
+Editar orden y Anular orden requieren la versión consultada. Si otra persona ya modificó o recibió la orden, se rechaza la operación y se debe volver a consultarla. El servidor aplica estas reglas aunque el botón no esté disponible en la pantalla.
+
+Después de la primera recepción no se permite editar ni anular el pedido. Tampoco se borra una recepción confirmada ni se cierra artificialmente el saldo pendiente de una orden parcial. Las correcciones y devoluciones a proveedor no forman parte de esta versión y requieren un circuito explícito posterior.
+
+### 25.5 Operación desde las ventanas
+
+La pantalla principal ofrece Órdenes de compra y Recepciones de mercadería, búsqueda y filtros por fechas. El listado de órdenes admite los estados Pendiente, Parcial, Recibida y Anulada. La búsqueda de órdenes usa proveedor o número; la de recepciones también usa el comprobante. Las fechas corresponden al pedido en el primer listado y a la recepción en el segundo. Los resultados se cuentan y paginan en la API.
+
+Nueva orden de compra abre una ventana amplia. Se ingresan número, fecha y proveedor activo y se agregan productos activos mediante buscadores paginados. El número es un entero positivo introducido por el usuario; no se genera automáticamente. Se permiten entre una y cien líneas distintas con cantidades enteras positivas. Guardar orden presenta el detalle y la confirmación sin afectar deuda ni stock.
+
+Ver orden muestra producto, pedido, recibido y pendiente, estado y recepciones relacionadas. Editar y Anular aparecen solamente antes de recibir. Registrar recepción abre una ventana secundaria sobre la orden; Cancelar recepción o Escape vuelve al detalle. Ver recepción muestra local, fecha, comprobante, productos y factura vinculada. Desde allí se puede volver a la orden o abrir Vincular factura.
+
+Se reutiliza Modal.tsx para bloquear el fondo, adaptar el ancho, devolver el foco y cerrar solo la ventana superior con Escape. Durante el envío se impide el cierre. Los errores quedan dentro del formulario y los resultados confirmados aparecen en el detalle. Al cambiar de la recepción confirmada al detalle se desmontan las ventanas anteriores sin dejar bloqueado el desplazamiento del documento.
+
+### 25.6 Recepciones parciales y cálculo de pendientes
+
+Al registrar una recepción se elige un único local, fecha, comprobante, observación opcional y cantidad recibida de cada producto. Las cantidades vacías o cero no se envían como líneas. Debe existir al menos una línea positiva; ninguna puede superar lo que queda pendiente ni pertenecer a otra orden. La fecha no puede ser anterior al pedido ni posterior al día actual de Argentina.
+
+Ejemplo: una orden pide 100 filtros. La primera recepción registra 60 en el local 1; quedan 40. Una segunda recepción registra 25 en el local 2; quedan 15. Una tercera recibe los 15 en el local 3 y completa la orden. Las tres recepciones se conservan con sus fechas y comprobantes.
+
+El cálculo se realiza por línea del pedido. Se suma Recepcion_Compra_Detalle.Cantidad para Id_Orden_Detalle y se resta de Orden_Compra_Detalle.Cantidad. Los totales de cabecera son la suma de esas cantidades, no importes monetarios.
+
+```sql
+SELECT d.Id,
+       d.Cantidad AS pedido,
+       COALESCE(SUM(rd.Cantidad), 0) AS recibido,
+       d.Cantidad - COALESCE(SUM(rd.Cantidad), 0) AS pendiente
+FROM Orden_Compra_Detalle d
+LEFT JOIN Recepcion_Compra_Detalle rd
+  ON rd.Id_Orden_Detalle = d.Id
+WHERE d.Id_Orden_Compra = ?
+GROUP BY d.Id, d.Cantidad;
+```
+
+El parámetro representa la orden elegida y se envía separado del texto SQL. La consulta es ilustrativa del cálculo; el repositorio usa subconsultas equivalentes. Las sumas que mysql2 devuelve como texto se normalizan a números para el contrato de cantidades, que están acotadas a INT por línea. No se aplica esa conversión a dinero DECIMAL.
+
+### 25.7 Stock deuda y factura existente
+
+Con control de stock activado, la recepción suma unidades a Stock_Producto para el producto y local. Si falta esa fila, se crea con mínimo cero antes de sumar. Se rechaza un resultado que supere el rango INT. Se registra también un ingreso de stock auditado con referencia a la recepción y al número de orden.
+
+Con control desactivado se conserva la recepción, se reduce lo pendiente del pedido y no se altera Stock_Producto. Controla_Stock guarda esa decisión. Reactivar el control después no ingresa retroactivamente esas cantidades. El estado del control continúa visible únicamente en su sección de Administración, conforme al criterio aprobado para el sistema.
+
+La factura puede elegirse durante la recepción o vincularse después desde su detalle. El buscador consulta facturas del proveedor de la orden. La API vuelve a comprobar esa pertenencia y rechaza una factura de otro proveedor. Una vez confirmado el vínculo, no se permite sustituirlo desde esta pantalla. La misma factura puede relacionarse con varias recepciones para respaldar entregas parciales.
+
+Ni la orden ni la recepción generan una Factura, un Pago_a_Proveedor, una nota de crédito ni un movimiento de Caja. Se utilizan los documentos financieros existentes. La vinculación no modifica Cuenta_Con_Proveedor ni reaplica FIFO. Tampoco se actualiza automáticamente Precio_Compra, ni se asignan costos de recepción o valorización a las líneas del pedido.
+
+### 25.8 Recorrido por capas y ejemplo de recepción
+
+PurchasesPage.tsx contiene los listados, los filtros y la selección de orden o recepción. PurchaseForms.tsx contiene las ventanas de alta, edición, recepción, anulación y vínculo. PurchasePicker.tsx pagina proveedores, productos y facturas. El cliente HTTP compartido envía cookie y CSRF; useSafeOperation conserva el mismo intento ante una respuesta incierta.
+
+El controlador PurchasesController comprueba acceso mediante los guards globales y Roles. Las funciones de purchases.validation.ts rechazan campos desconocidos, fechas inválidas, UUID incorrecto, cantidades fuera de rango y líneas repetidas. PurchasesRepository coordina SQL parametrizado, bloqueos, recepción, stock y auditoría mediante DatabaseService. No hay SQL en los componentes React ni decisiones de stock confiadas al navegador.
+
+Ejemplo ilustrativo de cuerpo para POST /api/compras/42/recepciones:
+
+```json
+{
+  "local": 2,
+  "date": "2026-12-23",
+  "reference": "REM-PROV-DEMO-01",
+  "note": "Entrega parcial de ejemplo",
+  "invoiceId": null,
+  "items": [
+    { "detailId": 101, "quantity": 6 }
+  ],
+  "requestId": "f872846a-b417-4c35-9481-510217482058"
+}
+```
+
+Los identificadores 42 y 101 son ejemplos; detailId identifica la línea de la orden, no el producto. Esto permite verificar el pendiente exacto y evita recibir mercadería ajena al pedido. La fecha debe ajustarse al caso real. requestId debe generarse una vez por intento lógico; no copiar el UUID del ejemplo para crear operaciones distintas. invoiceId null permite recibir antes de disponer de la factura.
+
+El importe de una compra no se calcula multiplicando estas cantidades por un precio vigente del catálogo. La obligación económica se conserva en la factura registrada por Proveedores. Esta separación evita cambiar una deuda histórica cuando se edita un precio de producto.
+
+### 25.9 Concurrencia reintentos y auditoría
+
+Cada escritura usa una transacción InnoDB con aislamiento READ COMMITTED. Primero se bloquea el actor y se revalida que esté activo y conserve uno de los dos roles permitidos. Para recibir se obtiene un bloqueo compartido de configuracion_stock; se bloquean proveedor, orden y productos en un orden consistente y se validan los pendientes antes de modificar stock.
+
+El bloqueo de la orden serializa recepciones y ediciones de usuarios distintos. Si dos personas intentan recibir las últimas seis unidades, solo una puede confirmarlas; la siguiente comprueba el pendiente actualizado y se rechaza. Las líneas se procesan en orden de producto para reducir bloqueos cruzados. Un interbloqueo o espera vencida se informa como conflicto para reintentar la misma operación.
+
+La cabecera, sus líneas, el incremento de versión, las existencias cuando corresponde y los eventos de auditoría se confirman juntos. Si falla la auditoría, se revierte toda la recepción. Los eventos del módulo compras guardan el identificador de operación y una entrada normalizada permitida, sin credenciales. Los eventos de stock permiten consultar el ingreso desde el historial existente.
+
+La identidad de reintento se registra en auditoria_eventos para el módulo compras y el actor. Antes de escribir, replay busca requestId y compara los valores normalizados de la solicitud. Un mismo intento confirmado devuelve el identificador original; cambiar operación o contenido con ese UUID produce conflicto. Por eso no se debe purgar esa auditoría sin conservar las identidades necesarias para evitar duplicados. No existe una columna Request_Id adicional en las tablas originales de órdenes.
+
+### 25.10 Permisos API y validación
+
+Administrador del sistema y Administrativo general pueden consultar y operar. Administrativo de ventas no ve la opción y la API lo rechaza. Las escrituras requieren sesión, origen válido y X-CSRF-Token. Los permisos se vuelven a comprobar dentro de la transacción. El interceptor de Administración evita almacenar respuestas sensibles en caché.
+
+| Método y ruta bajo /api | Operación |
+| --- | --- |
+| GET /compras | Listar órdenes por búsqueda, estado y fechas |
+| GET /compras/:id | Ver pedido, líneas pendientes y recepciones |
+| POST /compras | Crear orden sin mover stock ni deuda |
+| PATCH /compras/:id | Editar orden sin recepciones y con versión vigente |
+| POST /compras/:id/anular | Anular orden sin recepciones, con versión y motivo |
+| POST /compras/:id/recepciones | Confirmar recepción parcial o completa por local |
+| GET /compras/recepciones | Listar recepciones por búsqueda y fechas |
+| GET /compras/recepciones/:id | Consultar detalle y factura vinculada |
+| POST /compras/recepciones/:id/factura | Vincular una factura existente del mismo proveedor |
+
+Los listados aceptan search, from, to, page y pageSize; el de órdenes utiliza además state con all, pending, partial, received o cancelled. El tamaño de página se limita a 50. Las líneas de pedido y recepción se limitan a cien, con enteros positivos hasta 2147483647. La versión de edición admite cero. Los cuerpos desconocidos y los campos no permitidos se rechazan. La especificación Swagger se publica en /api/docs.
+
+El número de orden es único en todo el sistema. El comprobante de recepción es único por orden. Un duplicado se devuelve como conflicto, sin generar un segundo documento. Los datos de fecha y local, el proveedor y los productos activos se verifican en el servidor, incluso si el formulario ya los filtró.
+
+### 25.11 Impresión y ejemplos cargados
+
+El detalle ofrece Imprimir orden / Guardar PDF o Imprimir recepción / Guardar PDF. Se abre una ventana Documento de compra que reutiliza el estilo sales-print-root. Imprimir / Guardar PDF invoca la impresión del navegador; el listado, las otras ventanas y los controles se ocultan en el documento impreso. Son documentos informativos sin valor fiscal y no sustituyen una factura del proveedor.
+
+Las órdenes muestran proveedor, número, fecha, estado, productos y cantidades pedidas. Las recepciones muestran orden, local, fecha, comprobante y cantidades recibidas. Se conserva el acceso al detalle al cerrar la ventana de impresión. La navegación y el desplazamiento horizontal de tablas están disponibles también en pantalla estrecha.
+
+Se realizó una carga puntual de seis órdenes DEMO para probar visualmente los estados. No se agregó un instalador de mocks ni se subieron esas filas a GitHub. La tabla siguiente describe el estado inicial de esa muestra; puede cambiar si el usuario continúa probando.
+
+| Orden de ejemplo | Proveedor DEMO | Estado inicial | Pedido y recibido | Recepciones |
+| --- | --- | --- | --- | --- |
+| 970001 | Lubricantes Horizonte | Pendiente | 36 y 0 | 0 |
+| 970002 | Repuestos Del Litoral | Pendiente | 50 y 0 | 0 |
+| 970003 | Envases Paraná | Parcial | 60 y 25 | 1 |
+| 970004 | Accesorios Ruta 12 | Parcial | 90 y 50 | 2 |
+| 970005 | Distribuciones Costa | Recibida | 40 y 40 | 1 |
+| 970006 | Filtros San Martín | Recibida | 60 y 60 | 2 |
+
+Las seis recepciones de ejemplo se repartieron entre los tres locales y varias fechas. Al cargarlas, el control de stock estaba desactivado: no se modificaron existencias. Tampoco se alteraron las deudas. Los comprobantes usan el prefijo DEMO-REC y las observaciones los identifican como datos ficticios.
+
+### 25.12 Pruebas evidencia y límites de esta edición
+
+La referencia publicada es el commit 43980458052dbf62512241d6c80c5b7cf9c4d33a. GitHub Actions, ejecución 51490978832, finalizó con success: dependencias sin avisos altos o críticos que bloqueen el flujo, tipos, compilación backend/frontend, instalación de las bases MySQL, 39 pruebas generales, una prueba dedicada de stock opcional y recorridos de navegador. Consulta: https://github.com/MatiasYacob/del-sol/actions/runs/51490978832. Esa evidencia corresponde al código; la generación de esta edición documental se comprueba por separado.
+
+purchases.rules.test.mjs comprueba cuerpos, fechas, UUID, rangos y repetición de líneas. purchases.integration.test.mjs comprueba roles, sesión y CSRF, edición con versión, recepciones parciales, sobreentrega rechazada, concurrencia por lo pendiente, reintento sin duplicación, factura de otro proveedor rechazada, vínculo sin deuda adicional, anulación y rollback ante auditoría fallida.
+
+purchases.flow.mjs forma parte del recorrido de navegador de CI: crea una orden, recibe seis unidades en un local y cuatro en otro, recupera una respuesta perdida sin duplicar, vincula una factura existente, comprueba la deuda conservada, la impresión y la vista móvil. Antes de publicar se verificó también el módulo en una base temporal independiente con control de stock activado y desactivado; esa base se eliminó después de las comprobaciones.
+
+La primera ejecución remota detectó que, al cerrar un remito, la devolución tardía del foco podía interrumpir la escritura en el siguiente producto. Se reemplazó el callback diferido por useLayoutEffect en DocumentButton. La ejecución completa del commit citado aprobó después de esa corrección. No se ocultó el fallo eliminando la comprobación del campo de venta.
+
+Permanecen fuera del alcance devoluciones a proveedor, corrección o anulación de recepciones confirmadas, cierre forzado de pendientes de una orden parcial, recepción sin orden previa, entrega superior a la pedida, sustituciones de producto, transferencias entre locales, costos de recepción y valorización. Los documentos no generan facturación fiscal, pagos automáticos ni asientos contables. Las pruebas no certifican carga o disponibilidad productiva.

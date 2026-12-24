@@ -1,35 +1,41 @@
 # Control documental
 
-Edición 1.7 — 23 de diciembre de 2026.
+Edición 1.8 — 24 de diciembre de 2026.
 
-## Alcance aprobado
+## Alcance autorizado
 
-Actualización autorizada por el usuario después de implementar y revisar las ventanas. Manual integrado de 58 páginas, 24 capítulos y 144 apartados. La fuente editable, el HTML y el PDF se regeneran juntos. Se agregan referencias en los capítulos 5 y 13 a 17 y el capítulo 24 completo; se actualizan portada, estado de proveedores, referencia a integración continua y enlace desde README.
+El usuario solicitó integrar Compras y Recepción en el manual después de probar los ejemplos y publicar el módulo. Se conservan los capítulos anteriores, se agrega el capítulo 25 y se actualizan portada, matriz de avance, migraciones, pendientes, API, ventanas, pruebas, inventario e índice. El manual cuenta con 67 páginas, 25 capítulos y 156 apartados.
 
-## Cambios documentados
+## Contenido incorporado
 
-Ventanas de nuevo y edición de proveedores, clientes, zonas, subzonas, productos, marcas, empleados y usuarios; información ampliada; cuentas corrientes; movimientos de stock y mínimo; restablecimiento de contraseña; detalle de Auditoría; apertura, detalle y cierre de Caja; remitos e impresión. En cuentas de clientes: pago, saldo inicial y modificación o anulación de movimientos. En cuentas de proveedores: factura, pago, nota de crédito y aplicaciones.
+Modelo original Orden_Compra y Orden_Compra_Detalle; tablas aprobadas orden_compra_estado, Recepcion_Compra y Recepcion_Compra_Detalle. Diccionario de campos y relaciones, estados derivados y versión, edición y anulación antes de recibir, ventanas y buscadores, recepciones parciales por local, rangos INT, cálculos de pendientes, stock opcional, transacción y bloqueos, auditoría e idempotencia. Se explican los límites entre pedido, recepción y factura, el vínculo sin deuda duplicada y la impresión informativa. Incluye ejemplos SQL y JSON explicados.
 
-Se explican el componente Modal compartido, dialog nativo y portal, foco y teclado, cancelación sin propagación a la ventana inferior, desplazamiento y adaptación móvil, bloqueo al guardar, errores, confirmaciones y límites. La vista de cierre de Caja sustituye el detalle dentro de la misma ventana. Los formularios de cuentas corrientes abren una ventana secundaria y vuelven a la cuenta al cerrarse.
+Se incorporan el contador de ventanas abiertas para restaurar el desplazamiento y la corrección de foco de DocumentButton mediante useLayoutEffect. Las referencias que todavía presentaban compras como pendiente o indicaban una instalación nueva de 29 tablas se corrigen a la situación vigente. No se reescriben como actuales las evidencias históricas de ediciones previas.
 
 ## Evidencia de software
 
-Código de referencia publicado: cac07d8668274037b361c09f3dbe464c5b8ae8a5. GitHub Actions, ejecución 51227466667, terminó con success: revisión de dependencias, tipos, compilación backend/frontend, preparación MySQL, pruebas generales, stock opcional y navegador. Consulta: https://github.com/MatiasYacob/del-sol/actions/runs/51227466667. Esta evidencia corresponde al código de ventanas y sus recorridos, antes de esta actualización documental.
+Commit de referencia: 43980458052dbf62512241d6c80c5b7cf9c4d33a. GitHub Actions, ejecución 51490978832, terminó en success. Aprobaron revisión de dependencias altas y críticas, tipos, compilación backend/frontend, instalación limpia MySQL, 39 pruebas generales, una de stock opcional y el recorrido de navegador, incluido Compras. Consulta: https://github.com/MatiasYacob/del-sol/actions/runs/51490978832.
 
-Las pruebas de navegador se adaptaron a las nuevas ventanas: apertura y confirmación de Caja se seleccionan por separado; se cierran los formularios de proveedores antes de continuar. El fallo intermedio de selector ambiguo se corrigió y la última ejecución completa aprobó.
+Las pruebas de Compras cubren roles, sesión y CSRF, contratos, rangos, versión, parciales, cantidades excedidas, concurrencia, reintentos, factura ajena rechazada, vínculo sin deuda adicional, anulación y rollback ante fallo de auditoría. El navegador verifica dos locales, respuesta perdida, comprobante, impresión y móvil. También se verificó el circuito en una base temporal independiente con stock activado y desactivado; la base se eliminó al terminar.
 
-Comprobaciones locales adicionales con respuestas simuladas en 1440 y 390 píxeles: apertura, edición, zona asociada, errores, bloqueo durante envío, Escape, retorno del foco y permanencia de la cuenta al cerrar una ventana secundaria. No modificaron MySQL. La prueba de PDF incluyó remitos minoristas y mayoristas de 65 líneas, con última línea presente y listado excluido. No se atribuye a estas comprobaciones cobertura de integración de todos los permisos.
+La ejecución anterior detectó una devolución tardía del foco al cerrar un remito, que podía interrumpir la siguiente venta. Se corrigió el comportamiento y se mantuvo la comprobación. La última ejecución completa aprobó. La evidencia de CI pertenece a ese código, no a una supuesta ejecución posterior a los cambios documentales de esta edición.
+
+## Esquema y datos de ejemplo
+
+La migración 013 ya fue aplicada al entorno de desarrollo con conexión administradora. Crea cinco tablas y conserva las anteriores: total 41. El instalador limpio y la preparación de CI incorporan el mismo esquema. La cuenta normal mantiene permisos de datos; CREATE se utiliza solo para instalar el esquema. Error 1050 exige comprobar qué tablas existen antes de repetir, nunca borrarlas automáticamente.
+
+Se documenta como muestra histórica la carga puntual DEMO de seis órdenes y seis recepciones: dos pendientes, dos parciales y dos completas, distribuidas entre tres locales. Al cargarlas, stock estaba desactivado y no se modificaron existencias ni deudas. Esos datos viven solo en desarrollo; no se versionaron filas ni se creó un seed reutilizable. Su estado puede variar al continuar las pruebas.
 
 ## Verificación documental
 
-HTML y PDF generados desde la misma fuente. Índice con páginas y huella SHA-256 recalculado y comprobado después de regenerar. Enlaces internos, búsqueda de títulos y ancho móvil revisados. PDF renderizado para inspección visual, con revisión de la portada, el índice y el capítulo de ventanas. Inventario actualizado de fuentes del proyecto; excluye credenciales y el propio manual.
+Markdown, HTML y PDF se regeneran desde la misma fuente. Se recalculan páginas e índice asociado a SHA-256 y se comprueban nuevamente tras la impresión final. Se revisan enlaces internos, búsqueda de títulos, ancho móvil y páginas renderizadas, incluidos portada, índice y capítulo de Compras. El inventario incluye código, pruebas y flujo de CI, excluye el propio manual y no lee credenciales.
 
-## Límites y continuidad
+## Límites
 
-La edición 1.7 documenta el cambio de presentación y no modifica esquema, API, permisos, FIFO ni reglas financieras. Proveedores está implementado para obligaciones y crédito; compras y recepción física siguen pendientes. También quedan presupuestos, reportes consolidados, backups administrables y despliegue productivo. Los documentos comerciales siguen siendo informativos sin emisión fiscal ARCA.
+No se agregan durante esta actualización funciones nuevas ni cambios de esquema o lógica. Compras no incluye recepción sin orden, sobreentrega, sustitución de productos, devolución a proveedor, corrección o anulación de recepciones, cierre forzado de pendientes, costos o valorización. Vincular una factura confirmada no puede modificarse desde la pantalla. Los documentos no tienen valor fiscal.
 
-No se certificaron carga, disponibilidad, lectores de pantalla específicos ni navegadores antiguos. Cerrar formularios puede descartar datos no confirmados; ante una respuesta incierta debe recuperarse el mismo intento o revisarse el historial antes de registrar otra operación. Los datos y ejemplos del manual son ilustrativos.
+Pendientes: presupuestos, reportes consolidados, backups administrables, asistente de consultas y despliegue productivo. Las pruebas no acreditan carga, disponibilidad ni compatibilidad universal con navegadores o lectores de pantalla.
 
 ## Mantenimiento
 
-Editar fuente/Manual-del-sistema.md, regenerar manual.html y Manual-tecnico-Del-Sol.pdf y verificar fuente/indice-paginas.json. Los estilos compartidos están en apps/frontend/src/components/modal.css y el comportamiento en Modal.tsx. Los estilos de impresión están en sales.css. Conservar las ediciones anteriores del escritorio en historial. No incluir secretos ni información real de operación.
+Editar fuente/Manual-del-sistema.md y regenerar manual.html y Manual-tecnico-Del-Sol.pdf. Recalcular y verificar fuente/indice-paginas.json cuando cambie la fuente. Conservar la edición anterior de la carpeta del escritorio en historial. Mantener fuera del documento y del repositorio las contraseñas, archivos privados y datos reales de operación.
