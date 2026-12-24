@@ -1,5 +1,5 @@
 // #==========# DOCUMENTO IMPRIMIBLE; EL NAVEGADOR PERMITE GUARDAR COMO PDF #==========#
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Modal } from "../components/Modal";
 import type { RequestApi } from "../products/api";
 import { price, eventDate } from "../products/api";
@@ -152,6 +152,16 @@ export function DocumentButton({
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
+  // Devolver el foco en el mismo render de cierre, sin un callback tardío
+  // que pueda interrumpir la escritura en el siguiente campo.
+  useLayoutEffect(() => {
+    if (data) wasOpen.current = true;
+    else if (wasOpen.current) {
+      wasOpen.current = false;
+      opener.current?.focus({ preventScroll: true });
+    }
+  }, [data]);
   return (
     <>
       <button
@@ -185,12 +195,7 @@ export function DocumentButton({
       {data && (
         <DocumentView
           data={data}
-          close={() => {
-            setData(null);
-            requestAnimationFrame(() =>
-              opener.current?.focus({ preventScroll: true }),
-            );
-          }}
+          close={() => setData(null)}
         />
       )}
     </>
