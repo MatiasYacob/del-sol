@@ -1,3 +1,4 @@
+import { QuotesPage } from "../quotes/QuotesPage";
 import { PurchasesPage } from "../purchases/PurchasesPage";
 import { SuppliersPage } from "../suppliers/SuppliersPage";
 import { StockSettingsPage } from "../settings/StockSettingsPage";
@@ -92,9 +93,13 @@ function Sidebar({
                         "configuracion_stock",
                       ].includes(option.id) ||
                         isAdmin) &&
-                      (!["productos", "clientes", "ventas", "caja"].includes(
-                        option.id,
-                      ) ||
+                      (![
+                        "productos",
+                        "clientes",
+                        "ventas",
+                        "caja",
+                        "presupuestos",
+                      ].includes(option.id) ||
                         canProducts),
                   )
                   .map((option) => (
@@ -198,6 +203,8 @@ export function HomePage({
               onUnauthorized={onUnauthorized}
               currentUserId={currentUserId}
             />
+          ) : selected?.id === "presupuestos" && canProducts ? (
+            <QuotesPage csrfToken={csrfToken} onUnauthorized={onUnauthorized} />
           ) : selected?.id === "compras" && canSuppliers ? (
             <PurchasesPage
               csrfToken={csrfToken}
@@ -235,6 +242,7 @@ export function HomePage({
             "productos",
             "proveedores",
             "compras",
+            "presupuestos",
             "clientes",
             "ventas",
             "caja",

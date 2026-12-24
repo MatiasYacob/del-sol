@@ -17,6 +17,7 @@ export const AUDIT_ACTIONS = [
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 export const AUDIT_MODULES = [
+  "presupuestos",
   "compras",
   "proveedores",
   "facturas_proveedores",
@@ -48,6 +49,27 @@ export function auditSnapshot(
 ) {
   if (!record) return null;
   const fields: Record<AuditModule, string[]> = {
+    presupuestos: [
+      "id",
+      "number",
+      "date",
+      "kind",
+      "clientId",
+      "recipientName",
+      "cuit",
+      "address",
+      "local",
+      "validUntil",
+      "note",
+      "total",
+      "totalDiscount",
+      "version",
+      "cancelled",
+      "cancelReason",
+      "items",
+      "requestId",
+      "input",
+    ],
     compras: ["id", "orderId", "requestId", "input", "stockTracked"],
     proveedores: [
       "name",

@@ -1,0 +1,13 @@
+/* #==========# COTIZACIONES EN VENTANAS Y DOCUMENTOS LEGIBLES #==========# */
+.quotes .admin-actions {
+  flex-wrap: wrap;
+}
+.quote-editor textarea {
+  width: 100%;
+  min-height: 80px;
+  font: inherit;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  resize: vertical;
+}

@@ -243,12 +243,14 @@ export function InvoiceCustomer({
   onChange,
   disabled,
   optional = false,
+  emptyCaption,
 }: {
   request: RequestApi;
   value: Client | null;
   onChange: (client: Client | null) => void;
   disabled: boolean;
   optional?: boolean;
+  emptyCaption?: string;
 }) {
   return (
     <div className="invoice-customer">
@@ -270,6 +272,8 @@ export function InvoiceCustomer({
           {value.cuit ? `CUIT ${value.cuit} · ` : ""}
           {value.address} · {value.zone}
         </p>
+      ) : emptyCaption ? (
+        <p className="field-hint">{emptyCaption}</p>
       ) : optional ? (
         <p className="field-hint">Sin selección: consumidor final.</p>
       ) : (
@@ -363,12 +367,14 @@ export function InvoiceGrid({
   rows,
   onChange,
   disabled,
+  documentLabel = "Detalle de la venta",
 }: {
   request: RequestApi;
   kind: "retail" | "wholesale";
   rows: SaleDraftLine[];
   onChange: (rows: SaleDraftLine[]) => void;
   disabled: boolean;
+  documentLabel?: string;
 }) {
   const [focusKey, setFocusKey] = useState<string | null>(null),
     summary = inspectSaleLines(rows, kind);
@@ -376,7 +382,7 @@ export function InvoiceGrid({
     onChange(rows.map((row) => (row.key === key ? { ...row, ...patch } : row)));
   }
   return (
-    <section className="invoice-detail" aria-label="Detalle de la venta">
+    <section className="invoice-detail" aria-label={documentLabel}>
       <div className="invoice-detail-heading">
         <h3>Detalle de productos</h3>
         <span>{rows.filter((row) => row.product).length} / 50 productos</span>
