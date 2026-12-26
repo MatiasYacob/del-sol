@@ -74,19 +74,21 @@
   padding: 4px 8px;
   border-radius: 4px;
   font-size: 14px;
+  font-weight: 700;
+  border: 1px solid currentColor;
   white-space: nowrap;
 }
 .stock-out {
-  color: #8c2929;
-  background: #f9eaea;
+  color: #9b3c35;
+  background: #fbe7e5;
 }
 .stock-low {
   color: #755014;
-  background: #fff1d4;
+  background: #fff0b3;
 }
 .stock-ok {
-  color: #385536;
-  background: #edf2e8;
+  color: #416c60;
+  background: #e1f1e8;
 }
 @media (max-width: 700px) {
   .products-filters {

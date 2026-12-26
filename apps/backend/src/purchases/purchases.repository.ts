@@ -525,3 +525,5 @@ export class PurchasesRepository {
     });
   }
 }
+
+export { ORDER as PURCHASE_REPORT_SQL };

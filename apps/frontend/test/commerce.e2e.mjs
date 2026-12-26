@@ -1,4 +1,5 @@
 import { quotesFlow } from "./quotes.flow.mjs";
+import { reportsFlow } from "./reports.flow.mjs";
 import { purchasesFlow } from "./purchases.flow.mjs";
 import { mysqlSecurity } from "../../backend/scripts/mysql-security.mjs";
 import { suppliersFlow } from "./suppliers.flow.mjs";
@@ -716,6 +717,7 @@ try {
   await suppliersFlow({ page, db, output });
   await purchasesFlow({ page, db, output });
   await quotesFlow({ page, db, output });
+  await reportsFlow({ page, db, output });
   assert.deepEqual(errors, []);
   console.log(
     "UI remito digital minorista OK: número propio, búsqueda, impresión/PDF y devolución por número MIN; validaciones explicadas sin enviar ventas inválidas y comprobante disponible al guardar; edición de filas, teclado, precio protegido, validaciones y duplicados; apertura, minorista con descuento y cobro dividido, reintentos sin duplicados, PDF, devolución, cierre inmutable, mayorista con cobro FIFO y móvil.",

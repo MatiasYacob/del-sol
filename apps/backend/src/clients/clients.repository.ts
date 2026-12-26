@@ -602,3 +602,9 @@ export class ClientsRepository {
     };
   }
 }
+
+// Cálculo compartido con reportes; conserva la misma imputación FIFO.
+export {
+  SELECT_CLIENT as CLIENT_REPORT_SQL,
+  normalized as normalizeReportClient,
+};

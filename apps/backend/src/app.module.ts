@@ -1,3 +1,4 @@
+import { ReportsModule } from "./reports/reports.module.js";
 import { QuotesModule } from "./quotes/quotes.module.js";
 import { PurchasesModule } from "./purchases/purchases.module.js";
 import { SuppliersModule } from "./suppliers/suppliers.module.js";
@@ -33,6 +34,7 @@ import { SalesModule } from "./sales/sales.module.js";
     SuppliersModule,
     PurchasesModule,
     QuotesModule,
+    ReportsModule,
     SettingsModule,
   ],
 })

@@ -1,3 +1,4 @@
+import { ReportsPage } from "../reports/ReportsPage";
 import { QuotesPage } from "../quotes/QuotesPage";
 import { PurchasesPage } from "../purchases/PurchasesPage";
 import { SuppliersPage } from "../suppliers/SuppliersPage";
@@ -99,6 +100,7 @@ function Sidebar({
                         "ventas",
                         "caja",
                         "presupuestos",
+                        "reportes",
                       ].includes(option.id) ||
                         canProducts),
                   )
@@ -203,6 +205,12 @@ export function HomePage({
               onUnauthorized={onUnauthorized}
               currentUserId={currentUserId}
             />
+          ) : selected?.id === "reportes" && canProducts ? (
+            <ReportsPage
+              request={request}
+              roles={roles}
+              onUnauthorized={onUnauthorized}
+            />
           ) : selected?.id === "presupuestos" && canProducts ? (
             <QuotesPage csrfToken={csrfToken} onUnauthorized={onUnauthorized} />
           ) : selected?.id === "compras" && canSuppliers ? (
@@ -243,6 +251,7 @@ export function HomePage({
             "proveedores",
             "compras",
             "presupuestos",
+            "reportes",
             "clientes",
             "ventas",
             "caja",
