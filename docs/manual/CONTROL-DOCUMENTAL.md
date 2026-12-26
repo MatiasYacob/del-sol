@@ -1,41 +1,35 @@
 # Control documental
 
-Edición 1.8 — 24 de diciembre de 2026.
+Edición 1.9 - 26 de diciembre de 2026.
 
 ## Alcance autorizado
 
-El usuario solicitó integrar Compras y Recepción en el manual después de probar los ejemplos y publicar el módulo. Se conservan los capítulos anteriores, se agrega el capítulo 25 y se actualizan portada, matriz de avance, migraciones, pendientes, API, ventanas, pruebas, inventario e índice. El manual cuenta con 67 páginas, 25 capítulos y 156 apartados.
+Después de publicar Reportes y verificar GitHub Actions, el usuario autorizó actualizar el manual. Esta edición integra los módulos de Presupuestos y Reportes que aún no estaban documentados, ExcelJS, gráficos nativos y colores estables del nivel de stock. Conserva los capítulos anteriores, agrega los capítulos 26 y 27 y corrige estados, instalación, versiones, contratos, pruebas e inventario. La fuente tiene 27 capítulos y 179 apartados; el PDF final tiene 78 páginas, con índice enlazado y numerado.
 
-## Contenido incorporado
+## Referencia y evidencia de software
 
-Modelo original Orden_Compra y Orden_Compra_Detalle; tablas aprobadas orden_compra_estado, Recepcion_Compra y Recepcion_Compra_Detalle. Diccionario de campos y relaciones, estados derivados y versión, edición y anulación antes de recibir, ventanas y buscadores, recepciones parciales por local, rangos INT, cálculos de pendientes, stock opcional, transacción y bloqueos, auditoría e idempotencia. Se explican los límites entre pedido, recepción y factura, el vínculo sin deuda duplicada y la impresión informativa. Incluye ejemplos SQL y JSON explicados.
+Commit 6298b2c6ecab54c2c564955e9420663659554482. Verificaciones Del Sol finalizó con success en https://github.com/MatiasYacob/del-sol/actions/runs/51981916163. Aprobaron npm ci, auditoría de dependencias altas/críticas, tipos, compilación, instalación de tres bases MySQL de 44 tablas, 45 pruebas generales, una dedicada a stock opcional y recorrido Chromium. La suite contiene Presupuestos, Reportes y gráficos. La evidencia corresponde a ese código, anterior a la publicación de esta edición documental.
 
-Se incorporan el contador de ventanas abiertas para restaurar el desplazamiento y la corrección de foco de DocumentButton mediante useLayoutEffect. Las referencias que todavía presentaban compras como pendiente o indicaban una instalación nueva de 29 tablas se corrigen a la situación vigente. No se reescriben como actuales las evidencias históricas de ediciones previas.
+Las pruebas completas se ejecutan después del push en GitHub Actions y se revisan antes de dar por terminada la entrega; no se repiten localmente por rutina. La generación del manual y su revisión visual son tareas documentales independientes. No certifican carga, disponibilidad o datos ingresados por usuarios.
 
-## Evidencia de software
+## Presupuestos
 
-Commit de referencia: 43980458052dbf62512241d6c80c5b7cf9c4d33a. GitHub Actions, ejecución 51490978832, terminó en success. Aprobaron revisión de dependencias altas y críticas, tipos, compilación backend/frontend, instalación limpia MySQL, 39 pruebas generales, una de stock opcional y el recorrido de navegador, incluido Compras. Consulta: https://github.com/MatiasYacob/del-sol/actions/runs/51490978832.
+Se explican Presupuesto, Presupuesto_Detalle y presupuesto_estado, aprobadas en 014_quotes.sql, las FK al modelo original, estados derivados, modalidad, precios y destinatario conservados, DECIMAL y BigInt, edición con versión, idempotencia y auditoría. Se describen ventanas y API, con ejemplos comentados. Un presupuesto no modifica stock, caja ni deuda ni se convierte automáticamente en venta.
 
-Las pruebas de Compras cubren roles, sesión y CSRF, contratos, rangos, versión, parciales, cantidades excedidas, concurrencia, reintentos, factura ajena rechazada, vínculo sin deuda adicional, anulación y rollback ante fallo de auditoría. El navegador verifica dos locales, respuesta perdida, comprobante, impresión y móvil. También se verificó el circuito en una base temporal independiente con stock activado y desactivado; la base se eliminó al terminar.
+## Reportes y gráficos
 
-La ejecución anterior detectó una devolución tardía del foco al cerrar un remito, que podía interrumpir la siguiente venta. Se corrigió el comportamiento y se mantuvo la comprobación. La última ejecución completa aprobó. La evidencia de CI pertenece a ese código, no a una supuesta ejecución posterior a los cambios documentales de esta edición.
-
-## Esquema y datos de ejemplo
-
-La migración 013 ya fue aplicada al entorno de desarrollo con conexión administradora. Crea cinco tablas y conserva las anteriores: total 41. El instalador limpio y la preparación de CI incorporan el mismo esquema. La cuenta normal mantiene permisos de datos; CREATE se utiliza solo para instalar el esquema. Error 1050 exige comprobar qué tablas existen antes de repetir, nunca borrarlas automáticamente.
-
-Se documenta como muestra histórica la carga puntual DEMO de seis órdenes y seis recepciones: dos pendientes, dos parciales y dos completas, distribuidas entre tres locales. Al cargarlas, stock estaba desactivado y no se modificaron existencias ni deudas. Esos datos viven solo en desarrollo; no se versionaron filas ni se creó un seed reutilizable. Su estado puede variar al continuar las pruebas.
+Se documentan seis reportes, capas, permisos, lectura consistente, fechas argentinas, FIFO compartido, seguimiento de compras y distinción entre valores actuales y movimientos del período. Totales y gráficos se calculan sobre el conjunto anterior a la paginación. Se explican barras, líneas y donas, días con actividad, primeros diez productos, colores de stock por nombre, ExcelJS y precisión de celdas, impresión A4 horizontal, detalles en ventanas y límite de 20.000 filas. Reportes no agrega tablas.
 
 ## Verificación documental
 
-Markdown, HTML y PDF se regeneran desde la misma fuente. Se recalculan páginas e índice asociado a SHA-256 y se comprueban nuevamente tras la impresión final. Se revisan enlaces internos, búsqueda de títulos, ancho móvil y páginas renderizadas, incluidos portada, índice y capítulo de Compras. El inventario incluye código, pruebas y flujo de CI, excluye el propio manual y no lee credenciales.
+HTML y PDF provienen de fuente/Manual-del-sistema.md. El índice incluye la huella SHA-256 de la fuente y se comprueba después de la impresión final. Se revisan navegación, búsqueda, ancho móvil y páginas renderizadas, con especial atención a portada, índice y capítulos nuevos. El inventario registra el código y las dependencias, excluyendo .env, credenciales y el propio manual. Las referencias históricas de Compras y Ventanas conservan su evidencia original y se distinguen del corte vigente.
 
-## Límites
+La carpeta del escritorio conserva la edición anterior en historial. PDF, HTML, fuente, recursos, índice e inventario vigentes se sincronizan con docs/manual. No se publican datos reales, contraseñas ni respaldos.
 
-No se agregan durante esta actualización funciones nuevas ni cambios de esquema o lógica. Compras no incluye recepción sin orden, sobreentrega, sustitución de productos, devolución a proveedor, corrección o anulación de recepciones, cierre forzado de pendientes, costos o valorización. Vincular una factura confirmada no puede modificarse desde la pantalla. Los documentos no tienen valor fiscal.
+## Límites y pendientes
 
-Pendientes: presupuestos, reportes consolidados, backups administrables, asistente de consultas y despliegue productivo. Las pruebas no acreditan carga, disponibilidad ni compatibilidad universal con navegadores o lectores de pantalla.
+Excel exporta datos y totales sin gráficos nativos incrustados. No hay corte histórico de stock/deuda, ganancias con costos históricos, envío programado, valorización, emisión fiscal ARCA o despliegue productivo. Backups administrables, restauración probada y asistente siguen pendientes. Ver 26.10 y 27.13.
 
 ## Mantenimiento
 
-Editar fuente/Manual-del-sistema.md y regenerar manual.html y Manual-tecnico-Del-Sol.pdf. Recalcular y verificar fuente/indice-paginas.json cuando cambie la fuente. Conservar la edición anterior de la carpeta del escritorio en historial. Mantener fuera del documento y del repositorio las contraseñas, archivos privados y datos reales de operación.
+Editar la fuente, regenerar HTML/PDF, recalcular índice y revisar visualmente antes de publicar. La instalación limpia crea 44 tablas y no debe combinarse con ejecutar nuevamente 001 a 014. Reportes no requiere cambio de esquema. Mantener la evidencia de cada entrega asociada al commit efectivamente probado por GitHub.

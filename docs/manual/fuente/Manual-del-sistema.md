@@ -2,11 +2,11 @@
 
 Arquitectura por capas, tecnologías y procedimientos de mantenimiento
 
-Edición 1.8 · Compras y recepción de mercadería · 24 de diciembre de 2026
+Edición 1.9 · Presupuestos reportes y gráficos · 26 de diciembre de 2026
 
-Este manual permite comprender, mantener y continuar el sistema de gestión de Distribuidora Del Sol. Describe autenticación, administración de usuarios y empleados, conexión MySQL, interfaz y relación con los modelos académicos de 2026. Explica las decisiones tomadas y establece los límites que deben respetarse al incorporar operaciones comerciales. La edición 1.8 incorpora órdenes de compra y recepción de mercadería por local. Conserva el capítulo 24 de ventanas y agrega el capítulo 25, con el modelo original, las ampliaciones aprobadas, la operación y el recorrido por capas.
+Este manual permite comprender, mantener y continuar el sistema de gestión de Distribuidora Del Sol. Describe autenticación, administración de usuarios y empleados, conexión MySQL, interfaz y relación con los modelos académicos de 2026. Explica las decisiones tomadas y establece los límites que deben respetarse al incorporar operaciones comerciales. La edición 1.9 integra Presupuestos y Reportes con ExcelJS, gráficos nativos, ventanas y colores del nivel de stock. Conserva los capítulos anteriores y agrega los capítulos 26 y 27 con tablas, contratos, decisiones, fragmentos explicados, operación, permisos y límites. La evidencia de software procede de GitHub Actions; el HTML, el PDF y su índice se regeneran desde esta fuente.
 
-El sistema está en desarrollo. Están implementados el login, las sesiones, el menú y la gestión de usuarios, empleados y roles y la consulta de auditoría administrativa. El catálogo, las marcas y el stock manual por local están implementados. Clientes, cuentas corrientes, ventas minoristas y mayoristas, remitos, devoluciones y caja están implementados. Proveedores dispone de su cuenta corriente. Compras y recepción de mercadería están implementadas; presupuestos, reportes consolidados, backups administrables y el asistente siguen pendientes. El manual cubre el alcance identificado distinguiendo funciones existentes y futuras; no es una certificación de una aplicación comercial terminada.
+El sistema está en desarrollo. Están implementados el login, las sesiones, el menú y la gestión de usuarios, empleados y roles y la consulta de auditoría administrativa. El catálogo, las marcas y el stock manual por local están implementados. Clientes, cuentas corrientes, ventas minoristas y mayoristas, remitos, devoluciones y caja están implementados. Proveedores dispone de su cuenta corriente. Compras, recepción de mercadería, presupuestos y reportes consolidados están implementados. Backups administrables, asistente de consultas y despliegue productivo siguen pendientes. El manual cubre el alcance identificado distinguiendo funciones existentes y futuras; no es una certificación de una aplicación comercial terminada.
 
 Lectores previstos: integrantes del proyecto, docentes, desarrolladores que se incorporen y responsables de mantenimiento. Las ventas, devoluciones y recepciones utilizan transacciones para mantener la integridad de los cambios de stock.
 
@@ -28,9 +28,9 @@ La aprobación del informe académico no acredita una aplicación terminada ni d
 
 | Área | Situación documentada | Límite actual |
 | --- | --- | --- |
-| Frontend | React, login, menú y formularios de identidad | Clientes, proveedores, ventas, caja y compras disponibles; presupuestos pendientes |
+| Frontend | React, login, menú y formularios de identidad | Clientes, proveedores, ventas, caja, compras, presupuestos y reportes disponibles |
 | Backend | NestJS, salud, autenticación, usuarios, empleados y roles | Órdenes, recepción, transacciones comerciales y permisos disponibles |
-| Datos | Identidad original, catálogo/stock, sesiones y auditoría técnica | 41 tablas vigentes hasta la migración 013 de compras |
+| Datos | Identidad original, catálogo/stock, sesiones y auditoría técnica | 44 tablas vigentes hasta la migración 014 de presupuestos; reportes sin tablas nuevas |
 | Seguridad | Hash, cookie, CSRF, expiración y rol administrador | Roles comerciales y restricciones por caja propia implementados |
 | Documentación | Swagger, SQL y archivos Markdown | Este manual amplía la explicación por capas |
 | Operación | Desarrollo local previsto | Sin despliegue productivo documentado |
@@ -98,15 +98,18 @@ Las versiones siguientes provienen de los package.json de las aplicaciones. Son 
 | --- | --- | --- |
 | TypeScript | 5.9.3 | Tipado y compilación de ambas aplicaciones |
 | React y React DOM | 19.3.1 | Presentación y estado del navegador |
-| Vite | 8.3.4 | Desarrollo y construcción del frontend |
+| Vite | 8.3.7 | Desarrollo y construcción del frontend |
 | Plugin React de Vite | 6.1.2 | Integración de React con Vite |
 | NestJS common, core y Express | 12.1.3 | Estructura de API y servidor HTTP |
-| Config de NestJS | 12.0.1 | Variables de entorno |
-| Swagger de NestJS | 12.0.2 | Especificación OpenAPI e interfaz |
+| Config de NestJS | 12.1.2 | Variables de entorno |
+| Swagger de NestJS | 12.2.0 | Especificación OpenAPI e interfaz |
 | Throttler de NestJS | 6.7.1 | Límites de solicitudes |
-| mysql2 | 3.24.6 | Conexiones y consultas a MySQL |
+| mysql2 | 3.27.0 | Conexiones y consultas a MySQL |
 | argon2 | 0.45.1 | Hash y verificación de contraseñas |
 | cookie | 0.7.2 | Lectura de la cookie recibida |
+| ExcelJS | 4.4.0 | Archivos .xlsx generados en el backend; detalle en 27.8 |
+| SVG nativo | API del navegador | Barras, líneas y donas sin librería adicional; detalle en 27.6 |
+| Playwright | 1.66.1 | Recorridos de Chromium y evidencia de pantalla en CI |
 
 ### 3.2 Por qué TypeScript y NestJS
 
@@ -451,7 +454,7 @@ Se envía un JSON con username y password. El token de sesión no se almacena en
 
 ### 5.3 Menú y área de trabajo
 
-HomePage contiene un Sidebar con Inicio y los grupos Operaciones y Administración. Solo se despliega un grupo a la vez. home-options.ts define las opciones; Usuarios y permisos abre el módulo funcional de identidad y solo se muestra a administradores. Productos y stock, clientes, proveedores, compras, ventas y caja abren sus módulos implementados; las opciones todavía pendientes conservan sus vistas de preparación. La selección permanece en memoria y no utiliza un router de URLs.
+HomePage contiene un Sidebar con Inicio y los grupos Operaciones y Administración. Solo se despliega un grupo a la vez. home-options.ts define las opciones; Usuarios y permisos abre el módulo funcional de identidad y solo se muestra a administradores. Productos y stock, clientes, proveedores, compras, ventas, caja, presupuestos y reportes abren sus módulos implementados; las opciones todavía pendientes conservan sus vistas de preparación. La selección permanece en memoria y no utiliza un router de URLs.
 
 Los botones conservan buen tamaño y la selección activa utiliza ámbar. La paleta centraliza fondo crema, superficies marfil, texto carbón, bordes arena y acento ámbar en variables CSS. En pantallas estrechas el menú deja su posición lateral y se presenta sobre el contenido.
 
@@ -481,6 +484,8 @@ Los formularios breves y los detalles se presentan en ventanas sobre el listado.
 | /api/empleados y sus acciones | Solo administrador; CSRF para escrituras | Alta, consulta y edición del personal |
 | GET /api/roles | Solo administrador | Catálogo de los tres roles originales |
 | /api/compras y /api/compras/recepciones | Administrador y Administrativo general | Órdenes, cantidades pendientes, recepciones y vínculo de factura; detalle en 25.10 |
+| /api/presupuestos | Tres roles; CSRF para escrituras | Cotizar, consultar, editar y anular; detalle en 26.7 |
+| /api/reportes/:kind y /excel | Tres roles; compras y proveedores restringidos | Consultar y exportar sin escrituras; detalle en 27.10 |
 
 Las rutas de salud son públicas porque HealthController está marcado con Public. La comprobación de base no verifica todas las tablas ni certifica migraciones; una base vacía que acepte SELECT 1 puede responder correctamente.
 
@@ -537,7 +542,7 @@ La descripción del rol se transforma mediante un mapa en los códigos administr
 
 AuthGuard es global y exige sesión salvo que exista el metadato Public. Para métodos que cambian estado exige además el origen permitido y el token CSRF. Adjunta la sesión a request.auth para los controladores protegidos.
 
-AuthGuard autentica, controla CSRF y aplica los metadatos Roles a los controladores administrativos. Solo Administrador del sistema accede a usuarios, empleados y roles; las escrituras revalidan al actor dentro de la transacción. Productos y stock habilita los tres roles originales, interpretando la jerarquía de actores de los casos de uso; también revalida al actor en cada escritura. Ventas, clientes y caja admiten los tres roles; saldo inicial y correcciones requieren Administrador o Administrativo General. Proveedores sigue pendiente. Ocultar opciones en el menú complementa, pero no sustituye, la comprobación del servidor.
+AuthGuard autentica, controla CSRF y aplica los metadatos Roles a los controladores administrativos. Solo Administrador del sistema accede a usuarios, empleados y roles; las escrituras revalidan al actor dentro de la transacción. Productos y stock habilita los tres roles originales, interpretando la jerarquía de actores de los casos de uso; también revalida al actor en cada escritura. Ventas, clientes y caja admiten los tres roles; saldo inicial y correcciones requieren Administrador o Administrativo General. Proveedores y compras admiten Administrador y Administrativo general. Presupuestos admite los tres roles. Reportes conserva esas restricciones según el tipo de consulta. Ocultar opciones en el menú complementa, pero no sustituye, la comprobación del servidor.
 
 ## 8 Política de seguridad y sesiones
 
@@ -652,8 +657,9 @@ sesiones contiene token_hash como PK de 64 caracteres, usuario_id como FK INT, c
 | 006_products_stock.sql | Catálogo y stock por local | Cuatro tablas, DECIMAL y estado técnico aprobados; ejecutar una vez |
 | 012_suppliers.sql | Proveedores, facturas, pagos, notas y aplicaciones | Siete tablas; no vuelve a ejecutar las migraciones anteriores |
 | 013_purchases.sql | Órdenes originales y recepciones parciales | Cinco tablas; aplicar una vez con cuenta administradora |
+| 014_quotes.sql | Presupuesto, detalle y estado técnico | Tres tablas aprobadas; aplicar solo si faltan en una base histórica |
 
-No se reescribieron 001 y 002 para ocultar el cambio de diseño. Una base histórica se evalúa mediante sus migraciones pendientes. Para una instalación nueva vacía se dispone de setup-fresh-development.sql, que crea directamente las 41 tablas vigentes, incluidos proveedores y compras, y los tres roles. No se ejecutan después 001 a 013 sobre esa instalación limpia. Aún no existe tabla de control ni ejecutor automático de migraciones.
+No se reescribieron 001 y 002 para ocultar el cambio de diseño. Una base histórica se evalúa mediante sus migraciones pendientes. Para una instalación nueva vacía se dispone de setup-fresh-development.sql, que crea directamente las 44 tablas vigentes, incluidos proveedores, compras y presupuestos, y los tres roles. No se ejecutan después 001 a 014 sobre esa instalación limpia. Aún no existe tabla de control ni ejecutor automático de migraciones.
 
 La migración 011_optional_stock.sql añade configuracion_stock y operacion_stock, dos tablas técnicas descritas en 14.9 a 14.13. No cambia las entidades del modelo original. El estado inicial del control es activado.
 
@@ -857,7 +863,7 @@ No registra solicitudes de lectura, login/logout, rechazos, errores técnicos, S
 
 En una base existente, ejecutar una sola vez `database/migrations/005_audit.sql` con una cuenta que tenga permiso CREATE, antes de usar la versión del backend que escribe auditoría. No ejecutar de nuevo el instalador limpio. Error 1142 con `CREATE command denied` significa que la conexión de Workbench no tiene ese permiso: usar una conexión administradora; no cambiar las credenciales del .env por root.
 
-Para una base nueva vacía, `database/setup-fresh-development.sql` ya incluye la tabla: 41 tablas en total y tres roles. No ejecutar 005 después. No se modificaron columnas ni relaciones de Usuario, Empleado o Rol.
+Para una base nueva vacía, `database/setup-fresh-development.sql` ya incluye la tabla: 44 tablas en total y tres roles. No ejecutar 005 después. No se modificaron columnas ni relaciones de Usuario, Empleado o Rol.
 
 El backend no crea tablas al iniciar. Si la tabla falta o no se puede escribir, la operación administrativa falla y se revierte. Esto evita confirmar un cambio que no puede auditarse.
 
@@ -944,7 +950,7 @@ La baja lógica responde al caso de uso Cambiar estado del producto aunque el di
 
 La migración 006_products_stock.sql crea solo estas cuatro tablas en la base existente. Se ejecutó con acceso administrador, conservando las seis tablas anteriores, las identidades y los eventos demo. MySQL confirma DDL por sentencia; no repetir una migración parcial sin inspeccionar el estado. El backend no crea ni sincroniza tablas al iniciar.
 
-El instalador setup-fresh-development.sql incorpora el esquema completo de 41 tablas y tres roles para una base nueva vacía. Fue comprobado en una base temporal independiente, luego eliminada. No ejecutar 001 a 013 sobre una instalación nueva hecha con ese archivo.
+El instalador setup-fresh-development.sql incorpora el esquema completo de 44 tablas y tres roles para una base nueva vacía. Fue comprobado en una base temporal independiente, luego eliminada. No ejecutar 001 a 014 sobre una instalación nueva hecha con ese archivo.
 
 STOCK_LOCALS define los valores habilitados del campo Local original, por defecto 1,2,3. Se admiten entre uno y veinte IDs distintos, enteros positivos dentro de INT. INT(1) conserva el tipo original y su ancho de presentación histórico: no limita el valor a un solo dígito. No existe una asignación de usuarios a locales; los roles habilitados trabajan sobre los locales configurados.
 
@@ -1004,7 +1010,7 @@ La auditoría general incorpora módulos productos, marcas y stock, y acciones i
 
 ### 14.8 Verificaciones y límites
 
-La cobertura de productos forma parte de la suite general; el resultado vigente de 39 pruebas generales y una de stock opcional está documentado en 25.12. Las nuevas cubren precisión máxima DECIMAL, campos originales y límites, locales configurables, actor revocado, permisos de los tres roles, CSRF, código duplicado, stock inicial por local, mínimo y filtros, reintentos, egresos concurrentes, baja con existencias, carrera baja/ingreso, rollback de catálogo y stock ante fallo de auditoría, paginación y Swagger. Se ejecutan con registros temporales propios y se limpian al finalizar; nunca contra producción.
+La cobertura de productos forma parte de la suite general; el resultado vigente de 45 pruebas generales y una de stock opcional está documentado en 27.12. Las nuevas cubren precisión máxima DECIMAL, campos originales y límites, locales configurables, actor revocado, permisos de los tres roles, CSRF, código duplicado, stock inicial por local, mínimo y filtros, reintentos, egresos concurrentes, baja con existencias, carrera baja/ingreso, rollback de catálogo y stock ante fallo de auditoría, paginación y Swagger. Se ejecutan con registros temporales propios y se limpian al finalizar; nunca contra producción.
 
 El recorrido real de navegador con MySQL verifica marca fuera de la primera página, precios con coma, creación/edición, ingreso y egreso, mínimo, filtros e historial, rechazo de baja con stock, baja/reactivación, acceso del rol de ventas y escritorio/móvil sin errores JavaScript. El instalador limpio fue probado aparte. No se certifica carga productiva ni una reinstalación de dependencias mediante npm ci.
 
@@ -1024,7 +1030,7 @@ La migración 011 agrega configuracion_stock, con una fila de identidad 1, indic
 
 Las ventas anteriores a la migración se consideran controladas porque descontaban stock. Las nuevas guardan su modo dentro de la misma transacción de venta. Devolver una venta realizada sin control no repone unidades al reactivar la opción. Una corrección de remito realizada sin control conserva las existencias y deja esa venta fuera de posteriores ajustes automáticos de stock; sus cantidades, importes y cuenta se actualizan según las reglas de corrección.
 
-Al incorporar la migración 011, el instalador contaba con 29 tablas y tres roles. El instalador vigente, ampliado hasta 013, tiene 41 tablas. Una base ya creada hasta 010 requiere aplicar 011 una sola vez con cuenta administradora. La cuenta del .env mantiene permisos de datos, sin CREATE. No se crean tablas al arrancar ni se repite la migración sobre una instalación que ya las incluya.
+Al incorporar la migración 011, el instalador contaba con 29 tablas y tres roles. El instalador vigente, ampliado hasta 014, tiene 44 tablas. Una base ya creada hasta 010 requiere aplicar 011 una sola vez con cuenta administradora. La cuenta del .env mantiene permisos de datos, sin CREATE. No se crean tablas al arrancar ni se repite la migración sobre una instalación que ya las incluya.
 
 ### 14.11 API, permisos y transacciones del ajuste
 
@@ -1234,11 +1240,11 @@ Abrir caja muestra el formulario en una ventana. Al confirmar correctamente, se 
 
 ### 18.1 Alcance por completar
 
-Presupuestos, reportes consolidados, backups administrables y asistente siguen pendientes. Compras y recepciones están implementadas y se describen en el capítulo 25. La cuenta corriente de proveedores está implementada; sus ventanas se describen en el capítulo 24 y su modelo en docs/PROVEEDORES.md. Los listados de ventas, deuda y caja existentes no equivalen a un módulo completo de reportes gerenciales. Las tablas originales de órdenes se conservaron; las tablas adicionales de recepción fueron aprobadas antes de implementarse.
+Backups administrables con restauración, asistente y despliegue productivo siguen pendientes. Compras y recepciones están implementadas y se describen en el capítulo 25. Presupuestos y reportes se incorporan en los capítulos 26 y 27. La cuenta corriente de proveedores está implementada; sus ventanas se describen en el capítulo 24 y su modelo en docs/PROVEEDORES.md. El módulo de Reportes consolida ventas, unidades vendidas, deudas, stock y seguimiento de compras, con los límites temporales descritos en 27.1. Las tablas originales de órdenes se conservaron; las tablas adicionales de recepción fueron aprobadas antes de implementarse.
 
 ### 18.2 Integridad entre módulos
 
-Un presupuesto futuro no deberá modificar stock, caja ni deuda. Emitir una orden de compra tampoco debe confundirse con recibir mercadería. Las ventas y las recepciones implementadas actualizan sus efectos en una transacción.
+El presupuesto implementado no modifica stock, caja ni deuda. Emitir una orden de compra tampoco debe confundirse con recibir mercadería. Las ventas y las recepciones implementadas actualizan sus efectos en una transacción.
 
 ### 18.3 Consistencia y evolución
 
@@ -1324,13 +1330,13 @@ Se simulan ambos vencimientos modificando marcas de tiempo de sesiones temporale
 
 ### 20.3 Evidencia y límites de la edición
 
-La suite general del commit de referencia comprende 39 pruebas: identidad, auditoría, productos, FIFO, ventas, caja, devoluciones, correcciones, proveedores y compras. Otra prueba dedicada verifica el control de stock opcional en una base aislada, para un total de 40. Se verifican precisión decimal, permisos, CSRF, rollback, concurrencia y reintentos. Las pruebas de integración requieren MySQL y crean datos temporales; ejecutarlas únicamente en desarrollo.
+La suite general del commit de referencia de esta edición comprende 45 pruebas: identidad, auditoría, productos, FIFO, ventas, caja, devoluciones, correcciones, proveedores, compras, presupuestos, reportes, gráficos y Excel. Otra prueba dedicada verifica el control de stock opcional en una base aislada, para un total de 46. Se verifican precisión decimal, permisos, CSRF, rollback, concurrencia y reintentos. Las pruebas de integración requieren MySQL y crean datos temporales. El procedimiento acordado ejecuta la suite completa en GitHub Actions después del push y revisa el resultado; no se repite localmente por rutina ni se usa una base productiva.
 
-El recorrido de navegador contra API y MySQL reales verifica formularios, navegación exclusiva, confirmación visible, recuperación de respuesta perdida, remitos, devoluciones, cierre y pantalla móvil. El instalador limpio vigente fue comprobado en una base temporal independiente: 41 tablas, tres roles y ningún usuario. Las pruebas no acreditan carga ni disponibilidad productiva. La edición 1.6 suma una prueba de integración dedicada al stock opcional, ejecutada aparte por modificar un ajuste global, y la revisión del estado visible solo en Administración.
+El recorrido de navegador contra API y MySQL reales verifica formularios, navegación exclusiva, confirmación visible, recuperación de respuesta perdida, remitos, devoluciones, cierre y pantalla móvil. El instalador limpio vigente fue comprobado en una base temporal independiente: 44 tablas, tres roles y ningún usuario de aplicación en el esquema inicial. Las pruebas no acreditan carga ni disponibilidad productiva. La edición 1.6 suma una prueba de integración dedicada al stock opcional, ejecutada aparte por modificar un ajuste global, y la revisión del estado visible solo en Administración.
 
 ### 20.4 Calidad pendiente
 
-La integración continua está configurada en .github/workflows/ci.yml y ejecuta las verificaciones con MySQL temporal en GitHub Actions. El resultado del commit de referencia está documentado en 24.8. La publicación productiva y las pruebas de carga continúan pendientes. Las pruebas futuras deberán cubrir autorización de cada módulo, transacciones concurrentes, idempotencia y recuperación de errores. Cada nuevo requisito debe vincularse con una prueba que compruebe comportamiento y no solo copie la implementación.
+La integración continua está configurada en .github/workflows/ci.yml y ejecuta las verificaciones con MySQL temporal en GitHub Actions. La evidencia histórica de ventanas está en 24.8; la referencia vigente de esta edición está en 27.12. La publicación productiva y las pruebas de carga continúan pendientes. Las pruebas futuras deberán cubrir autorización de cada módulo, transacciones concurrentes, idempotencia y recuperación de errores. Cada nuevo requisito debe vincularse con una prueba que compruebe comportamiento y no solo copie la implementación.
 
 ## 21 Mantenimiento y diagnóstico
 
@@ -1427,7 +1433,7 @@ El control documental de esta entrega está en CONTROL-DOCUMENTAL.md. El conteni
 
 1. Validar funcionalmente el circuito completo con usuarios de la distribuidora.
 2. Validar el circuito de compras y recepción con usuarios de la distribuidora.
-3. Implementar presupuestos y reportes consolidados.
+3. Validar presupuestos y reportes con usuarios de la distribuidora y medir el volumen real de consultas.
 4. Definir backups, restauración, monitoreo y despliegue.
 5. Mantener migraciones, pruebas y este manual junto con cada entrega aprobada.
 
@@ -1570,7 +1576,7 @@ Un proveedor puede tener muchas órdenes; una orden tiene muchas líneas y puede
 
 ### 25.3 Tablas adicionales aprobadas
 
-La migración 013_purchases.sql crea cinco tablas: las dos originales y las tres de esta sección. El instalador limpio incorpora las mismas definiciones y crea 41 tablas en total. La aplicación no sincroniza ni crea el esquema al arrancar.
+La migración 013_purchases.sql crea cinco tablas: las dos originales y las tres de esta sección. Al publicar Compras, el instalador limpio incorporaba esas definiciones y creaba 41 tablas. El instalador vigente agrega las tres de Presupuestos: 44 en total. La aplicación no sincroniza ni crea el esquema al arrancar.
 
 | Tabla adicional | Campos | Función |
 | --- | --- | --- |
@@ -1725,3 +1731,299 @@ purchases.flow.mjs forma parte del recorrido de navegador de CI: crea una orden,
 La primera ejecución remota detectó que, al cerrar un remito, la devolución tardía del foco podía interrumpir la escritura en el siguiente producto. Se reemplazó el callback diferido por useLayoutEffect en DocumentButton. La ejecución completa del commit citado aprobó después de esa corrección. No se ocultó el fallo eliminando la comprobación del campo de venta.
 
 Permanecen fuera del alcance devoluciones a proveedor, corrección o anulación de recepciones confirmadas, cierre forzado de pendientes de una orden parcial, recepción sin orden previa, entrega superior a la pedida, sustituciones de producto, transferencias entre locales, costos de recepción y valorización. Los documentos no generan facturación fiscal, pagos automáticos ni asientos contables. Las pruebas no certifican carga o disponibilidad productiva.
+
+
+## 26 Presupuestos minoristas y mayoristas
+
+### 26.1 Propósito y permisos
+
+Un presupuesto conserva una cotización para consultar, editar, anular e imprimir. Se abre desde Operaciones, Presupuestos. Los tres roles originales pueden usar el módulo: Administrador del sistema, Administrativo general y Administrativo de ventas. Las escrituras requieren sesión, origen autorizado y CSRF; el servidor vuelve a comprobar al actor dentro de la transacción.
+
+La cotización no reserva mercadería, no modifica Stock_Producto, no abre caja, no genera cobros y no crea deuda. Tampoco genera ventas, remitos ni facturas fiscales. La disponibilidad y el precio de una venta posterior deben validarse al confirmar esa venta.
+
+### 26.2 Relación con el modelo original y esquema
+
+El informe de 2026 contempla presupuestos, pero el esquema disponible no definía las tablas necesarias para conservar cabecera, renglones y estado. La ampliación aprobada se implementó en 014_quotes.sql: Presupuesto, Presupuesto_Detalle y presupuesto_estado. Utiliza las entidades originales Cliente, Produto y Usuario mediante claves foráneas y no altera sus nombres ni sus campos.
+
+| Tabla | Campo o grupo | Tipo y función |
+| --- | --- | --- |
+| Presupuesto | Id y Numero | INT autoincremental y VARCHAR(36) único; número visible PRE con identificador de diez posiciones mínimas |
+| Presupuesto | Fecha, Vigencia_Hasta | DATE; vigencia opcional y nunca anterior a la fecha del documento |
+| Presupuesto | Modalidad | VARCHAR(10), retail o wholesale |
+| Presupuesto | Id_Cliente, Id_Usuario, Local | Cliente opcional solo en minorista, autor obligatorio y local configurado |
+| Presupuesto | Destinatario, CUIT, Direccion | VARCHAR(50), VARCHAR(19) opcional y VARCHAR(50); copia conservada para el documento |
+| Presupuesto | Monto_Total, Descuento_Total | DECIMAL(22,2); importe neto y bonificación acumulada |
+| Presupuesto | Observacion y marcas de tiempo | VARCHAR(250), Creado_En y Actualizado_En DATETIME(3) |
+| Presupuesto_Detalle | Id, Id_Presupuesto, Id_Producto | Identidad y relación de cada renglón; un producto por presupuesto |
+| Presupuesto_Detalle | Codigo y Descripcion | VARCHAR(20) y VARCHAR(100); copia del producto cotizado |
+| Presupuesto_Detalle | Cantidad | INT positivo; no admite fracciones |
+| Presupuesto_Detalle | Precio_Unitario, Importe_Descuento, Importe | DECIMAL(22,2), importes conservados y calculados en el servidor |
+| Presupuesto_Detalle | Descuento | DECIMAL(5,2), porcentaje entre 0 y 99,99 |
+| presupuesto_estado | presupuesto_id y version | PK/FK de cabecera y versión INT para edición concurrente |
+| presupuesto_estado | anulado, motivo, usuario_anulacion, fecha_anulacion | Baja lógica, motivo VARCHAR(250), autor y DATETIME(3) |
+
+La instalación limpia vigente crea 44 tablas, incluidos estos tres destinos. No ejecutar 001 a 014 después de instalar setup-fresh-development.sql en una base vacía. En una base histórica corresponde inspeccionar qué migraciones ya están aplicadas antes de ejecutar la que falte. Reportes no requiere una migración adicional.
+
+### 26.3 Estados y vigencia
+
+| Estado visible | Criterio | Operaciones |
+| --- | --- | --- |
+| Vigente | No anulado y sin vencimiento anterior a hoy en Argentina | Consultar, editar, anular e imprimir |
+| Vencido | No anulado y Vigencia_Hasta anterior a hoy | Consultar, editar, anular e imprimir; no existe renovación automática |
+| Anulado | presupuesto_estado.anulado igual a 1 | Consulta e impresión conservadas; edición y nueva anulación rechazadas |
+
+El vencimiento se deriva al consultar; no se necesita un proceso que actualice filas a medianoche. Un documento sin fecha de vencimiento permanece vigente hasta su anulación. La edición usa version: si otra persona guardó antes, se informa conflicto y se debe volver a consultar.
+
+### 26.4 Operación mediante ventanas
+
+Nuevo presupuesto abre una ventana con modalidad, destinatario o cliente, local, fecha, vigencia, observación y renglones. Mayorista exige un cliente activo; minorista permite un destinatario sin cuenta. Cada producto debe estar activo y aparecer una sola vez. Los buscadores y la grilla reutilizan componentes del circuito de ventas, sin ejecutar una venta.
+
+Al confirmar se informa el resultado y se abre el detalle. Ver muestra el documento conservado. Editar presenta el mismo formulario con versión. Anular solicita motivo y confirma dentro de su propia ventana; la fila no se borra. Imprimir abre el comprobante preparado para impresión o Guardar como PDF. Cerrar o Escape recupera el contexto del listado.
+
+El listado permite buscar por número, destinatario o CUIT y filtrar modalidad, estado y fecha. Los resultados están paginados. Los estados de carga y los errores se muestran dentro de la ventana correspondiente, sin inventar que la operación fue exitosa cuando se perdió la respuesta.
+
+### 26.5 Precios conservados y cálculo monetario
+
+El navegador envía producto, cantidad y bonificación; no puede fijar precio unitario ni total. El servidor toma el precio minorista o mayorista del catálogo. Usa centavos enteros BigInt, calcula la bonificación y conserva el resultado en DECIMAL. El total es la suma de importes netos de los renglones.
+
+```typescript
+const previous = before?.items.find(
+  (r) => Number(r.productId) === line.productId,
+);
+const keep = previous && before!.kind === input.kind;
+const unitPrice = keep ? String(previous.unitPrice) : p[input.kind];
+```
+
+Este fragmento de quotes.repository.ts explica la decisión de edición: un producto que ya estaba cotizado mantiene su precio si sigue en la misma modalidad. Un producto nuevo o un cambio de modalidad toma el precio correspondiente del catálogo. El destinatario vinculado también conserva su copia si no cambia el cliente; imprimir no reemplaza esos datos por los actuales del catálogo.
+
+Como ejemplo ilustrativo, dos unidades a 100,25 con bonificación de 5 % producen un bruto de 200,50, una bonificación redondeada de 10,03 y un neto de 190,47. La aplicación valida rango y redondeo en el servidor; el ejemplo no representa un registro real.
+
+### 26.6 Capas transacción y recuperación
+
+QuoteForm y QuotesPage administran interacción y ventanas. QuotesController valida contratos y delega en QuotesRepository. El repositorio utiliza el helper transaccional de clientes, revalida al actor y bloquea los registros relevantes. Crear o editar conserva cabecera, detalles, estado y auditoría como una unidad; un fallo de auditoría revierte toda la operación.
+
+```text
+QuoteForm / QuotesPage
+  -> sesión y CSRF -> QuotesController
+  -> quoteInput / quoteCancel -> QuotesRepository
+  -> transacción y bloqueos
+  -> Presupuesto + Presupuesto_Detalle + presupuesto_estado
+  -> auditoria_eventos -> commit
+```
+
+useSafeOperation conserva requestId ante una respuesta incierta. El servidor busca la operación auditada para ese actor y solicitud, compara una representación canónica de la entrada y devuelve el identificador existente sin duplicar. Reutilizar el identificador con otros datos produce conflicto. La auditoría registra crear, editar y anular, con el contexto necesario para recuperar y consultar la operación.
+
+### 26.7 Contrato de la API
+
+Todas las rutas siguientes tienen el prefijo /api y admiten los tres roles comerciales.
+
+| Método y ruta | Función |
+| --- | --- |
+| GET /presupuestos | Listado con search, state, kind, from, to, page y pageSize |
+| GET /presupuestos/:id | Cabecera conservada, renglones y estado |
+| POST /presupuestos | Crear; requiere CSRF y requestId |
+| PATCH /presupuestos/:id | Editar; requiere CSRF, requestId y version |
+| POST /presupuestos/:id/anular | Anular con reason, version y requestId |
+
+Las fechas usan formato año-mes-día; state admite all, active, expired y cancelled. kind admite all, retail y wholesale. El tamaño máximo del listado es 50 por página. El error 400 señala una entrada inválida, 401 una sesión ausente o vencida, 403 un permiso u origen rechazado y 409 un conflicto de versión, estado o reintento.
+
+### 26.8 Ejemplo de solicitud explicado
+
+```json
+{
+  "kind": "retail",
+  "clientId": null,
+  "recipientName": "Destinatario de ejemplo",
+  "address": "Dirección de ejemplo",
+  "cuit": null,
+  "local": 1,
+  "date": "2026-12-26",
+  "validUntil": "2027-01-05",
+  "note": "Cotización informativa",
+  "items": [{ "productId": 101, "quantity": 2, "discount": "5.00" }],
+  "requestId": "7ee782c8-24ea-45cf-95af-3b3f633ec994"
+}
+```
+
+Los identificadores y datos son ilustrativos. productId debe existir y estar activo. requestId debe generarse una vez para cada operación lógica; no reutilizar el del ejemplo. El servidor obtiene el precio y calcula el total. Para mayorista, kind es wholesale y clientId debe identificar un cliente activo; se toma la copia de sus datos desde la base.
+
+### 26.9 Evidencia de pruebas
+
+quotes.rules.test.mjs comprueba fechas, destinatario, modalidad, bonificación, productos repetidos y rechazo de importes enviados por el cliente. quotes.integration.test.mjs comprueba precios y destinatario conservados, roles, edición concurrente, idempotencia, rollback y ausencia de efectos en stock, caja o deuda. quotes.flow.mjs integra el recorrido de ventanas, respuesta perdida, documento imprimible y presentación móvil en el navegador de GitHub Actions.
+
+La ejecución aprobada de esta edición también incluye estas pruebas, aunque el módulo se publicó previamente. Se distingue la evidencia del código de la revisión documental del HTML y PDF. Los datos de demostración cargados durante la prueba funcional viven en desarrollo y no forman parte del esquema ni de una carga obligatoria.
+
+### 26.10 Límites y evolución
+
+No se implementaron conversión automática a venta, aprobación por cliente, envío por correo o mensajería, firma, reserva de stock, recalculo masivo de precios ni emisión fiscal. Un presupuesto vencido no significa que exista deuda. Editar reemplaza sus renglones vigentes, conservando la trazabilidad en auditoría; no se presenta como un repositorio de versiones documentales inmutables con descarga de cada revisión.
+
+## 27 Reportes Excel gráficos y niveles de stock
+
+### 27.1 Propósito y alcance de los seis reportes
+
+Reportes se abre desde Administración. Ofrece botones grandes para seleccionar una consulta, filtros propios, totales del conjunto, gráficos plegables, listado paginado, detalle en ventana, Excel e impresión/PDF. Trabaja con las tablas existentes: no crea tablas de resúmenes, no duplica movimientos y no requiere una nueva migración.
+
+| Reporte | Unidad y criterio | Filtros específicos |
+| --- | --- | --- |
+| Ventas del período | Documentos vigentes y devoluciones por su fecha; ventas, bonificaciones y neto | Fechas, local, minorista/mayorista y búsqueda |
+| Productos más y menos vendidos | Unidades vendidas, devueltas y netas; ranking o productos sin ventas | Fechas, local, modalidad, búsqueda y orden |
+| Deudas de clientes | Saldo actual, vencido FIFO y próximo vencimiento | Búsqueda, zona y situación |
+| Deudas a proveedores | Deuda, facturas vencidas y saldo a favor separados | Búsqueda y situación |
+| Stock actual por local | Existencias y mínimos registrados por producto y local | Búsqueda, local y nivel |
+| Seguimiento de compras | Cantidades pedidas, recibidas hasta ahora y pendientes | Fecha del pedido, proveedor/número y estado |
+
+La fecha de generación acompaña cada resultado. Saldo actual y stock actual no se presentan como reconstrucciones a una fecha pasada. Una consulta de compras filtrada por fecha de orden incluye todas las recepciones confirmadas de esas órdenes hasta el momento de consulta, aunque alguna recepción tenga otra fecha.
+
+### 27.2 Arquitectura por capas y permisos
+
+ReportsPage gestiona selección, filtros, paginación y exportaciones. ReportDetail consulta comprobantes, movimientos de cuenta o renglones de una orden en una ventana de solo lectura. ReportCharts representa las series preparadas por el backend. Los contratos del frontend están en reports/api.ts; los estilos están en reports.css y reutilizan los componentes y estilos comunes del sistema.
+
+En el backend, ReportsModule registra ReportsController, ReportsService y ReportsRepository. reports.validation.ts admite solo tipos de reporte y filtros conocidos. reports.sql.ts reúne las operaciones de ventas y productos. reports.charts.ts produce series del conjunto completo antes de paginar. El servicio genera el archivo Excel a partir del mismo resultado utilizado para listar e imprimir.
+
+Los tres roles acceden a ventas, productos, deudas de clientes y stock. Solo Administrador del sistema y Administrativo general acceden a deudas de proveedores y compras. El frontend oculta esas dos opciones a Administrativo de ventas; el repositorio revalida al usuario activo y al rol dentro de la consulta, incluida la exportación. Los permisos no dependen de ocultar un botón.
+
+### 27.3 Foto consistente y lectura sin efectos
+
+```sql
+SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY;
+-- Validar actor y rol; consultar filas de las entidades existentes.
+-- Calcular resultado, totales y series del conjunto filtrado.
+COMMIT;
+```
+
+Este fragmento reproduce el inicio de ReportsRepository.report. Las consultas de un reporte usan una misma conexión y foto consistente de InnoDB. READ ONLY impide que esa transacción actualice las entidades. Consultar o exportar no mueve stock, no registra cobros, no modifica cuentas y no crea documentos comerciales.
+
+```typescript
+const total = result.items.length;
+const charts = reportCharts(kind, result.items);
+const items = q.all
+  ? result.items
+  : result.items.slice((q.page - 1) * q.pageSize, q.page * q.pageSize);
+```
+
+El fragmento simplificado muestra el orden de cálculo: totales y gráficos corresponden a todos los registros que pasaron los filtros. La página es solo un recorte de presentación. Consultas y exportaciones realizadas en momentos distintos pueden diferir si hubo operaciones entre ambas; cada una tiene su propia fecha de generación.
+
+### 27.4 Ventas devoluciones y fechas argentinas
+
+Las cabeceras de Venta_Minorista y Remito se unen con Nota_Credito, sin unir primero los renglones a los importes de cabecera. Así se evita multiplicar el total de una venta por la cantidad de productos. Se excluyen remitos anulados mediante movimiento_correccion. Las correcciones actuales de un remito se reflejan en la consulta: no es un cierre contable histórico inmutable.
+
+Una venta suma como importe positivo; una devolución resta del neto en su propia fecha. Las bonificaciones ya están incorporadas en el importe neto de cada documento y se informan por separado, sin restarlas dos veces. La devolución de una venta antigua puede producir un día con neto negativo. Ese valor se conserva en la tabla, Excel y gráfico de líneas.
+
+```typescript
+const from = new Date("2026-12-26T03:00:00Z").getTime();
+const to = new Date("2026-12-27T03:00:00Z").getTime();
+// Para el día argentino 26: eventMs >= from y eventMs < to.
+```
+
+La aplicación interpreta los días de negocio de Argentina en UTC-03. El límite superior es exclusivo al comienzo del día siguiente. No se aplica este filtro a deudas o stock actuales; el servidor rechaza un intento de corte histórico para no producir una cifra con significado falso.
+
+### 27.5 Deudas FIFO y relaciones con los módulos
+
+Clientes reutiliza el mismo SELECT_CLIENT y la misma normalización del módulo de cuentas corrientes. Los pagos cancelan primero el cargo más antiguo y solo el remanente con más de 30 días se considera vencido. La tabla informa monto vencido, monto del próximo vencimiento, fecha y días restantes. Se incluyen clientes dados de baja que todavía conserven deuda.
+
+Proveedores consulta Cuenta_Con_Proveedor y calcula cada factura pendiente descontando Aplicacion_Cuenta_Proveedor. Se considera vencida una factura cuyo vencimiento es anterior al día actual. Las notas y pagos ya aplicados disminuyen ese pendiente. La deuda positiva y el saldo a favor se muestran separados: el crédito de un proveedor no oculta la deuda con otro.
+
+El detalle de cliente y proveedor consulta los movimientos actuales al abrirse. El de compras consulta la orden y sus renglones; el de ventas permite abrir el comprobante original. Estas lecturas pueden ser posteriores a la foto del reporte, por lo que no se promete que el detalle sea una copia histórica de aquel instante. No hay acciones de escritura en las ventanas de reportes.
+
+### 27.6 Gráficos nativos y significado
+
+Se eligió SVG nativo y CSS, sin agregar una biblioteca de gráficos al frontend. React dibuja líneas y segmentos con los valores preparados por el servidor. Las etiquetas conservan los importes decimales exactos; la conversión a proporciones visuales no se usa para liquidar dinero ni sustituye los cálculos BigInt del backend.
+
+| Reporte | Gráfico | Qué representa |
+| --- | --- | --- |
+| Ventas | Línea y barras | Neto por día con actividad, ventas y devoluciones del período |
+| Productos | Barras | Unidades netas de los primeros diez del ranking seleccionado |
+| Clientes | Dona | Deuda vencida y deuda por vencer dentro del conjunto filtrado |
+| Proveedores | Dona y barras | Composición de deuda y comparación separada de deuda/saldo a favor |
+| Stock | Dona | Cantidad de registros producto/local en cada nivel, no valor monetario ni unidades acumuladas |
+| Compras | Dona | Cantidad de órdenes por estado, no importes de compra |
+
+La línea une días con actividad; no rellena automáticamente con ceros los días sin movimientos. Un ranking sin ventas puede tener valores netos cero o negativos si hubo devoluciones; las barras conservan su signo. Una dona sin total positivo informa que no hay proporciones para representar. Las etiquetas y valores siguen visibles y el gráfico diario ofrece Ver valores diarios.
+
+Mostrar gráficos y Ocultar gráficos permiten plegar esa parte sin cambiar filtros o totales. El PDF incluye los gráficos del resultado de impresión. Excel exporta filas y totales; no contiene objetos gráficos nativos de Excel ni una imagen de la pantalla.
+
+### 27.7 Colores estables del nivel de stock
+
+| Nivel | Regla | Presentación |
+| --- | --- | --- |
+| Disponible | Existencias mayores que cero y no inferiores al mínimo | Verde, con texto legible |
+| Bajo mínimo | Existencias mayores que cero e inferiores al mínimo | Amarillo, con texto oscuro |
+| Agotado | Existencias iguales a cero | Rojo, con texto legible |
+
+El listado de Productos y stock y la tabla de Reportes comparten las clases stock-ok, stock-low y stock-out. Sus etiquetas usan negrita, fondo suave y borde. El gráfico y su leyenda asignan color por nombre del nivel, de modo que filtrar u ordenar no intercambia los significados. El filtro Bajo mínimo también puede incluir un agotado cuyo mínimo sea mayor que cero; la etiqueta conserva Agotado para distinguirlo.
+
+```typescript
+const stockColors: Record<string, string> = {
+  Disponible: "#416c60",
+  Agotado: "#9b3c35",
+  "Bajo mínimo": "#b47b20",
+};
+```
+
+Este fragmento de ReportCharts.tsx fija los colores de los segmentos y de la leyenda. El texto acompaña al color para que la interpretación no dependa exclusivamente de distinguir tonos. Los valores de stock son los registrados: cuando el control global estuvo desactivado, no se reconstruyen automáticamente movimientos omitidos. El aviso del modo global continúa limitado a su pantalla de Administración.
+
+### 27.8 ExcelJS y precisión de las exportaciones
+
+ExcelJS 4.4.0 se ejecuta en el backend y produce archivos .xlsx. Se conserva en las dependencias de backend y raíz para fijar correctamente el árbol compartido de npm; el lockfile y los overrides fijan unzipper 0.12.5 y uuid 11.1.1. Las versiones no representan una garantía permanente: GitHub vuelve a revisar avisos de dependencias en cada ejecución.
+
+El libro contiene Reporte y Totales. La primera hoja incluye título, criterio temporal, fecha, filtros, cabeceras, filas completas, autofiltro y cabeceras inmovilizadas. La segunda explica los totales, el número exportado y la precisión. El servidor fuerza all para exportar todos los resultados filtrados; la página visible no limita el archivo.
+
+Excel admite aproximadamente quince cifras significativas en sus celdas numéricas. excelValue convierte a número solo si el importe conserva exactamente dos decimales al volver a texto y cabe en ese límite. Los importes grandes y enteros fuera del rango seguro se escriben como texto decimal exacto. Esto protege la precisión, aunque el lector de Excel deba tratarlos explícitamente como texto.
+
+```typescript
+excelValue("123.45", "money");
+// Número con formato monetario de dos decimales.
+excelValue("99999999999999999999.99", "money");
+// Texto exacto; no redondear en una celda numérica.
+```
+
+Los textos de usuarios se guardan como valores literales, sin construir fórmulas ni hipervínculos. Un nombre que empiece con signo igual permanece texto; la prueba comprueba que no exista una fórmula. La respuesta usa el tipo MIME de .xlsx, Content-Disposition attachment y Cache-Control no-store.
+
+### 27.9 Impresión PDF y ventanas
+
+Imprimir / Guardar PDF pide una versión completa del resultado con all=true y abre Reporte para imprimir en el Modal compartido. Incluye el criterio, fecha de generación, filtros, totales, gráficos y todas las filas. Los datos de filtros pertenecen a esa respuesta y no al borrador que se esté editando en el formulario.
+
+El navegador genera la impresión; no se incorporó un motor PDF al servidor. La hoja usa A4 horizontal y márgenes de 12 mm mediante una página CSS nombrada. body:has(.report-print-root) activa esa orientación solo al imprimir el reporte. Se ocultan menú, botones y herramientas de ventana y se permite que la tabla continúe en páginas posteriores.
+
+Los detalles reutilizan dialog, showModal y createPortal. Cerrar o Escape devuelve el foco al botón que abrió la ventana. La operación del listado conserva filtros y página. El formato informativo no constituye una factura, remito fiscal, balance contable ni certificación de stock físico.
+
+### 27.10 API validación y contratos
+
+| Método y ruta | Respuesta | Acceso |
+| --- | --- | --- |
+| GET /api/reportes/:kind | Filas, columnas, totales, filtros, fecha de generación y series | Tres roles; proveedores y compras restringidos |
+| GET /api/reportes/:kind/excel | Libro completo .xlsx | Los mismos permisos que el reporte |
+
+kind admite ventas, productos, deudas-clientes, deudas-proveedores, stock y compras. Los filtros aceptados son search, from, to, local, mode, state, ranking, zone, page, pageSize y all. La validación rechaza campos desconocidos y combinaciones sin significado: por ejemplo, local en una deuda global o modalidad en compras. La página puede contener hasta 50 filas; la pantalla usa diez.
+
+```text
+GET /api/reportes/stock?local=1&state=out&page=1&pageSize=10
+GET /api/reportes/ventas?from=2026-12-01&to=2026-12-26
+GET /api/reportes/deudas-clientes?state=overdue&zone=Centro
+GET /api/reportes/compras/excel?state=partial
+```
+
+Las búsquedas se parametrizan en SQL y se tratan como texto literal. Los estados válidos dependen del reporte. La documentación Swagger está dentro del módulo Reportes; una sesión válida sigue siendo obligatoria para invocar los endpoints desde la interfaz de documentación.
+
+### 27.11 Recursos y límites de volumen
+
+El repositorio limita cada conjunto consultado a 20.000 filas. Si se supera, rechaza el reporte y pide acotar filtros; no entrega una exportación silenciosamente incompleta. Es una protección del proceso actual, no una prueba de escalabilidad a millones de registros ni una garantía de tiempos máximos de consulta.
+
+Filas, totales y gráficos se calculan en memoria tras una lectura consistente. No hay cola de exportación, caché distribuida, exportación en streaming ni tablas materializadas. Para volúmenes mayores deberá medirse el plan SQL, ajustar índices y decidir paginación y agregación en servidor sin cambiar el significado de los totales. Los primeros diez productos del gráfico están limitados de forma explícita; la tabla y el Excel mantienen todo el ranking permitido por los filtros.
+
+### 27.12 Pruebas en GitHub Actions
+
+Las pruebas completas se ejecutan después del push en GitHub Actions y se revisan antes de declarar terminada la entrega. No se vuelven a ejecutar localmente por rutina, conforme al criterio acordado para reducir consumo de recursos. La generación y revisión visual del manual se realizan por separado y no son pruebas de la aplicación.
+
+reports.rules.test.mjs cubre filtros, fechas argentinas, gráficos con devoluciones negativas, importes grandes exactos y texto literal en Excel. reports.integration.test.mjs crea operaciones temporales reales, verifica ventas, FIFO, proveedores, stock, compras, permisos y exportación completa, compara gráficos de una página con los del conjunto y comprueba que reportar no altera los saldos o existencias.
+
+reports.flow.mjs forma parte de commerce.e2e.mjs. En Chromium comprueba los seis reportes, filtros, doce productos repartidos en dos páginas, gráficos plegables, detalle en ventana, descarga de doce filas a Excel, impresión completa y ancho móvil. No se conecta al MySQL del usuario: GitHub usa bases temporales de 44 tablas y las descarta al terminar.
+
+La referencia de código de esta edición es 6298b2c6ecab54c2c564955e9420663659554482. La ejecución Verificaciones Del Sol finalizó con success: 45 pruebas generales, una adicional de stock opcional, tipos, compilación, revisión de dependencias, instalación MySQL y recorrido de navegador. Evidencia: https://github.com/MatiasYacob/del-sol/actions/runs/51981916163. Esta evidencia corresponde a ese código; los cambios del manual se publican y verifican después.
+
+### 27.13 Límites funcionales y siguientes pasos
+
+No se calculan ganancias o margen sin costos históricos fiables. No hay corte histórico de deuda/stock, valorización de inventario, cierre contable, integración fiscal, envío programado de reportes ni gráficos incrustados en Excel. El módulo de compras informa seguimiento de cantidades; no confunde órdenes o recepciones con facturas y pagos.
+
+Backups administrables con restauración probada, asistente de consultas y despliegue productivo siguen pendientes. También quedan validación con usuarios, carga y operación productiva. Mantener este capítulo alineado con los contratos y resultados de CI, sin convertir una prueba aprobada en una afirmación de disponibilidad o exactitud de datos ingresados manualmente.

@@ -6,7 +6,7 @@ Sistema de gestión para los tres locales de Distribuidora Del Sol, basado en el
 
 ## Estado
 
-Frontend React y API NestJS con login, sesiones MySQL, gestión de usuarios y empleados, auditoría y Productos y stock (catálogo, marcas, mínimos y movimientos por local). También incluye clientes, zonas, cuentas corrientes FIFO, correcciones, ventas minoristas y mayoristas, remitos digitales, devoluciones y caja con cierres. Proveedores y obligaciones incorporan facturas, pagos FIFO, notas de crédito y saldo a favor. Compras, presupuestos y reportes consolidados siguen pendientes.
+Frontend React y API NestJS con login, sesiones MySQL, gestión de usuarios y empleados, auditoría y Productos y stock (catálogo, marcas, mínimos y movimientos por local). También incluye clientes, zonas, cuentas corrientes FIFO, correcciones, ventas minoristas y mayoristas, remitos digitales, devoluciones y caja con cierres. Proveedores y obligaciones incorporan facturas, pagos FIFO, notas de crédito y saldo a favor. Compras y recepción, presupuestos y reportes con Excel, gráficos y PDF están implementados. Backups administrables, asistente y despliegue productivo siguen pendientes.
 
 MySQL es obligatorio. NestJS y React con TypeScript están instalados; el ORM está pendiente de selección. Las versiones exactas están fijadas en los package.json y package-lock.json.
 
@@ -57,7 +57,7 @@ Copiar `apps/backend/.env.example` a `apps/backend/.env` y completar las credenc
 - [Productos y stock](docs/PRODUCTOS-STOCK.md)
 - [Control de stock opcional](docs/CONTROL-STOCK.md)
 - [Proveedores y obligaciones, para prueba funcional](docs/PROVEEDORES.md)
-- [Manual técnico integrado, edición 1.8](docs/manual/manual.html)
+- [Manual técnico integrado, edición 1.9](docs/manual/manual.html)
 - [Reporte de avances del 19/12/2026](docs/reportes/2026-12-19-avances.md)
 
 ## Trabajo con Git

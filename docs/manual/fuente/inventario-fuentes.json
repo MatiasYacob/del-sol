@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-24",
+  "fecha": "2026-12-26",
   "proyecto": "C:\\Users\\matia\\OneDrive\\Desktop\\Proyecto Juan\\del-sol",
   "archivos_ausentes": [],
   "fuentes": [
@@ -10,8 +10,8 @@
     },
     {
       "archivo": "apps/backend/package.json",
-      "bytes": 1771,
-      "sha256": "54ecc83ae7a4fef2af4b857d117b36d4f2607bc4ce32503ba74e535e0fc637e2"
+      "bytes": 1796,
+      "sha256": "f4c060bd18852d79dd4a203b2875fdc29e88109c393c903470ab8cb3a7e78547"
     },
     {
       "archivo": "apps/backend/scripts/admin-input.mjs",
@@ -90,8 +90,8 @@
     },
     {
       "archivo": "apps/backend/src/app.module.ts",
-      "bytes": 1320,
-      "sha256": "1e9bcb3b87eda6abd55ac3b3be46c63ce0f896a75274f2d067380c080a530f19"
+      "bytes": 1476,
+      "sha256": "1aac6188dcbca3d43b599edb024f78bc0f5aedba1c5e8c74f9c957794792d9fa"
     },
     {
       "archivo": "apps/backend/src/audit/audit.controller.ts",
@@ -120,8 +120,8 @@
     },
     {
       "archivo": "apps/backend/src/audit/audit.writer.ts",
-      "bytes": 5265,
-      "sha256": "5566da4bf8599909dd0dec1ccfc34f9c12764740f633d6258e0955a587066b8e"
+      "bytes": 5632,
+      "sha256": "34a77637779c98fe61f34275c4cdb14a5a1608bb89fe8d755ae6b944b5c97977"
     },
     {
       "archivo": "apps/backend/src/auth/auth.controller.ts",
@@ -175,8 +175,8 @@
     },
     {
       "archivo": "apps/backend/src/clients/clients.repository.ts",
-      "bytes": 21660,
-      "sha256": "a930ed3f625e52172402cf0b483e65f1a5cc21d1d1f2a22c1e27f27a41fd62bd"
+      "bytes": 21823,
+      "sha256": "c53662504c217b03468bb17f2f816129941ecd65b0fad7b7e777e00d8cb28aee"
     },
     {
       "archivo": "apps/backend/src/clients/clients.service.ts",
@@ -305,13 +305,78 @@
     },
     {
       "archivo": "apps/backend/src/purchases/purchases.repository.ts",
-      "bytes": 20269,
-      "sha256": "b38762e7a5ecf5b9b900292965d193d028586c76587b1592108e1c7d8cc8f6ba"
+      "bytes": 20311,
+      "sha256": "216745681ef62e030aee9693a366a2ca9c5ba21e7a66de12e70d2c114c5441b0"
     },
     {
       "archivo": "apps/backend/src/purchases/purchases.validation.ts",
       "bytes": 3908,
       "sha256": "e64f71bc0c44a8e575042620ddba730721c3ca04faadf987f069a853c1c540b9"
+    },
+    {
+      "archivo": "apps/backend/src/quotes/quotes.api-models.ts",
+      "bytes": 1121,
+      "sha256": "a7830b523e12b1ed15071908a1a2a4dc8857e5560ab3af04e9b8cb27e5da6ff2"
+    },
+    {
+      "archivo": "apps/backend/src/quotes/quotes.controller.ts",
+      "bytes": 3054,
+      "sha256": "1595e6502e273c5d60895b4a1c36743ec93570e504ddfb8fe21e86d5373cd97d"
+    },
+    {
+      "archivo": "apps/backend/src/quotes/quotes.module.ts",
+      "bytes": 626,
+      "sha256": "27cab7ea89ecbf2a7b0a362f1b07db47674385b6e6646972182bc0a9e86eddcd"
+    },
+    {
+      "archivo": "apps/backend/src/quotes/quotes.repository.ts",
+      "bytes": 12041,
+      "sha256": "5c29b502ac6543c495f6b8542f6d3619559b18c3633001e69b27c8c7af256b06"
+    },
+    {
+      "archivo": "apps/backend/src/quotes/quotes.validation.ts",
+      "bytes": 3537,
+      "sha256": "e1aa41c8e4125bf1627543905e2f5d9b2e72e0068f524b28d12ec69a34fc2ace"
+    },
+    {
+      "archivo": "apps/backend/src/reports/reports.charts.ts",
+      "bytes": 3281,
+      "sha256": "3103a600ea5fff314fb0feb44f722689973a9460e56a2a70042ecb526dd21ea6"
+    },
+    {
+      "archivo": "apps/backend/src/reports/reports.controller.ts",
+      "bytes": 2865,
+      "sha256": "47d4d067a2665a852642cd804bfac1916c1baad07cbd3db69c317dfa678b9a9a"
+    },
+    {
+      "archivo": "apps/backend/src/reports/reports.module.ts",
+      "bytes": 627,
+      "sha256": "f2ed5d08a07874a3375906c5927e1859e618deddc08d8298c24f9cb3d0d1631e"
+    },
+    {
+      "archivo": "apps/backend/src/reports/reports.repository.ts",
+      "bytes": 18508,
+      "sha256": "6cc0fba30db385aceb1b72e5e3571e5a7d69b0e067edb78ddb6368acb6dd1d03"
+    },
+    {
+      "archivo": "apps/backend/src/reports/reports.service.ts",
+      "bytes": 4264,
+      "sha256": "0c68ea9c9bef40a4a60d1de092e755725db8a6333bf3e564a2bdab27bb81e794"
+    },
+    {
+      "archivo": "apps/backend/src/reports/reports.sql.ts",
+      "bytes": 2341,
+      "sha256": "5bbf8247f6a00739bf20f8c93f2bb8bd253ca442c50418b893a502cbd662415d"
+    },
+    {
+      "archivo": "apps/backend/src/reports/reports.types.ts",
+      "bytes": 628,
+      "sha256": "b689804dedd14239a8aef01fd2e74966ad86b06580a9ecc7c39d358ff6036b4a"
+    },
+    {
+      "archivo": "apps/backend/src/reports/reports.validation.ts",
+      "bytes": 3981,
+      "sha256": "92ac142d4aaa6934b8a595a2b7a223c0769a09fe3f4aa24b3b2f5ed72e73ec90"
     },
     {
       "archivo": "apps/backend/src/sales/cash.core.ts",
@@ -489,6 +554,26 @@
       "sha256": "e32eef5ed794132d4766313e32860fe64ea6df4ac676eea75f59bca20740636b"
     },
     {
+      "archivo": "apps/backend/test/quotes.integration.test.mjs",
+      "bytes": 12604,
+      "sha256": "568e73e39621c2ae05c7e90ba7351049a48ffe48cf90b4096cd00d883a27b81c"
+    },
+    {
+      "archivo": "apps/backend/test/quotes.rules.test.mjs",
+      "bytes": 1456,
+      "sha256": "f78ce147db08551a2686ebd158ec7ad78347f7a83c85699f1a926e72a8723728"
+    },
+    {
+      "archivo": "apps/backend/test/reports.integration.test.mjs",
+      "bytes": 17273,
+      "sha256": "f03d6aee5b9ac011c3cda1cccfddf6b4d21a042457d3fdd2eba4c12876626f81"
+    },
+    {
+      "archivo": "apps/backend/test/reports.rules.test.mjs",
+      "bytes": 3536,
+      "sha256": "d8a715318652520bef165da5fb9b99fd4e48b00865c680f4e3e31742547bdf2e"
+    },
+    {
       "archivo": "apps/backend/test/reset-password.test.mjs",
       "bytes": 1840,
       "sha256": "9cc848061febe0500d6876e8d563b86a5fac292a4316692a65c34e8257c32dca"
@@ -580,8 +665,8 @@
     },
     {
       "archivo": "apps/frontend/src/audit/AuditPage.tsx",
-      "bytes": 17456,
-      "sha256": "0c0baf14bd1504fb56cd23bdf69c72076d9cf687f62f60d3997f7beb68b38cd0"
+      "bytes": 17488,
+      "sha256": "6e6f0c3661bf78805a1868a04ba47d3962476e474dcc56019cc8cfd265c0cc38"
     },
     {
       "archivo": "apps/frontend/src/auth/AuthApp.tsx",
@@ -645,8 +730,8 @@
     },
     {
       "archivo": "apps/frontend/src/pages/HomePage.tsx",
-      "bytes": 8713,
-      "sha256": "a586ea31fb6d2d4a8ac240afc2bae321b05df2e8535695dca12724ad2119cf43"
+      "bytes": 9371,
+      "sha256": "680a018369e18b7d259787d8592f2e64b95a779028bfca2019aab61ccf05f6cf"
     },
     {
       "archivo": "apps/frontend/src/products/api.ts",
@@ -665,8 +750,8 @@
     },
     {
       "archivo": "apps/frontend/src/products/products.css",
-      "bytes": 1935,
-      "sha256": "c22315df2e11d25c71512638ebfe17168cf79b0f06b534879902c9d81999d964"
+      "bytes": 1989,
+      "sha256": "aa1589b1e3c57ed3edd193f7347ffc8cd45556b039bdae2743c85b52ed301657"
     },
     {
       "archivo": "apps/frontend/src/products/ProductsPage.tsx",
@@ -699,6 +784,51 @@
       "sha256": "6e426eb9e56e74d77719fd54cdaf6b95308f2bc94881976b07c84e516e2965d8"
     },
     {
+      "archivo": "apps/frontend/src/quotes/api.ts",
+      "bytes": 1115,
+      "sha256": "b2f7c4c229801bda67fd5fc08d9945051498bfe601e0829cefd9cff53210c2e7"
+    },
+    {
+      "archivo": "apps/frontend/src/quotes/QuoteForm.tsx",
+      "bytes": 11659,
+      "sha256": "25067483a7e9c7d1d2dfd9acbfb796598524414e1f6bc166fbcd26e5d5332b23"
+    },
+    {
+      "archivo": "apps/frontend/src/quotes/quotes.css",
+      "bytes": 298,
+      "sha256": "537ebada5de8d78094a7d986a5e7beb4b38c4b0fab2827edaafe42710e2740e9"
+    },
+    {
+      "archivo": "apps/frontend/src/quotes/QuotesPage.tsx",
+      "bytes": 15110,
+      "sha256": "90cae00ba16e1e1bc45b8d87c603dccebda12de64bd6204ac57c2b414eef9a19"
+    },
+    {
+      "archivo": "apps/frontend/src/reports/api.ts",
+      "bytes": 2610,
+      "sha256": "b218c90ca39c9d2d69236df22a03341ff85521d7b0675c0fe35d264ef3d7e1df"
+    },
+    {
+      "archivo": "apps/frontend/src/reports/ReportCharts.tsx",
+      "bytes": 6058,
+      "sha256": "3a963cb07fcaa795595153a6a4b39e0e5dad84d5679b023197d248b52b391df7"
+    },
+    {
+      "archivo": "apps/frontend/src/reports/ReportDetail.tsx",
+      "bytes": 6039,
+      "sha256": "da042bb3ce3aac33c69f0f88beac686e9d67d34fd8d43816ca992997c262a688"
+    },
+    {
+      "archivo": "apps/frontend/src/reports/reports.css",
+      "bytes": 3278,
+      "sha256": "3b4a2418db6eec9c0992ca30dd4611d061d583f8325a3b3e8d0d9d2b9cdcec51"
+    },
+    {
+      "archivo": "apps/frontend/src/reports/ReportsPage.tsx",
+      "bytes": 14856,
+      "sha256": "e5b4f73536520caac1606beaab389cc937a4e5ce0bd431f87b72dbcf13dfdd3d"
+    },
+    {
       "archivo": "apps/frontend/src/sales/BusinessFilters.tsx",
       "bytes": 4083,
       "sha256": "8c4aeb560eee272a031aad7c0dc0f78cc418773039668cf745a62c1f391489c9"
@@ -715,8 +845,8 @@
     },
     {
       "archivo": "apps/frontend/src/sales/InvoiceGrid.tsx",
-      "bytes": 17772,
-      "sha256": "d42bbb15d37fa25570edce7a1b6323c7c9fac09f0695b9cbe8a61578cb19199f"
+      "bytes": 17954,
+      "sha256": "57f9fd5de0c62882ae701ada65a6b50d9f612e9f00b7f3e6c6d5cc40667248fd"
     },
     {
       "archivo": "apps/frontend/src/sales/RemittanceHistory.tsx",
@@ -805,13 +935,23 @@
     },
     {
       "archivo": "apps/frontend/test/commerce.e2e.mjs",
-      "bytes": 26927,
-      "sha256": "715377f460a9f50f57ce32041f587a3b96cf75d7a12f41a9f94fa5800644e43e"
+      "bytes": 27110,
+      "sha256": "50f25eb4a7e4d0a6c26ab393a2e81d91f2be8538f5b4cb83483c2bfcb0f0971b"
     },
     {
       "archivo": "apps/frontend/test/purchases.flow.mjs",
       "bytes": 10444,
       "sha256": "12cf4ea3e981086ff2b6a245a673e7bf22e4cce47ff306dddad58fc7d8c5567f"
+    },
+    {
+      "archivo": "apps/frontend/test/quotes.flow.mjs",
+      "bytes": 9414,
+      "sha256": "c3698372416d2168313c25a8e9a1c932f86eb38a6e2ab724967d90853e003cad"
+    },
+    {
+      "archivo": "apps/frontend/test/reports.flow.mjs",
+      "bytes": 5632,
+      "sha256": "61c53549809951c491216e8f6c1d79fa6a9fd54c423dce49ab28709d24395d87"
     },
     {
       "archivo": "apps/frontend/test/suppliers.flow.mjs",
@@ -894,6 +1034,11 @@
       "sha256": "2cccdfae3a5e1dc2fdf1c5d122a5f7ea7ce705ed43f93e272ef66286ff1010a1"
     },
     {
+      "archivo": "database/migrations/014_quotes.sql",
+      "bytes": 2896,
+      "sha256": "099fb74722f4de5c9d36660d6bcdcff56c4063514e5bdccc9cc26ba4292ccb53"
+    },
+    {
       "archivo": "database/README.md",
       "bytes": 7152,
       "sha256": "fc0f9c8a229dfe40581e4c55f210493637456b98316a28874f287060b977ed3f"
@@ -905,8 +1050,8 @@
     },
     {
       "archivo": "database/setup-fresh-development.sql",
-      "bytes": 25529,
-      "sha256": "746791b01fd2ceda19112049bdbc5f9d44296ac87166989ea3b65811c771bc5d"
+      "bytes": 28255,
+      "sha256": "9953cef42ed1dccf7c2545c0e4f018518a4dfbdb943447d5b05f857a629c9aa2"
     },
     {
       "archivo": "docs/AUDITORIA.md",
@@ -915,8 +1060,8 @@
     },
     {
       "archivo": "docs/CI.md",
-      "bytes": 5787,
-      "sha256": "c4517af8b60a31becd7afdc2619f20d757e0d6c003a112dfe330b54b4ac133e5"
+      "bytes": 6612,
+      "sha256": "f448cefe12d74be00da3c8cfa35ffa1a678bd990a89eb9a3899c8ad7a02226fb"
     },
     {
       "archivo": "docs/CONTROL-STOCK.md",
@@ -925,8 +1070,8 @@
     },
     {
       "archivo": "docs/ESTADO.md",
-      "bytes": 2669,
-      "sha256": "8faff2e7f5f5e9c36695cf696b3986714700ca9148450849d9375835f3187e02"
+      "bytes": 2508,
+      "sha256": "2f5d8fb1c1c2e472b4c5ada7142b4c820d03ac98505356da31aadde40e3cc868"
     },
     {
       "archivo": "docs/LOGIN.md",
@@ -974,9 +1119,19 @@
       "sha256": "39f2451866ff6c6d3e90b45eb16f4231ac64788b39d147cc8b43370615035357"
     },
     {
+      "archivo": "package-lock.json",
+      "bytes": 146493,
+      "sha256": "925347f091a9bafa1d866748711edd15f89284118732d5e54f7bdd4e20e6fe05"
+    },
+    {
+      "archivo": "package.json",
+      "bytes": 638,
+      "sha256": "25c3f0011060b2ef99146a0b72e08b7d2bf093ac811fa80f7aeb83385f139b45"
+    },
+    {
       "archivo": "scripts/ci/setup-databases.mjs",
       "bytes": 2333,
-      "sha256": "5b4202da8a837b41f66e362022350f52589e53a8989b53d1043552a84053acd3"
+      "sha256": "8229c7febd7945cf8fdc35b912370db50125962a442135ae94ea55f788e08d08"
     },
     {
       "archivo": "scripts/ci/summary.mjs",

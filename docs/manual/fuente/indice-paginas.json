@@ -1,5 +1,5 @@
 {
-  "fuente_sha256": "7895561a06cd964b171cdff21f2caf7b35d49f00879b4090fa6396a29013abbd",
+  "fuente_sha256": "05ea801408a3d3730d902c82859b6c66ed4c9c42cc829633ad6e2771e2de5eb6",
   "paginas": {
     "1-alcance-y-estado-del-sistema": 3,
     "2-arquitectura-general-por-capas": 4,
@@ -9,22 +9,24 @@
     "6-capa-http-y-contrato-de-la-api": 17,
     "7-capa-de-aplicacion-y-autenticacion": 19,
     "8-politica-de-seguridad-y-sesiones": 20,
-    "9-capa-de-acceso-a-datos": 21,
-    "10-modelo-de-identidad-y-diccionario-de-datos": 22,
+    "9-capa-de-acceso-a-datos": 22,
+    "10-modelo-de-identidad-y-diccionario-de-datos": 23,
     "11-migraciones-y-conservacion-de-datos": 24,
     "12-decisiones-de-arquitectura-y-sus-consecuencias": 26,
     "13-gestion-de-usuarios-empleados-y-roles": 27,
     "14-productos-marcas-y-stock-por-local": 35,
     "15-clientes-zonas-y-cuentas-corrientes": 41,
-    "16-ventas-remitos-y-devoluciones": 43,
+    "16-ventas-remitos-y-devoluciones": 44,
     "17-caja-y-cierres": 47,
     "18-modulos-comerciales-pendientes": 48,
     "19-instalacion-y-operacion-local": 49,
-    "20-pruebas-y-calidad": 50,
+    "20-pruebas-y-calidad": 51,
     "21-mantenimiento-y-diagnostico": 52,
     "22-despliegue-y-escalabilidad-futura": 53,
     "23-trazabilidad-y-mantenimiento-del-manual": 54,
     "24-ventanas-de-operacion-y-consulta": 55,
-    "25-compras-y-recepcion-de-mercaderia": 60
+    "25-compras-y-recepcion-de-mercaderia": 60,
+    "26-presupuestos-minoristas-y-mayoristas": 67,
+    "27-reportes-excel-graficos-y-niveles-de-stock": 72
   }
 }

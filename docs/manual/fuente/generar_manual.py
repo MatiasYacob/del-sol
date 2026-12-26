@@ -70,12 +70,12 @@ def main():
         candidates=[]
         for folder in ['apps/backend/src','apps/backend/scripts','apps/backend/test','apps/frontend/src','apps/frontend/test','scripts/ci','.github/workflows','database','docs']:
             candidates.extend((project/folder).rglob('*'))
-        candidates.extend([project/'apps/backend/package.json',project/'apps/frontend/package.json',project/'apps/backend/tsconfig.json',project/'apps/frontend/tsconfig.json',project/'apps/frontend/vite.config.ts'])
+        candidates.extend([project/'package.json',project/'package-lock.json',project/'apps/backend/package.json',project/'apps/frontend/package.json',project/'apps/backend/tsconfig.json',project/'apps/frontend/tsconfig.json',project/'apps/frontend/vite.config.ts'])
         for path in sorted(set(candidates)):
             if not path.is_relative_to(project/'docs/manual') and path.is_file() and path.suffix in ('.ts','.tsx','.css','.mjs','.sql','.md','.json','.yml','.yaml'):
                 data=path.read_bytes();inventory.append({'archivo':path.relative_to(project).as_posix(),'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest()})
         missing=[name for name in ['README.md','package.json','package-lock.json','.gitignore','.git/HEAD','.git/config'] if not (project/name).is_file()]
-        (ROOT/'fuente/inventario-fuentes.json').write_text(json.dumps({'fecha':'2026-12-24','proyecto':str(project),'archivos_ausentes':missing,'fuentes':inventory},ensure_ascii=False,indent=2),encoding='utf-8')
+        (ROOT/'fuente/inventario-fuentes.json').write_text(json.dumps({'fecha':'2026-12-26','proyecto':str(project),'archivos_ausentes':missing,'fuentes':inventory},ensure_ascii=False,indent=2),encoding='utf-8')
         logo=project/'apps/frontend/public/logo-del-sol.png'
         if logo.exists():shutil.copy2(logo,ROOT/'recursos/logo-del-sol.png')
     print(json.dumps({'capitulos':sum(l==2 for l,_,_ in headings),'subsecciones':sum(l==3 for l,_,_ in headings),'palabras':len(text.split()),'html':str(ROOT/'manual.html')},ensure_ascii=False))
