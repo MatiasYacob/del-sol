@@ -2,11 +2,11 @@
 
 Arquitectura por capas, tecnologías y procedimientos de mantenimiento
 
-Edición 1.10 · Backups y restauración verificada · 26 de diciembre de 2026
+Edición 1.11 · Asistente de consultas · 26 de diciembre de 2026
 
-Este manual permite comprender, mantener y continuar el sistema de gestión de Distribuidora Del Sol. Describe autenticación, administración de usuarios y empleados, conexión MySQL, interfaz y relación con los modelos académicos de 2026. Explica las decisiones tomadas y establece los límites que deben respetarse al incorporar operaciones comerciales. La edición 1.10 incorpora backups y restauración verificada en el capítulo 28. Explica ventanas, cuentas técnicas limitadas, archivos privados, firma de integridad, programación, recuperación independiente, activación, mantenimiento y asistente local. Conserva los módulos y ejemplos anteriores. La evidencia de software procede de GitHub Actions; el HTML, el PDF y su índice se regeneran desde esta fuente.
+Este manual permite comprender, mantener y continuar el sistema de gestión de Distribuidora Del Sol. Describe autenticación, administración de usuarios y empleados, conexión MySQL, interfaz y relación con los modelos académicos de 2026. Explica las decisiones tomadas y establece los límites que deben respetarse al incorporar operaciones comerciales. La edición 1.11 incorpora el asistente de consultas en el capítulo 29. Explica su relación con los diagramas originales, ventanas, listas desplegables por código, nombre o CUIT, permisos, estados temporales, lectura consistente, FIFO compartido, reintentos y límites de verificación. El capítulo 28 conserva backups y restauración. Conserva los módulos y ejemplos anteriores. La evidencia de software procede de GitHub Actions; el HTML, el PDF y su índice se regeneran desde esta fuente.
 
-El sistema está en desarrollo. Están implementados el login, las sesiones, el menú y la gestión de usuarios, empleados y roles y la consulta de auditoría administrativa. El catálogo, las marcas y el stock manual por local están implementados. Clientes, cuentas corrientes, ventas minoristas y mayoristas, remitos, devoluciones y caja están implementados. Proveedores dispone de su cuenta corriente. Compras, recepción de mercadería, presupuestos y reportes consolidados están implementados. Backups y restauración administrables están implementados. Asistente de consultas y despliegue productivo siguen pendientes. El manual cubre el alcance identificado distinguiendo funciones existentes y futuras; no es una certificación de una aplicación comercial terminada.
+El sistema está en desarrollo. Están implementados el login, las sesiones, el menú y la gestión de usuarios, empleados y roles y la consulta de auditoría administrativa. El catálogo, las marcas y el stock manual por local están implementados. Clientes, cuentas corrientes, ventas minoristas y mayoristas, remitos, devoluciones y caja están implementados. Proveedores dispone de su cuenta corriente. Compras, recepción de mercadería, presupuestos y reportes consolidados están implementados. Backups y restauración administrables están implementados. El asistente de consultas está implementado y se describe en el capítulo 29. El despliegue productivo sigue pendiente. El manual cubre el alcance identificado distinguiendo funciones existentes y futuras; no es una certificación de una aplicación comercial terminada.
 
 Lectores previstos: integrantes del proyecto, docentes, desarrolladores que se incorporen y responsables de mantenimiento. Las ventas, devoluciones y recepciones utilizan transacciones para mantener la integridad de los cambios de stock.
 
@@ -28,9 +28,9 @@ La aprobación del informe académico no acredita una aplicación terminada ni d
 
 | Área | Situación documentada | Límite actual |
 | --- | --- | --- |
-| Frontend | React, login, menú y formularios de identidad | Clientes, proveedores, ventas, caja, compras, presupuestos, reportes y backups disponibles |
+| Frontend | React, login, menú y formularios de identidad | Clientes, proveedores, ventas, caja, compras, presupuestos, reportes, backups y asistente disponibles |
 | Backend | NestJS, salud, autenticación, usuarios, empleados y roles | Órdenes, recepción, transacciones comerciales y permisos disponibles |
-| Datos | Identidad original, catálogo/stock, sesiones y auditoría técnica | 44 tablas vigentes hasta la migración 014 de presupuestos; reportes y backups sin tablas nuevas |
+| Datos | Identidad original, catálogo/stock, sesiones y auditoría técnica | 44 tablas vigentes hasta la migración 014 de presupuestos; reportes, backups y asistente sin tablas nuevas |
 | Seguridad | Hash, cookie, CSRF, expiración y rol administrador | Roles comerciales y restricciones por caja propia implementados |
 | Documentación | Swagger, SQL y archivos Markdown | Este manual amplía la explicación por capas |
 | Operación | Desarrollo local previsto | Sin despliegue productivo documentado |
@@ -395,6 +395,8 @@ assert.throws(
 
 employee es el objeto de prueba definido antes del fragmento. assert.equal exige que el documento válido conserve su valor. assert.throws comprueba que el validador rechace 2147483648, por encima del INT firmado del modelo, con un error que contenga INT. El operador ... copia el resto del objeto y modifica solo document. La prueba explica una regla concreta del sistema, no solo que una función existe. Las pruebas que usan la base no deben ejecutarse contra producción. Los comandos y límites de cobertura se detallan en el capítulo de calidad.
 
+El asistente del capítulo 29 reutiliza React, Modal, NestJS, mysql2 y node:crypto para UUID. No incorpora un modelo de IA o una dependencia adicional. Sus reglas deterministas, su buscador y la reutilización del cálculo FIFO se explican con ejemplos de código en ese capítulo.
+
 ## 4 Organización del código y arranque
 
 ### 4.1 Estructura funcional
@@ -488,6 +490,7 @@ Los formularios breves y los detalles se presentan en ventanas sobre el listado.
 | /api/compras y /api/compras/recepciones | Administrador y Administrativo general | Órdenes, cantidades pendientes, recepciones y vínculo de factura; detalle en 25.10 |
 | /api/presupuestos | Tres roles; CSRF para escrituras | Cotizar, consultar, editar y anular; detalle en 26.7 |
 | /api/reportes/:kind y /excel | Tres roles; compras y proveedores restringidos | Consultar y exportar sin escrituras; detalle en 27.10 |
+| /api/asistente/conversaciones y sus acciones | Tres roles; sesión y CSRF para POST/DELETE | Menú, sugerencias y consulta de solo lectura; detalle en 29.8 |
 | /api/backups y sus acciones | Solo Administrador; CSRF en escrituras | Copias, progreso, programación, importación y recuperación; detalle en 28.13 |
 
 Las rutas de salud son públicas porque HealthController está marcado con Public. La comprobación de base no verifica todas las tablas ni certifica migraciones; una base vacía que acepte SELECT 1 puede responder correctamente.
@@ -1243,7 +1246,7 @@ Abrir caja muestra el formulario en una ventana. Al confirmar correctamente, se 
 
 ### 18.1 Alcance por completar
 
-Asistente y despliegue productivo siguen pendientes. Backups y restauración están implementados y se describen en el capítulo 28. Compras y recepciones están implementadas y se describen en el capítulo 25. Presupuestos y reportes se incorporan en los capítulos 26 y 27. La cuenta corriente de proveedores está implementada; sus ventanas se describen en el capítulo 24 y su modelo en docs/PROVEEDORES.md. El módulo de Reportes consolida ventas, unidades vendidas, deudas, stock y seguimiento de compras, con los límites temporales descritos en 27.1. Las tablas originales de órdenes se conservaron; las tablas adicionales de recepción fueron aprobadas antes de implementarse.
+El asistente está implementado y se describe en el capítulo 29. El despliegue productivo sigue pendiente. Backups y restauración están implementados y se describen en el capítulo 28. Compras y recepciones están implementadas y se describen en el capítulo 25. Presupuestos y reportes se incorporan en los capítulos 26 y 27. La cuenta corriente de proveedores está implementada; sus ventanas se describen en el capítulo 24 y su modelo en docs/PROVEEDORES.md. El módulo de Reportes consolida ventas, unidades vendidas, deudas, stock y seguimiento de compras, con los límites temporales descritos en 27.1. Las tablas originales de órdenes se conservaron; las tablas adicionales de recepción fueron aprobadas antes de implementarse.
 
 ### 18.2 Integridad entre módulos
 
@@ -1255,9 +1258,9 @@ Ventas, devoluciones y correcciones ya validan concurrencia, límites monetarios
 
 ### 18.4 Chatbot y canales
 
-La propuesta actual es un asistente de consulta de precios, stock e información de clientes. Los diagramas describen un menú y estados conversacionales. No se implementó un proveedor de modelos de IA ni se eligió un servicio externo.
+El asistente de precios, stock, información de clientes y cuenta corriente está implementado. Sigue los menús y estados conversacionales originales con el ajuste aprobado de CUIT y búsqueda por nombre. Incluye ventanas y listas desplegables. No usa un proveedor de modelos de IA ni un servicio externo. El capítulo 29 documenta operación, arquitectura y límites.
 
-WhatsApp aparece en el material como canal de colaboración con el mandatario; no prueba que el chatbot deba vivir en WhatsApp. El asistente deberá aplicar los mismos permisos que una consulta por pantalla, y no convertirse en una vía alternativa para leer cuentas corrientes sin autorización.
+WhatsApp aparece en el material como canal de colaboración con el mandatario; no prueba que el chatbot deba vivir en WhatsApp. El asistente aplica sesión y los permisos de los tres roles comerciales, con verificación de actor activo en cada lectura; no permite consultar cuentas corrientes sin autorización.
 
 ## 19 Instalación y operación local
 
@@ -1321,6 +1324,7 @@ Solicita nombre, apellido, usuario y contraseña confirmada, sin mostrarla. Crea
 | administration.rules.test.mjs | Validación, último administrador y actor transaccional | No |
 | administration.integration.test.mjs | Permisos, CRUD de identidad, rollback y concurrencia | Sí, base de desarrollo |
 | reset-password.test.mjs | Hash y revocación del asistente local | No |
+| assistant.rules.test.mjs | Estados, CUIT, selección, sesión, versión, reintentos y lectura simulada | No; utiliza dobles |
 | Compilación TypeScript | Errores de tipos y generación | No para compilar |
 
 La prueba de integración crea una cuenta y un empleado temporales con nombres aleatorios. Levanta NestJS en un puerto asignado por el sistema y elimina las filas temporales al finalizar. No debe ejecutarse en producción ni suponerse completamente de solo lectura.
@@ -1333,13 +1337,13 @@ Se simulan ambos vencimientos modificando marcas de tiempo de sesiones temporale
 
 ### 20.3 Evidencia y límites de la edición
 
-La suite general del commit de referencia de esta edición comprende 48 pruebas: identidad, auditoría, productos, FIFO, ventas, caja, devoluciones, correcciones, proveedores, compras, presupuestos, reportes, gráficos, Excel y reglas de backups. Otras dos pruebas dedicadas verifican stock opcional y backups/restauración en bases aisladas, para un total de 50. Se verifican precisión decimal, permisos, CSRF, rollback, concurrencia y reintentos. Las pruebas de integración requieren MySQL y crean datos temporales. El procedimiento acordado ejecuta la suite completa en GitHub Actions después del push y revisa el resultado; no se repite localmente por rutina ni se usa una base productiva.
+La suite general del commit de referencia de esta edición comprende 54 pruebas: identidad, auditoría, productos, FIFO, ventas, caja, devoluciones, correcciones, proveedores, compras, presupuestos, reportes, gráficos, Excel, reglas de backups y seis pruebas del asistente con dobles. Otras dos pruebas dedicadas verifican stock opcional y backups/restauración en bases aisladas, para un total de 56. Se verifican precisión decimal, permisos, CSRF, rollback, concurrencia y reintentos. Las pruebas de integración requieren MySQL y crean datos temporales. El procedimiento acordado ejecuta la suite completa en GitHub Actions después del push y revisa el resultado; no se repite localmente por rutina ni se usa una base productiva.
 
 El recorrido de navegador contra API y MySQL reales verifica formularios, navegación exclusiva, confirmación visible, recuperación de respuesta perdida, remitos, devoluciones, cierre y pantalla móvil. El instalador limpio vigente fue comprobado en una base temporal independiente: 44 tablas, tres roles y ningún usuario de aplicación en el esquema inicial. Las pruebas no acreditan carga ni disponibilidad productiva. La edición 1.6 suma una prueba de integración dedicada al stock opcional, ejecutada aparte por modificar un ajuste global, y la revisión del estado visible solo en Administración.
 
 ### 20.4 Calidad pendiente
 
-La integración continua está configurada en .github/workflows/ci.yml y ejecuta las verificaciones con MySQL temporal en GitHub Actions. La evidencia histórica de ventanas está en 24.8; la referencia vigente de esta edición está en 28.14. La publicación productiva y las pruebas de carga continúan pendientes. Las pruebas futuras deberán cubrir autorización de cada módulo, transacciones concurrentes, idempotencia y recuperación de errores. Cada nuevo requisito debe vincularse con una prueba que compruebe comportamiento y no solo copie la implementación.
+La integración continua está configurada en .github/workflows/ci.yml y ejecuta las verificaciones con MySQL temporal en GitHub Actions. La evidencia histórica de ventanas está en 24.8; la referencia vigente de esta edición está en 29.12. Las seis pruebas específicas del asistente usan dobles; su integración dedicada contra MySQL y su recorrido automatizado de navegador quedan por ampliar. La publicación productiva y las pruebas de carga continúan pendientes. Las pruebas futuras deberán cubrir autorización de cada módulo, transacciones concurrentes, idempotencia y recuperación de errores. Cada nuevo requisito debe vincularse con una prueba que compruebe comportamiento y no solo copie la implementación.
 
 ## 21 Mantenimiento y diagnóstico
 
@@ -1352,6 +1356,7 @@ La integración continua está configurada en .github/workflows/ci.yml y ejecuta
 | Puerto ocupado | Proceso que usa 3000 o 5173 | Detener el proceso correcto, no cambiar puertos a ciegas |
 | Login devuelve 403 | Origin y CSRF | Usar el origen configurado y recuperar token de sesión |
 | Login devuelve 429 | Intentos por IP | Esperar el intervalo y revisar clientes compartidos |
+| Asistente sin coincidencias o conversación terminada | Filtro, conexión, versión y sesión | Ver diagnóstico de 29.13; abrir otra conversación si venció |
 | Tabla no encontrada | Estado de migraciones | Inspeccionar esquema antes de aplicar scripts |
 | Git no reconoce carpeta | Metadatos y archivos de raíz | Recuperar desde una copia o remoto sin sobrescribir trabajo |
 
@@ -1466,6 +1471,7 @@ No cambia ninguna tabla, migración, endpoint, regla FIFO ni permiso como consec
 | Caja | Abrir caja, Ver caja y Cerrar caja | Fondo inicial, resumen por medio, movimientos y diferencia |
 | Remitos | Ver / Imprimir e Imprimir remito desde el historial | Comprobante minorista o mayorista e impresión o PDF |
 | Compras | Nueva orden, detalle, edición, anulación, recepción y vínculo de factura | Pendientes por producto, local de recepción e impresión |
+| Asistente | Menú guiado, Información ampliada y Ver movimientos | Listas dentro del buscador y resultados de solo lectura |
 
 Los nombres de los botones pueden incluir un número de caja, de comprobante o de movimiento para identificar el registro. La disponibilidad depende del rol, del estado y de las condiciones originales: saldo inicial único, proveedor activo, deuda para pagar y caja propia abierta, entre otras.
 
@@ -2029,7 +2035,7 @@ La referencia histórica de Reportes en la edición 1.9 es 6298b2c6ecab54c2c5649
 
 No se calculan ganancias o margen sin costos históricos fiables. No hay corte histórico de deuda/stock, valorización de inventario, cierre contable, integración fiscal, envío programado de reportes ni gráficos incrustados en Excel. El módulo de compras informa seguimiento de cantidades; no confunde órdenes o recepciones con facturas y pagos.
 
-Backups y restauración verificada se incorporan en el capítulo 28. Asistente de consultas y despliegue productivo siguen pendientes. También quedan validación con usuarios, carga y operación productiva. Mantener este capítulo alineado con los contratos y resultados de CI, sin convertir una prueba aprobada en una afirmación de disponibilidad o exactitud de datos ingresados manualmente.
+Backups y restauración verificada se incorporan en el capítulo 28. El asistente de consultas está implementado y se describe en el capítulo 29. El despliegue productivo sigue pendiente. También quedan validación con usuarios, carga y operación productiva. Mantener este capítulo alineado con los contratos y resultados de CI, sin convertir una prueba aprobada en una afirmación de disponibilidad o exactitud de datos ingresados manualmente.
 
 ## 28 Backups y restauración de la base de datos
 
@@ -2232,4 +2238,176 @@ El esquema admitido es la versión 014 con 44 tablas InnoDB, sin vistas, eventos
 
 No hay cifrado del archivo, almacenamiento externo automático, recuperación hasta una transacción mediante binlogs, copias incrementales, replicación ni alta disponibilidad. El respaldo descargado no cubre por sí solo un fallo total del equipo: necesita otra ubicación y custodia separada de clave y configuración. La coordinación actual usa el directorio privado compartido del servidor; varios nodos con discos independientes exigirían otra coordinación.
 
-La activación es una decisión administrativa que vuelve los datos al instante del respaldo. El usuario validó la preparación sin reemplazo en desarrollo; la activación automatizada se probó en CI. Antes de producción se deben definir protección del almacenamiento, HTTPS, custodia y rotación de claves, monitoreo de tareas y espacio, recuperación de un servidor nuevo y ensayos con volumen real. Asistente de consultas y despliegue productivo continúan pendientes.
+La activación es una decisión administrativa que vuelve los datos al instante del respaldo. El usuario validó la preparación sin reemplazo en desarrollo; la activación automatizada se probó en CI. Antes de producción se deben definir protección del almacenamiento, HTTPS, custodia y rotación de claves, monitoreo de tareas y espacio, recuperación de un servidor nuevo y ensayos con volumen real. El asistente de consultas se incorpora en el capítulo 29; el despliegue productivo continúa pendiente.
+
+
+## 29 Asistente de consultas de productos y clientes
+
+### 29.1 Alcance y relación con el proyecto original
+
+El asistente permite consultar precios, existencias, información de clientes y cuentas corrientes desde un menú guiado. Se abre en Administración, Asistente de consultas. Respeta el diagrama conversacional y el diagrama de estados del material TALLER 2026, dentro de Diagramas CHATBOT. Conserva los caminos Productos, Clientes, otra consulta y salida, con mensajes de búsqueda y resultado no encontrado.
+
+El dibujo original menciona CUIL. El usuario aprobó utilizar el CUIT existente en Cliente y permitir también búsqueda por nombre. No se agregó un campo CUIL ni se alteraron las relaciones académicas. El esquema conserva sus 44 tablas hasta 014_quotes.sql. El módulo no requiere migraciones, cuentas técnicas nuevas, dependencias adicionales ni una clave de proveedor externo.
+
+Se eligió una máquina de estados con opciones cerradas porque las preguntas previstas tienen respuestas concretas en la base. El texto ingresado se interpreta como código, nombre o CUIT; no se ejecuta como una instrucción. No hay modelo generativo, SQL producido por IA, chat libre ni integración con WhatsApp.
+
+### 29.2 Distribución por capas
+
+| Capa | Archivos principales | Responsabilidad |
+| --- | --- | --- |
+| Presentación | assistant/AssistantPage.tsx | Abrir la conversación, mostrar opciones y resultados, y abrir detalle |
+| Buscador | assistant/AssistantSearch.tsx | Desplegar coincidencias, esperar al escribir y manejar selección por teclado |
+| Contrato visual | assistant/types.ts y assistant.css | Tipos de respuesta y presentación de listas y resultados |
+| HTTP | assistant/assistant.controller.ts | Exponer rutas autenticadas y documentación Swagger |
+| Aplicación | assistant/assistant.service.ts | Estados, propietario de sesión, versión y reintentos |
+| Validación | assistant/assistant.validation.ts | Aceptar solo acciones, campos y filtros admitidos |
+| Datos | assistant/assistant.repository.ts | Lectura consistente y proyección de campos autorizados |
+
+Las rutas de frontend pertenecen a apps/frontend/src; las de backend, a apps/backend/src. AssistantModule importa DatabaseModule, ProductsModule y ClientsModule. ProductsModule exporta su configuración de locales y repositorio; ClientsRepository ya estaba exportado. AppModule incorpora el módulo nuevo y HomePage muestra la opción a los tres roles autorizados.
+
+### 29.3 Operación mediante ventanas
+
+1. Abrir Administración y seleccionar Asistente de consultas.
+2. Elegir Productos o Clientes en la ventana principal.
+3. En Productos elegir Consultar precios o Consultar stock. En Clientes elegir Información del cliente o Cuenta corriente.
+4. Escribir en el buscador y seleccionar una coincidencia, o usar Buscar.
+5. Revisar el resultado y su fecha de consulta.
+6. Abrir Información ampliada o Ver movimientos para consultar un detalle en otra ventana.
+7. Usar Volver, Menú principal, Otra consulta o Salir del asistente.
+
+La ventana usa el componente Modal compartido, basado en dialog y showModal. El fondo queda inerte y el foco regresa al elemento que abrió la ventana cuando corresponde. El detalle puede cerrarse sin cerrar la conversación. Salir del asistente finaliza ese recorrido; no cierra la sesión del sistema. Mientras una acción principal está en curso, sus controles y el cierre se bloquean para evitar confirmaciones simultáneas.
+
+Al cerrar la conversación vuelve a quedar disponible Abrir asistente. El buscador no abre un módulo comercial ni permite editar registros. La interfaz conserva la paleta existente y las etiquetas grandes de las ventanas anteriores.
+
+### 29.4 Listas desplegables dentro del buscador
+
+Al enfocar el campo se despliega una lista limitada a ocho coincidencias. Al escribir se espera 250 milisegundos antes de consultar y se cancela la espera o petición anterior cuando cambia la búsqueda. Las respuestas canceladas no reemplazan una lista más reciente. Este límite reduce consultas y evita cargar un catálogo completo en el navegador.
+
+Productos admite coincidencias parciales por código o nombre. Cada opción muestra nombre, código y estado. Seleccionar una opción envía su código al recorrido existente de precio o stock. Si se usa Buscar directamente, se conserva la búsqueda exacta por código de hasta veinte caracteres; para buscar por nombre se elige el producto de la lista.
+
+Clientes ofrece el selector CUIT o Nombre. Las opciones muestran nombre, CUIT, zona y estado. El CUIT admite números, espacios y guiones; se normaliza sin convertirlo a Number. La lista por CUIT admite coincidencias parciales, mientras que Buscar por CUIT consulta el valor completo. Buscar por nombre abre coincidencias paginadas de cinco registros y exige elegir al cliente, incluso si hay una sola coincidencia. Esto evita confundir nombres repetidos. Los clientes sin CUIT pueden localizarse por nombre.
+
+Las flechas recorren la lista, Enter selecciona la opción marcada y Escape pliega las coincidencias. Sin una opción marcada, Enter conserva el envío del formulario. También se puede elegir con un clic. Cuando hay más registros que el límite, escribir más reduce la lista; el buscador de clientes mantiene Buscar para ver todas las coincidencias paginadas.
+
+### 29.5 Consultas de productos y colores de stock
+
+Consultar precios presenta código, nombre, marca, estado y precios minorista y mayorista. El precio de compra no forma parte de la proyección del asistente. Un precio nulo aparece como Sin precio. Los importes se conservan como cadenas DECIMAL y el formateador price agrega separadores argentinos sin convertirlos a coma flotante.
+
+Consultar stock muestra las existencias registradas de cada local habilitado por ProductsConfig. La consulta no queda limitada al primer local con stock. Una fila ausente se representa con stock y mínimo cero. Disponible usa verde; Bajo mínimo, amarillo; Agotado, rojo. El texto y las cantidades acompañan al color para no depender de él como única señal.
+
+Los productos dados de baja se identifican en la lista y el resultado. El asistente no los reactiva ni genera movimientos. El aviso global de control de stock desactivado continúa reservado a la configuración administrativa; esta ventana presenta las existencias registradas.
+
+### 29.6 Clientes y cuenta corriente con FIFO compartido
+
+Información del cliente muestra nombre, CUIT, dirección, teléfono, correo, zona y estado. No incorpora contraseñas, credenciales o datos de usuarios. La selección se hace por identificador, conservando el CUIT como cadena para evitar pérdida de precisión.
+
+Cuenta corriente utiliza ClientsRepository.get y su cálculo overdueStatus existente. Muestra saldo actual, monto vencido, importe del próximo saldo por vencer, fecha y días restantes. Mantiene FIFO: los pagos cancelan primero la deuda más antigua. No existe un segundo cálculo financiero propio del chatbot ni un saldo almacenado en una tabla nueva.
+
+Ver movimientos abre un detalle de solo lectura, paginado de diez en diez. Presenta fecha, actividad, importe y estado Registrado, Modificado o Anulado. Un importe ausente se muestra con un guion. La proyección no expone el JSON completo de auditoría ni incorpora botones para modificar o anular. Para operar se debe entrar al módulo comercial correspondiente y cumplir sus reglas.
+
+### 29.7 Estados y contexto temporal
+
+AssistantState registra el paso actual, tipo de consulta, código o identificador seleccionado, filtro de clientes, página e identificadores permitidos de esa página. Los pasos son menu, products, clients, await-product, await-client, select-client, result y ended.
+
+```text
+Menú -> Productos -> Precios o Stock -> Código -> Resultado
+Menú -> Clientes -> Información o Cuenta -> CUIT o Nombre
+     -> Selección cuando corresponde -> Resultado
+Resultado -> Otra consulta -> Menú
+Salir -> Despedida
+```
+
+Cada conversación se vincula al tokenHash de la sesión autenticada. Otra sesión no puede continuarla por conocer su UUID. El servidor conserva contexto y último intento en memoria, sin una tabla de historial. El navegador tampoco guarda la conversación en localStorage o sessionStorage. Un reinicio del backend pierde estos contextos y se debe abrir otra conversación.
+
+Se limita a tres conversaciones por sesión y mil en el proceso. Un temporizador limpia las vencidas cada minuto. La vigencia se limita por la política de cinco horas de inactividad y seis horas absolutas de la sesión; la conversación puede vencer aunque el usuario haya seguido trabajando en otra parte del sistema. El cierre intenta eliminar el contexto de inmediato; la expiración limita los contextos cuyo cierre no pudo llegar al servidor.
+
+### 29.8 API y validaciones
+
+Todas las rutas tienen el prefijo /api/asistente/conversaciones. Los tres roles originales pueden usarlas: Administrador del sistema, Administrativo general y Administrativo de ventas. No son rutas públicas.
+
+| Método y sufijo | Entrada principal | Resultado |
+| --- | --- | --- |
+| POST a la ruta base | requestId UUID v4 | Inicio idempotente y menú |
+| POST /:id/acciones | action, version, requestId y campos específicos | Siguiente paso o resultado |
+| GET /:id/sugerencias | version, value y searchBy para clientes | Hasta ocho opciones |
+| GET /:id/detalle | version y page | Resultado actualizado y movimientos si corresponde |
+| DELETE /:id | Identificador de conversación | Intento de cierre del contexto propio |
+
+Los POST y DELETE requieren origen autorizado y X-CSRF-Token, aunque solo modifiquen memoria conversacional. AdministrationNoStoreInterceptor impide cachear las respuestas. AuthGuard verifica la sesión y el rol; el repositorio vuelve a comprobar que el actor esté activo y conserve un rol autorizado dentro de la lectura.
+
+assistantCommand rechaza campos ajenos a cada acción. Los UUID, versiones, páginas, textos e identificadores se validan antes de consultar. El CUIT admite hasta diecinueve dígitos conforme al campo original y se normaliza con BigInt; esta validación no certifica su dígito verificador fiscal. La selección desde el desplegable de clientes vuelve a buscar la coincidencia en el servidor. En la lista paginada solo acepta identificadores de la página habilitada.
+
+### 29.9 Lectura consistente y parámetros SQL
+
+El repositorio toma una conexión del pool activo y trabaja con una transacción REPEATABLE READ, snapshot consistente y READ ONLY. El resultado y sus consultas relacionadas usan esa conexión; al finalizar se confirma la lectura y se libera el recurso. Ante un error se revierte y se libera. No se escriben saldos, stock o auditoría comercial como efecto de consultar. La autenticación puede actualizar la actividad de sesión con sus reglas habituales.
+
+Origen: apps/backend/src/assistant/assistant.repository.ts. Fragmento de inicio de la lectura.
+
+```typescript
+await c.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
+await c.query("START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY");
+```
+
+Los filtros se envían separados del texto SQL. LOCATE busca una coincidencia literal de texto; no transforma el contenido del buscador en una condición ejecutable. El nombre de la columna se elige entre alternativas internas cerradas, nunca a partir de una columna escrita por el usuario.
+
+Origen: el mismo repositorio. Fragmento de búsqueda exacta de producto.
+
+```typescript
+const [rows] = await c.execute<RowDataPacket[]>(
+  "SELECT Id FROM Produto WHERE `Código`=? LIMIT 1",
+  [code],
+);
+```
+
+El signo ? representa un parámetro. code viaja como valor y no se concatena al comando. Una cadena con comillas o texto parecido a SQL sigue siendo una búsqueda. El resultado público se proyecta a los campos necesarios, en lugar de devolver todas las columnas del repositorio comercial.
+
+### 29.10 Versiones reintentos y datos actualizados
+
+Cada acción incluye version y un requestId UUID v4. Una acción exitosa avanza la versión. Si una respuesta se pierde, Reintentar consulta conserva el mismo identificador y contenido; el servidor reconoce el último intento y no vuelve a avanzar. Reutilizar ese UUID para otra acción produce conflicto. Una versión antigua también se rechaza. El bloqueo busy evita dos acciones principales simultáneas sobre el mismo contexto.
+
+Los reintentos conservan la transición, no una copia congelada del resultado financiero. Cada presentación vuelve a leer datos actuales. Se informa Consultado con fecha y hora. El detalle se consulta por separado y puede reflejar operaciones posteriores al resultado principal. No se promete que dos ventanas abiertas en momentos distintos representen una única foto compartida.
+
+Origen: apps/backend/src/assistant/assistant.validation.ts. Normalización exacta del CUIT después de validar su forma.
+
+```typescript
+const digits = value.replace(/[\s-]/g, "");
+if (!/^\d{1,19}$/.test(digits))
+  throw new BadRequestException(
+    "CUIT: ingresá entre 1 y 19 dígitos, como admite el modelo.",
+  );
+return BigInt(digits).toString();
+```
+
+BigInt conserva enteros que Number no puede representar exactamente. toString devuelve una cadena normalizada, sin guiones ni ceros iniciales. Los importes monetarios siguen siendo cadenas decimales; este uso de BigInt no convierte los precios a enteros.
+
+### 29.11 Seguridad y coordinación con restauración
+
+DatabaseService resuelve el pool de la base activa. El asistente no conserva una conexión permanente a la base anterior ni omite la barrera compartida de mantenimiento. La activación de una restauración invalida las sesiones de la base recuperada; una conversación que siga visible no permite saltar esa autenticación. Después de ingresar nuevamente se abre otra conversación.
+
+La privacidad depende de sesión, permisos y controles del servidor. Ocultar opciones del menú no sustituye esos controles. Los términos, el cliente elegido y el último intento se conservan temporalmente en memoria y deben tratarse como información privada. Las búsquedas no agregan un historial permanente de chat ni eventos nuevos al registro comercial; tampoco se envían a un proveedor de IA.
+
+El contexto reside en un solo proceso. Un despliegue con varios procesos o servidores necesita afinidad de sesión o un almacenamiento compartido con autorización, expiración y control de versiones equivalentes. Ese cambio no está implementado por agregar una réplica del backend.
+
+### 29.12 Evidencia de pruebas y aprobación
+
+El usuario probó el asistente y confirmó el funcionamiento del desplegable antes de autorizar commit, push y actualización del manual. El commit e010091aa7f1fbab80f4aef15efb4280c78c59f9 aprobó GitHub Actions en https://github.com/MatiasYacob/del-sol/actions/runs/52045058825. Se aprobaron dependencias, tipos, compilación, 54 pruebas generales, una de backups/restauración, una de stock opcional y el recorrido Chromium. Son 56 pruebas backend, sin fallos. La suite completa se ejecutó en GitHub; no se repitió localmente.
+
+assistant.rules.test.mjs agrega seis pruebas con dobles de repositorio y conexión. Cubren precisión y normalización de CUIT, acciones inválidas, coincidencias seleccionables, versión sin avance al sugerir, aislamiento entre sesiones, reintentos, códigos inexistentes, paginación, stock de tres locales, errores recuperables y apertura y liberación de lectura READ ONLY. Estas pruebas no equivalen a una integración específica del asistente contra MySQL real.
+
+El recorrido automatizado de Chromium sigue cubriendo los módulos anteriores; no se agregó una prueba dedicada de navegador del asistente en esta entrega. Su validación visual y de operación procede de la prueba del usuario. Quedan por ampliar la integración específica del módulo, accesibilidad automatizada y pruebas con catálogos grandes. La compilación aprobada o una prueba unitaria no certifican esos aspectos.
+
+### 29.13 Diagnóstico y límites operativos
+
+| Situación | Comprobación y acción |
+| --- | --- |
+| La opción no aparece | Revisar el rol y recargar el frontend |
+| No cargan coincidencias | Revisar conexión, mensaje de la lista y API; no confundir falta de resultados con error |
+| Nombre de producto sin resultado al usar Buscar | Seleccionar el producto de la lista o ingresar su código exacto |
+| Cliente sin CUIT | Cambiar Buscar por a Nombre |
+| Las coincidencias cambiaron | Volver a buscar y elegir una opción actual |
+| La conversación cambió o terminó | Cerrar la ventana y abrir una nueva conversación |
+| Servidor reiniciado | Volver a abrir el asistente; los contextos no son persistentes |
+| Saldo distinto entre ventanas | Comparar las fechas de consulta y revisar movimientos recientes |
+| Mantenimiento o sesión vencida | Esperar la recuperación o volver a ingresar según el mensaje |
+
+El asistente es de solo lectura y no reemplaza la operación comercial. No incluye chat libre, voz, mensajería, historial persistente ni exportación propia. Despliegue, carga y recuperación de infraestructura requieren verificaciones específicas.

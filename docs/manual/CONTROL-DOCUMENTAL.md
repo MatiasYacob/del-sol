@@ -1,35 +1,35 @@
 # Control documental
 
-Edición 1.10 - 26 de diciembre de 2026.
+Edición 1.11 - 26 de diciembre de 2026.
 
 ## Alcance autorizado
 
-El usuario probó la creación de backup y la restauración preparada sin modificar datos activos. Después autorizó commit, push, verificación en GitHub Actions y actualización del manual. Esta edición agrega el capítulo 28 y actualiza portada, estado, tecnología, API, diagnóstico, pendientes, calidad e inventario. Conserva los capítulos anteriores y sus referencias históricas. El PDF tiene 86 páginas, 28 capítulos y 194 apartados.
+El usuario probó el asistente y sus listas desplegables, confirmó su funcionamiento y autorizó commit, push, verificación en GitHub Actions y actualización posterior del manual. Primero se publicó el código y se confirmó el resultado verde; después se integró este contenido. El PDF tiene 93 páginas, 29 capítulos y 207 apartados.
 
 ## Evidencia de código
 
-La referencia es 4d53715049f1e1b422fe6d4eb99680d39b5cee89. GitHub Actions terminó en success en https://github.com/MatiasYacob/del-sol/actions/runs/52036106065. Aprobaron dependencias, tipos, compilación, instalación de cuatro bases iniciales de 44 tablas, 48 pruebas generales, una dedicada a backups/restauración, una de stock opcional y recorrido Chromium. Son 50 pruebas backend aprobadas. Esta evidencia es anterior al commit documental de la edición.
+Referencia: e010091aa7f1fbab80f4aef15efb4280c78c59f9. GitHub Actions terminó en success en https://github.com/MatiasYacob/del-sol/actions/runs/52045058825. Aprobaron dependencias, tipos, compilación, bases MySQL aisladas, 54 pruebas generales, una dedicada a backups/restauración, una de stock opcional y recorrido Chromium. Son 56 pruebas backend sin fallos. Esta evidencia corresponde al código anterior al commit documental.
 
-La prueba nativa verifica copia, preparación, precisión DECIMAL, permisos, mantenimiento, respaldo previo, activación, sesiones invalidadas, base anterior conservada y recuperación por CLI sin login operativo. La de navegador verifica ventanas, creación, progreso, detalle, descarga, configuración, importación y móvil. Una ejecución detectó Completada antes de finalizar mantenimiento; otra, la etiqueta del textarea Motivo. Se corrigieron ambos comportamientos y se conservaron las comprobaciones. Las pruebas completas se ejecutaron en GitHub, sin repetir la suite localmente.
+El asistente agrega seis pruebas con dobles de repositorio y conexión para CUIT exacto, validaciones, estados, sugerencias, selección, sesión, versión, reintentos, paginación, stock y gestión de la lectura READ ONLY. No se agregó una integración dedicada contra MySQL real ni una prueba específica de navegador del asistente. La validación funcional de sus ventanas y desplegables procede del usuario. Las suites de los módulos anteriores mantienen su cobertura. No se repitieron las pruebas completas localmente.
 
 ## Contenido integrado
 
-Relación con los casos de uso de 2026, ausencia de nuevas tablas, cuentas técnicas limitadas, variables privadas, paquetes .dsbackup, compresión y firma, custodia separada de clave, importación, preparación y activación en dos fases. Ventanas, API, auditoría, programación, retención, límites, interrupciones, destino activo persistido, seguimiento de los asistentes locales y recuperación sin login. Incluye fragmentos de código y comandos explicados, sin valores privados reales.
+El capítulo 29 documenta los diagramas académicos de 2026, el ajuste aprobado de CUIL a CUIT, búsqueda por nombre, arquitectura por capas, ventanas, estados, filtros y listas limitadas. Explica precios decimales, stock por local, colores, datos de cliente, saldo vencido, próximo vencimiento y FIFO compartido. Incluye rutas, permisos, transacciones de lectura, memoria temporal, versiones, reintentos, restauración, diagnóstico, límites y fragmentos de código explicados.
 
-La preparación no reemplaza la base activa. La activación requiere una decisión administrativa explícita y conserva la anterior, con una copia de seguridad previa cuando el origen está disponible. DDL no se presenta como una transacción reversible con ROLLBACK. La activación real se probó en CI; la prueba del usuario en desarrollo se detuvo en la preparación verificada.
+Se actualizaron portada, estado, API, tecnología, pendientes, calidad y cobertura de ventanas. README, docs/ESTADO.md y docs/CI.md acompañan la edición. Se conserva la evidencia histórica de los capítulos anteriores sin presentarla como una ejecución nueva.
 
 ## Protección de información
 
-Credenciales técnicas, clave privada, copias y configuración local permanecen fuera del repositorio. Los ejemplos no contienen cuentas o contraseñas reales. La cuenta habitual conserva permisos de datos; no se transforma en una cuenta DDL. Las cuentas técnicas tienen alcance de aplicación y familia de recuperación, sin privilegios globales ni GRANT OPTION. La compresión y la firma no cifran el paquete; archivo, clave y configuración requieren almacenamiento privado y copia separada.
+No se agregaron tablas, migraciones, dependencias o cuentas técnicas. Las conversaciones se vinculan a la sesión y residen temporalmente en memoria. Las respuestas omiten precio de compra y JSON completo de auditoría. Los términos de consulta no se envían a un servicio externo de IA. El inventario se limita a archivos de código y documentación; no lee .env, claves privadas, paquetes de backup o datos operativos.
 
 ## Verificación documental
 
-Fuente Markdown, HTML y PDF se regeneran juntos. Se recalcula el índice y se comprueba la huella SHA-256 de la fuente después de la impresión final. Se revisan enlaces, búsqueda, ancho móvil, portada, índice y páginas renderizadas, en especial el capítulo 28. El inventario incluye el código y pruebas nuevas, excluye el propio manual y no lee .env o respaldos. La copia anterior del escritorio se conserva en historial y los archivos vigentes se sincronizan con docs/manual.
+La fuente Markdown, el HTML y el PDF corresponden a la misma edición. Se recalculó el índice con la huella SHA-256 de la fuente y se verificaron los 29 títulos de capítulo contra las páginas finales. Se revisaron enlaces del índice, búsqueda, ancho móvil, portada, páginas renderizadas y fragmentos del capítulo 29. Se corrigió un salto final que dejaba una línea aislada; la edición final tiene 93 páginas.
 
-## Límites
+Estas comprobaciones del documento no ejecutan pruebas de la aplicación ni modifican la base. La copia vigente del escritorio se sincroniza con docs/manual y la edición anterior se conserva en historial. La publicación documental desencadena su propia ejecución de GitHub Actions.
 
-El formato actual admite el esquema 014 de 44 tablas InnoDB. No hay cifrado de archivo, almacenamiento externo automático, copias incrementales, binlogs para recuperación a una transacción, alta disponibilidad o certificación de tiempos con grandes volúmenes. Las bases candidatas y anteriores no se eliminan automáticamente. Un servidor nuevo necesita recuperar también clave y configuración. Asistente y despliegue productivo siguen pendientes. Ver 28.15.
+## Límites y mantenimiento
 
-## Mantenimiento
+El asistente es guiado y de solo lectura. No ofrece chat libre, voz, mensajería, historial permanente, operación comercial o exportación propia. Su contexto no se comparte entre procesos. Quedan por ampliar integración y accesibilidad específicas, volumen real y despliegue productivo. Ver 29.12 y 29.13; los límites de backups permanecen en 28.15.
 
-Editar fuente/Manual-del-sistema.md, generar HTML y PDF, recalcular y revisar el índice antes de publicar. Mantener cada resultado de CI asociado al commit efectivamente probado. La revisión documental no equivale a ejecutar de nuevo las pruebas de la aplicación ni a activar una copia sobre los datos del usuario.
+Editar fuente/Manual-del-sistema.md y regenerar HTML, PDF e índice como un conjunto. Mantener cada resultado de CI asociado al commit realmente probado. Conservar los ejemplos y artefactos libres de secretos.
