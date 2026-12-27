@@ -1,5 +1,6 @@
 import { ReportsPage } from "../reports/ReportsPage";
 import { BackupsPage } from "../backups/BackupsPage";
+import { AssistantPage } from "../assistant/AssistantPage";
 import { QuotesPage } from "../quotes/QuotesPage";
 import { PurchasesPage } from "../purchases/PurchasesPage";
 import { SuppliersPage } from "../suppliers/SuppliersPage";
@@ -103,6 +104,7 @@ function Sidebar({
                         "caja",
                         "presupuestos",
                         "reportes",
+                        "chatbot",
                       ].includes(option.id) ||
                         canProducts),
                   )
@@ -186,6 +188,8 @@ export function HomePage({
               csrfToken={csrfToken}
               onUnauthorized={onUnauthorized}
             />
+          ) : selected?.id === "chatbot" && canProducts ? (
+            <AssistantPage request={request} />
           ) : selected?.id === "configuracion_stock" && isAdmin ? (
             <StockSettingsPage request={request} />
           ) : selected?.id === "usuarios" && isAdmin ? (
@@ -253,6 +257,7 @@ export function HomePage({
           )}
           {![
             "configuracion_stock",
+            "chatbot",
             "backups",
             "usuarios",
             "auditoria",

@@ -532,8 +532,12 @@ export class ClientsRepository {
     );
     return { ...after, replayed: false };
   }
-  async movements(clientId: number, q: ReturnType<typeof auditQuery>) {
-    await this.get(clientId);
+  async movements(
+    clientId: number,
+    q: ReturnType<typeof auditQuery>,
+    connection?: PoolConnection,
+  ) {
+    await this.get(clientId, connection);
     const conditions = [
       "e.modulo IN ('cuentas_clientes','pagos_clientes','ventas','correcciones_clientes','notas_credito')",
       "JSON_EXTRACT(e.detalle,'$.after.clientId')=?",
@@ -560,14 +564,14 @@ export class ClientsRepository {
     const where = " WHERE " + conditions.join(" AND ");
     const from =
       " FROM auditoria_eventos e LEFT JOIN movimiento_correccion k ON k.evento_id=e.id";
-    const [rows] = await this.db.pool.query<RowDataPacket[]>(
+    const [rows] = await (connection ?? this.db.pool).query<RowDataPacket[]>(
       "SELECT e.id,e.fecha_ms AS dateMs,e.actor_nombre AS actorName,e.modulo AS module,e.accion AS action,e.detalle,k.version,k.anulado,k.datos" +
         from +
         where +
         " ORDER BY e.fecha_ms DESC,e.id DESC LIMIT ? OFFSET ?",
       [...params, q.pageSize, (q.page - 1) * q.pageSize],
     );
-    const [count] = await this.db.pool.query<RowDataPacket[]>(
+    const [count] = await (connection ?? this.db.pool).query<RowDataPacket[]>(
       "SELECT COUNT(*) AS total" + from + where,
       params,
     );

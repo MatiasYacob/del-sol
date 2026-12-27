@@ -1,0 +1,121 @@
+/* #==========# OPCIONES AMPLIAS Y RESULTADOS LEGIBLES #==========# */
+.assistant {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.assistant-message {
+  background: #fff5dd;
+  border-left: 4px solid #d99517;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  margin: 0;
+}
+.assistant-options,
+.assistant-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 0.75rem;
+}
+.assistant-options:empty {
+  display: none;
+}
+.assistant-options button {
+  min-height: 76px;
+  font-size: 1rem;
+}
+.assistant-choices button {
+  display: grid;
+  text-align: left;
+  gap: 0.5rem;
+  min-height: 80px;
+  overflow-wrap: anywhere;
+}
+.assistant-search fieldset {
+  display: grid;
+  gap: 1rem;
+  border: 0;
+  padding: 0;
+}
+.assistant-search label {
+  display: grid;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+.assistant-search input,
+.assistant-search select {
+  width: 100%;
+  min-height: 44px;
+}
+.assistant-result {
+  padding: 1rem;
+  border: 1px solid #e4d8c7;
+  border-radius: 0.6rem;
+  overflow-wrap: anywhere;
+}
+.assistant-result h3 {
+  margin-top: 0;
+}
+/* #==========# LISTA DESPLEGABLE DENTRO DE LA VENTANA #==========# */
+.assistant-combobox {
+  position: relative;
+  display: grid;
+  gap: 0.5rem;
+}
+.assistant-combobox > label {
+  font-weight: 600;
+}
+.assistant-suggestions {
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  max-height: 300px;
+  overflow-y: auto;
+  box-shadow: 0 5px 14px #29272312;
+}
+.assistant-suggestions ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.assistant-suggestions button {
+  display: grid;
+  gap: 0.35rem;
+  text-align: left;
+  width: 100%;
+  min-height: 60px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  overflow-wrap: anywhere;
+}
+.assistant-suggestions button[aria-selected="true"],
+.assistant-suggestions button:hover {
+  background: var(--hover);
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.assistant-suggestions p {
+  padding: 0.65rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.assistant-result dl {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) 2fr;
+  gap: 0.75rem;
+}
+.assistant-result dd {
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .assistant-result dl {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+  .assistant-result dd {
+    margin-bottom: 0.7rem;
+  }
+}

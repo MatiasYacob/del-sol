@@ -15,5 +15,6 @@ import { ProductsService } from "./products.service.js";
   imports: [DatabaseModule, AdministrationModule],
   controllers: [ProductsController, BrandsController, StockController],
   providers: [ProductsConfig, ProductsRepository, ProductsService],
+  exports: [ProductsConfig, ProductsRepository],
 })
 export class ProductsModule {}
