@@ -215,6 +215,11 @@ test(
       release();
       release = undefined;
       const activated = await wait(activation.id);
+      assert.equal(
+        store.maintenance(),
+        null,
+        "Una restauración completada debe haber salido de mantenimiento",
+      );
       assert.ok(activated.safetyId);
       assert.equal(store.active().database, prepared.candidate);
       assert.equal((await request("/auth/me")).status, 401);

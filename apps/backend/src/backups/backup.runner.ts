@@ -171,31 +171,27 @@ export class BackupRunner {
       if (job.kind === "activate") await this.activate(job, folder);
       if (job.kind === "import") await this.import(job);
       job.state = "success";
-      if (job.kind !== "activate")
-        this.stage(
-          job,
-          job.kind === "prepare"
+      job.stage =
+        job.kind === "activate"
+          ? "Recuperación activada. Volvé a iniciar sesión con las credenciales de la copia."
+          : job.kind === "prepare"
             ? "Copia restaurada y verificada; pendiente de activación"
-            : "Tarea completada",
-        );
-      else
-        this.stage(
-          job,
-          "Recuperación activada. Volvé a iniciar sesión con las credenciales de la copia.",
-        );
+            : "Tarea completada";
       await this.retention().catch(() => {});
     } catch (error) {
       job.state = "failed";
       job.error = safeBackupError(error);
-      this.stage(job, "La tarea no se completó; consultá el detalle");
+      job.stage = "La tarea no se completó; consultá el detalle";
     } finally {
       this.store.clearMaintenance(id);
-      this.store.release(id);
       // Solo archivos de trabajo conocidos; nunca borrar bases o carpetas calculadas recursivamente.
       for (const name of ["payload.gz", "client-dump.cnf", "client-client.cnf"])
         await unlink(join(folder, name)).catch(() => {});
       if (job.inputFile)
         await unlink(this.store.file("work", job.inputFile)).catch(() => {});
+      this.store.release(id);
+      // Publicar un estado terminal únicamente cuando mantenimiento y limpieza terminaron.
+      this.store.saveJob(job);
     }
     return job;
   }
@@ -470,7 +466,11 @@ export class BackupRunner {
     const used = new Set(
       this.store
         .jobs()
-        .filter((j) => j.kind === "prepare" && j.state === "success")
+        .filter(
+          (j) =>
+            j.kind === "prepare" &&
+            ["queued", "running", "success"].includes(j.state),
+        )
         .map((j) => j.backupId),
     );
     const automatic = this.store
