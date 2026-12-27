@@ -1,3 +1,4 @@
+import { applicationDatabase } from "./application-database.mjs";
 // #==========# PROVEEDORES DEMO: OPERACIONES REALES, REINTENTOS Y DATOS FICTICIOS #==========#
 // Ejecutar tras compilar: npm run seed:suppliers-demo -w @del-sol/backend
 // No borra datos, no mueve stock y no restaura saldos modificados por el usuario.
@@ -209,7 +210,7 @@ async function main() {
     port: Number(process.env.DB_PORT || 3306),
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
+    database: applicationDatabase(),
     charset: "utf8mb4",
     timezone: "Z",
     connectionLimit: 3,

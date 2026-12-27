@@ -1,3 +1,4 @@
+import { applicationDatabase } from "./application-database.mjs";
 import { mysqlSecurity } from "./mysql-security.mjs";
 // #==========# CLIENTES FICTICIOS PARA DESARROLLO #==========#
 // Ejecutar desde la raíz: node apps/backend/scripts/seed-clients-demo.mjs
@@ -18,12 +19,12 @@ if (
 if (process.argv.length > 2) throw new Error("La carga no admite argumentos.");
 
 const pool = mysql.createPool({
-      ...mysqlSecurity(),
+  ...mysqlSecurity(),
   host: process.env.DB_HOST,
   port: Number(process.env.DB_PORT || 3306),
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
+  database: applicationDatabase(),
   charset: "utf8mb4",
   connectionLimit: 2,
 });

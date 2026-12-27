@@ -18,6 +18,16 @@ interface Session {
 
 const IDLE_MS = 5 * 60 * 60 * 1000;
 const ABSOLUTE_MS = 6 * 60 * 60 * 1000;
+// Una activación invalida todas las sesiones; no confundirla con un fallo del login.
+function sessionEndMessage(fallback: string) {
+  try {
+    const timestamp = Number(sessionStorage.getItem("del_sol_restore_pending"));
+    sessionStorage.removeItem("del_sol_restore_pending");
+    if (timestamp > Date.now() - 30 * 60 * 1000 && timestamp <= Date.now())
+      return "La sesión finalizó durante la recuperación. Si se activó la copia, ingresá con las credenciales de ese respaldo y revisá el resultado en Backups y restauración.";
+  } catch {}
+  return fallback;
+}
 
 // #==========# LOGIN Y RESTAURACIÓN DE SESIÓN #==========#
 export function AuthApp() {
@@ -29,7 +39,7 @@ export function AuthApp() {
   const lastSent = useRef(0);
   const invalidateSession = useCallback(() => {
     setSession(null);
-    setError("La sesión finalizó. Volvé a ingresar.");
+    setError(sessionEndMessage("La sesión finalizó. Volvé a ingresar."));
   }, []);
 
   const accept = useCallback((value: Session) => {
@@ -43,6 +53,7 @@ export function AuthApp() {
     fetch("/api/auth/me", { signal: controller.signal, credentials: "include" })
       .then(async (response) => {
         if (response.ok) accept(await response.json());
+        else if (response.status === 401) setError(sessionEndMessage(""));
         else if (response.status !== 401)
           setError("No pudimos consultar tu sesión. Intentá nuevamente.");
       })
@@ -66,7 +77,7 @@ export function AuthApp() {
       Math.min(session.createdAt + ABSOLUTE_MS, lastActivity.current + IDLE_MS);
     const expire = () => {
       setSession(null);
-      setError("Tu sesión venció. Volvé a iniciar sesión.");
+      setError(sessionEndMessage("Tu sesión venció. Volvé a iniciar sesión."));
     };
     // Sincroniza otras pestañas y detecta revocaciones sin renovar actividad.
     const check = () => {

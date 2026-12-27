@@ -2,6 +2,13 @@
 // Catálogo visual del inicio. Los permisos reales se aplicarán con autenticación.
 export const homeOptions = [
   {
+    id: "backups",
+    name: "Backups y restauración",
+    description:
+      "Copias de seguridad y recuperación verificada de la base de datos.",
+    group: "Administración",
+  },
+  {
     id: "configuracion_stock",
     name: "Control de stock",
     description:

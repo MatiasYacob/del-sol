@@ -13,7 +13,8 @@ coverage/
 *.key
 
 # Datos y archivos generados
-backups/
+/backups/
+/apps/backend/backups/
 uploads/
 tmp/
 *.sql

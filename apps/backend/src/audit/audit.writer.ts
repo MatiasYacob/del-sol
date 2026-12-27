@@ -2,6 +2,11 @@
 import type { PoolConnection } from "mysql2/promise";
 
 export const AUDIT_ACTIONS = [
+  "respaldar",
+  "restaurar",
+  "descargar",
+  "verificar",
+  "importar",
   "crear",
   "editar",
   "activar",
@@ -17,6 +22,7 @@ export const AUDIT_ACTIONS = [
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 export const AUDIT_MODULES = [
+  "backups",
   "presupuestos",
   "compras",
   "proveedores",
@@ -49,6 +55,21 @@ export function auditSnapshot(
 ) {
   if (!record) return null;
   const fields: Record<AuditModule, string[]> = {
+    backups: [
+      "jobId",
+      "kind",
+      "backupId",
+      "sourceActorId",
+      "safetyId",
+      "note",
+      "origin",
+      "bytes",
+      "verifiedAt",
+      "enabled",
+      "hour",
+      "keep",
+      "version",
+    ],
     presupuestos: [
       "id",
       "number",

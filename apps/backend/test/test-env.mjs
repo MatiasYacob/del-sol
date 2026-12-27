@@ -18,7 +18,7 @@ for (const name of [
 }
 if (
   process.env.GITHUB_ACTIONS === "true" &&
-  !/^(del_sol_ci(?:_browser)?|del_sol_stock_test_[a-f0-9]{12})$/.test(
+  !/^(del_sol_ci(?:_browser)?|del_sol_backup_ci|del_sol_stock_test_[a-f0-9]{12})$/.test(
     process.env.DB_NAME,
   )
 ) {

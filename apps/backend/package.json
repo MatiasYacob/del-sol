@@ -10,12 +10,15 @@
     "typecheck": "tsc --noEmit",
     "create-admin": "node scripts/create-admin.mjs",
     "reset-password": "node scripts/reset-password.mjs",
+    "setup-backups": "node scripts/setup-backup-account.mjs",
+    "backups": "node scripts/backups.mjs",
     "test:auth": "npm run build && node --test test/auth.integration.test.mjs",
     "test:administration": "npm run build && node --test test/administration.rules.test.mjs test/administration.integration.test.mjs",
     "test": "npm run build && node --test test/*.test.mjs",
     "test:stock-mode": "npm run build && node --test test/stock-mode.integration.mjs",
     "test:ci": "node --test --test-reporter=spec --test-reporter=junit --test-reporter-destination=stdout --test-reporter-destination=../../test-results/backend.xml test/*.test.mjs",
     "test:stock-mode:ci": "node --test --test-reporter=spec --test-reporter=junit --test-reporter-destination=stdout --test-reporter-destination=../../test-results/stock-mode.xml test/stock-mode.integration.mjs",
+    "test:backups:ci": "node --test --test-reporter=spec --test-reporter=junit --test-reporter-destination=stdout --test-reporter-destination=../../test-results/backups.xml test/backups.integration.mjs",
     "seed:suppliers-demo": "node scripts/seed-suppliers-demo.mjs"
   },
   "dependencies": {

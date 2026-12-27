@@ -13,6 +13,7 @@ import { parse } from "cookie";
 import type { Request } from "express";
 import { AuthService, type AuthSession } from "./auth.service.js";
 import { COOKIE_NAME } from "./session-policy.js";
+import { BackupRuntime } from "../backups/backup.runtime.js";
 
 export const Public = () => SetMetadata("public", true);
 export type AuthRequest = Request & { auth: AuthSession };
@@ -23,9 +24,13 @@ export class AuthGuard implements CanActivate {
     private readonly reflector: Reflector,
     private readonly auth: AuthService,
     private readonly config: ConfigService,
+    private readonly runtime: BackupRuntime,
   ) {}
 
   async canActivate(context: ExecutionContext) {
+    this.runtime.assertAvailable(
+      context.switchToHttp().getRequest().path ?? "",
+    );
     if (
       this.reflector.getAllAndOverride<boolean>("public", [
         context.getHandler(),
@@ -48,7 +53,7 @@ export class AuthGuard implements CanActivate {
       !roles.some((role) => session.user.roles.includes(role))
     ) {
       throw new ForbiddenException(
-        "No tenés permisos para administrar usuarios y empleados.",
+        "No tenés permisos para realizar esta operación.",
       );
     }
     request.auth = session;

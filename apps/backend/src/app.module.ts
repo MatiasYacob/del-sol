@@ -1,4 +1,5 @@
 import { ReportsModule } from "./reports/reports.module.js";
+import { BackupsModule } from "./backups/backups.module.js";
 import { QuotesModule } from "./quotes/quotes.module.js";
 import { PurchasesModule } from "./purchases/purchases.module.js";
 import { SuppliersModule } from "./suppliers/suppliers.module.js";
@@ -36,6 +37,7 @@ import { SalesModule } from "./sales/sales.module.js";
     QuotesModule,
     ReportsModule,
     SettingsModule,
+    BackupsModule,
   ],
 })
 export class AppModule {}

@@ -1,0 +1,48 @@
+/* #==========# ESTADOS DE RECUPERACIÓN Y VENTANAS ADMINISTRATIVAS #==========# */
+.backups .admin-actions,
+.backups .admin-pagination {
+  flex-wrap: wrap;
+}
+.backup-warning,
+.backup-info {
+  padding: 14px;
+  border-left: 4px solid #b47b20;
+  background: #fff4d5;
+  line-height: 1.5;
+}
+.backup-info {
+  border-color: #416c60;
+  background: #e1f1e8;
+}
+.backup-jobs {
+  list-style: none;
+  padding: 0;
+}
+.backup-jobs li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  padding: 16px;
+  margin: 12px 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.backup-jobs p {
+  margin-bottom: 0;
+}
+.backup-fields dt {
+  font-weight: 700;
+  margin-top: 14px;
+}
+.backup-fields dd {
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 650px) {
+  .backup-jobs li {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

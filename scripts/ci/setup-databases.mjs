@@ -1,6 +1,7 @@
 import { mysqlSecurity } from "../../apps/backend/scripts/mysql-security.mjs";
 // #==========# BASES DESECHABLES DEL RUNNER; NUNCA DEL_SOL_DEV #==========#
-import { readFile, mkdir } from "node:fs/promises";
+import { readFile, mkdir, appendFile } from "node:fs/promises";
+import { provisionBackupAccounts } from "../../apps/backend/scripts/setup-backup-account-core.mjs";
 import mysql from "mysql2/promise";
 if (
   process.env.GITHUB_ACTIONS !== "true" ||
@@ -14,6 +15,7 @@ if (
 const databases = [
   "del_sol_ci",
   "del_sol_ci_browser",
+  "del_sol_backup_ci",
   "del_sol_stock_test_000000000001",
 ];
 const user = "del_sol_ci";
@@ -63,6 +65,15 @@ try {
       `GRANT SELECT,INSERT,UPDATE,DELETE ON \`${name}\`.* TO ?@'%'`,
       [user],
     );
+  const backupAccounts = await provisionBackupAccounts(admin, {
+    database: "del_sol_backup_ci",
+    appUser: user,
+    appHost: "%",
+  });
+  for (const [name, value] of Object.entries(backupAccounts)) {
+    if (name.endsWith("PASSWORD")) console.log("::add-mask::" + value);
+    await appendFile(process.env.GITHUB_ENV, `CI_${name}=${value}\n`);
+  }
   await mkdir(new URL("../../test-results/", import.meta.url), {
     recursive: true,
   });

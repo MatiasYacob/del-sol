@@ -1,3 +1,4 @@
+import { applicationDatabase } from "./application-database.mjs";
 import { mysqlSecurity } from "./mysql-security.mjs";
 // #==========# CATÁLOGO FICTICIO Y STOCK DE PRUEBA EN TRES LOCALES #==========#
 // Desde apps/backend: node scripts/seed-products-demo.mjs
@@ -151,12 +152,12 @@ const products = [
 ];
 
 const db = await mysql.createConnection({
-      ...mysqlSecurity(),
+  ...mysqlSecurity(),
   host: process.env.DB_HOST,
   port: Number(process.env.DB_PORT || 3306),
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
+  database: applicationDatabase(),
 });
 let locked = false;
 try {

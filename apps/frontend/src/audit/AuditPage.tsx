@@ -38,6 +38,11 @@ const EMPTY: Filters = {
   action: "",
 };
 const ACTIONS: Record<string, string> = {
+  respaldar: "Respaldo de base de datos",
+  restaurar: "Restauración de base de datos",
+  descargar: "Descarga de copia",
+  verificar: "Verificación de restauración",
+  importar: "Importación de copia",
   saldo_inicial: "Saldo inicial",
   pagar: "Pago",
   anular: "Anulación",
@@ -52,6 +57,7 @@ const ACTIONS: Record<string, string> = {
   egreso: "Egreso de stock",
 };
 const MODULES: Record<string, string> = {
+  backups: "Backups y restauración",
   presupuestos: "Presupuestos",
   compras: "Compras y recepciones",
   proveedores: "Proveedores",
@@ -76,6 +82,13 @@ const MODULES: Record<string, string> = {
   notas_credito: "Notas de crédito",
 };
 const FIELDS: Record<string, string> = {
+  jobId: "Tarea",
+  backupId: "Copia de seguridad",
+  safetyId: "Respaldo previo a restauración",
+  sourceActorId: "ID del administrador en la base de origen",
+  enabled: "Activado",
+  hour: "Horario",
+  keep: "Copias automáticas a conservar",
   originalEventId: "Movimiento original",
   version: "Versión",
   cancelled: "Anulado",

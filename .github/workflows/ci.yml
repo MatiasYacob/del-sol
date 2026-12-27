@@ -71,13 +71,24 @@ jobs:
       - name: Compilar backend y frontend
         id: build
         run: npm run build
-      - name: Crear las tres bases de prueba y el usuario limitado
+      - name: Crear las bases de prueba y las cuentas limitadas
         run: node scripts/ci/setup-databases.mjs
         env:
           CI_MYSQL_ROOT_PASSWORD: ci-only-root-password
       - name: Ejecutar las pruebas generales
         id: backend
         run: npm run test:ci -w @del-sol/backend
+      - name: Preparar las herramientas nativas de MySQL
+        run: |
+          if ! command -v mysqldump >/dev/null || ! command -v mysql >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends mysql-client
+          fi
+      - name: Probar backups y restauración en una base aislada
+        id: backups
+        run: npm run test:backups:ci -w @del-sol/backend
+        env:
+          DB_NAME: del_sol_backup_ci
       # Este test cambia el modo global; por eso usa otra base y corre después.
       - name: Probar el control de stock opcional en otra base
         id: stock
@@ -110,4 +121,5 @@ jobs:
           CI_BUILD_RESULT: ${{ steps.build.outcome }}
           CI_BACKEND_RESULT: ${{ steps.backend.outcome }}
           CI_STOCK_RESULT: ${{ steps.stock.outcome }}
+          CI_BACKUPS_RESULT: ${{ steps.backups.outcome }}
           CI_BROWSER_RESULT: ${{ steps.browser.outcome }}

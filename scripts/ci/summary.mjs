@@ -6,6 +6,7 @@ const rows = [
   ["Compilación", "CI_BUILD_RESULT"],
   ["Pruebas generales", "CI_BACKEND_RESULT"],
   ["Stock opcional en base aislada", "CI_STOCK_RESULT"],
+  ["Backups y restauración en base aislada", "CI_BACKUPS_RESULT"],
   ["Navegador Chromium", "CI_BROWSER_RESULT"],
 ];
 const labels = {

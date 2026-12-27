@@ -1,4 +1,5 @@
 import { ReportsPage } from "../reports/ReportsPage";
+import { BackupsPage } from "../backups/BackupsPage";
 import { QuotesPage } from "../quotes/QuotesPage";
 import { PurchasesPage } from "../purchases/PurchasesPage";
 import { SuppliersPage } from "../suppliers/SuppliersPage";
@@ -92,6 +93,7 @@ function Sidebar({
                         "usuarios",
                         "auditoria",
                         "configuracion_stock",
+                        "backups",
                       ].includes(option.id) ||
                         isAdmin) &&
                       (![
@@ -178,7 +180,13 @@ export function HomePage({
             </p>
           </div>
           {/* #==========# ESTADO REAL DEL DESARROLLO #==========# */}
-          {selected?.id === "configuracion_stock" && isAdmin ? (
+          {selected?.id === "backups" && isAdmin ? (
+            <BackupsPage
+              request={request}
+              csrfToken={csrfToken}
+              onUnauthorized={onUnauthorized}
+            />
+          ) : selected?.id === "configuracion_stock" && isAdmin ? (
             <StockSettingsPage request={request} />
           ) : selected?.id === "usuarios" && isAdmin ? (
             <AdministrationPage
@@ -245,6 +253,7 @@ export function HomePage({
           )}
           {![
             "configuracion_stock",
+            "backups",
             "usuarios",
             "auditoria",
             "productos",
