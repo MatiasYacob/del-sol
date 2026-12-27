@@ -1,5 +1,5 @@
 // #==========# VENTANAS DE COPIA, PROGRAMACIÓN Y RECUPERACIÓN EN DOS PASOS #==========#
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Modal } from "../components/Modal";
 import { eventDate, type RequestApi } from "../products/api";
 import {
@@ -25,6 +25,7 @@ export function BackupsPage({
   csrfToken: string;
   onUnauthorized: () => void;
 }) {
+  const noteId = useId();
   const [data, setData] = useState<BackupsOverview | null>(null);
   const [page, setPage] = useState(1),
     [reload, setReload] = useState(0);
@@ -578,17 +579,17 @@ export function BackupsPage({
               </>
             ) : (
               <>
-                <label>
-                  Motivo
-                  <textarea
-                    name="note"
-                    required
-                    maxLength={250}
-                    defaultValue={
-                      activation ? "Recuperación de datos" : "Respaldo manual"
-                    }
-                  />
-                </label>
+                <label htmlFor={noteId}>Motivo</label>
+                <textarea
+                  id={noteId}
+                  className="backup-note"
+                  name="note"
+                  required
+                  maxLength={250}
+                  defaultValue={
+                    activation ? "Recuperación de datos" : "Respaldo manual"
+                  }
+                />
                 {activation && (
                   <>
                     <p className="backup-warning">

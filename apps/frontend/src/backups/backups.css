@@ -1,4 +1,13 @@
 /* #==========# ESTADOS DE RECUPERACIÓN Y VENTANAS ADMINISTRATIVAS #==========# */
+.backup-note {
+  width: 100%;
+  min-height: 100px;
+  padding: 12px;
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  resize: vertical;
+}
 .backups .admin-actions,
 .backups .admin-pagination {
   flex-wrap: wrap;
