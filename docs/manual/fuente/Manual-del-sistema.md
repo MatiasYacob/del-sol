@@ -2,11 +2,11 @@
 
 Arquitectura por capas, tecnologías y procedimientos de mantenimiento
 
-Edición 1.9 · Presupuestos reportes y gráficos · 26 de diciembre de 2026
+Edición 1.10 · Backups y restauración verificada · 26 de diciembre de 2026
 
-Este manual permite comprender, mantener y continuar el sistema de gestión de Distribuidora Del Sol. Describe autenticación, administración de usuarios y empleados, conexión MySQL, interfaz y relación con los modelos académicos de 2026. Explica las decisiones tomadas y establece los límites que deben respetarse al incorporar operaciones comerciales. La edición 1.9 integra Presupuestos y Reportes con ExcelJS, gráficos nativos, ventanas y colores del nivel de stock. Conserva los capítulos anteriores y agrega los capítulos 26 y 27 con tablas, contratos, decisiones, fragmentos explicados, operación, permisos y límites. La evidencia de software procede de GitHub Actions; el HTML, el PDF y su índice se regeneran desde esta fuente.
+Este manual permite comprender, mantener y continuar el sistema de gestión de Distribuidora Del Sol. Describe autenticación, administración de usuarios y empleados, conexión MySQL, interfaz y relación con los modelos académicos de 2026. Explica las decisiones tomadas y establece los límites que deben respetarse al incorporar operaciones comerciales. La edición 1.10 incorpora backups y restauración verificada en el capítulo 28. Explica ventanas, cuentas técnicas limitadas, archivos privados, firma de integridad, programación, recuperación independiente, activación, mantenimiento y asistente local. Conserva los módulos y ejemplos anteriores. La evidencia de software procede de GitHub Actions; el HTML, el PDF y su índice se regeneran desde esta fuente.
 
-El sistema está en desarrollo. Están implementados el login, las sesiones, el menú y la gestión de usuarios, empleados y roles y la consulta de auditoría administrativa. El catálogo, las marcas y el stock manual por local están implementados. Clientes, cuentas corrientes, ventas minoristas y mayoristas, remitos, devoluciones y caja están implementados. Proveedores dispone de su cuenta corriente. Compras, recepción de mercadería, presupuestos y reportes consolidados están implementados. Backups administrables, asistente de consultas y despliegue productivo siguen pendientes. El manual cubre el alcance identificado distinguiendo funciones existentes y futuras; no es una certificación de una aplicación comercial terminada.
+El sistema está en desarrollo. Están implementados el login, las sesiones, el menú y la gestión de usuarios, empleados y roles y la consulta de auditoría administrativa. El catálogo, las marcas y el stock manual por local están implementados. Clientes, cuentas corrientes, ventas minoristas y mayoristas, remitos, devoluciones y caja están implementados. Proveedores dispone de su cuenta corriente. Compras, recepción de mercadería, presupuestos y reportes consolidados están implementados. Backups y restauración administrables están implementados. Asistente de consultas y despliegue productivo siguen pendientes. El manual cubre el alcance identificado distinguiendo funciones existentes y futuras; no es una certificación de una aplicación comercial terminada.
 
 Lectores previstos: integrantes del proyecto, docentes, desarrolladores que se incorporen y responsables de mantenimiento. Las ventas, devoluciones y recepciones utilizan transacciones para mantener la integridad de los cambios de stock.
 
@@ -28,9 +28,9 @@ La aprobación del informe académico no acredita una aplicación terminada ni d
 
 | Área | Situación documentada | Límite actual |
 | --- | --- | --- |
-| Frontend | React, login, menú y formularios de identidad | Clientes, proveedores, ventas, caja, compras, presupuestos y reportes disponibles |
+| Frontend | React, login, menú y formularios de identidad | Clientes, proveedores, ventas, caja, compras, presupuestos, reportes y backups disponibles |
 | Backend | NestJS, salud, autenticación, usuarios, empleados y roles | Órdenes, recepción, transacciones comerciales y permisos disponibles |
-| Datos | Identidad original, catálogo/stock, sesiones y auditoría técnica | 44 tablas vigentes hasta la migración 014 de presupuestos; reportes sin tablas nuevas |
+| Datos | Identidad original, catálogo/stock, sesiones y auditoría técnica | 44 tablas vigentes hasta la migración 014 de presupuestos; reportes y backups sin tablas nuevas |
 | Seguridad | Hash, cookie, CSRF, expiración y rol administrador | Roles comerciales y restricciones por caja propia implementados |
 | Documentación | Swagger, SQL y archivos Markdown | Este manual amplía la explicación por capas |
 | Operación | Desarrollo local previsto | Sin despliegue productivo documentado |
@@ -110,6 +110,8 @@ Las versiones siguientes provienen de los package.json de las aplicaciones. Son 
 | ExcelJS | 4.4.0 | Archivos .xlsx generados en el backend; detalle en 27.8 |
 | SVG nativo | API del navegador | Barras, líneas y donas sin librería adicional; detalle en 27.6 |
 | Playwright | 1.66.1 | Recorridos de Chromium y evidencia de pantalla en CI |
+| mysql y mysqldump | Clientes compatibles con MySQL 8 | Respaldo y restauración por procesos nativos; detalle en 28.5 |
+| fs, crypto, zlib y child_process | Módulos de Node.js | Catálogo privado, integridad, compresión y proceso de trabajo |
 
 ### 3.2 Por qué TypeScript y NestJS
 
@@ -454,7 +456,7 @@ Se envía un JSON con username y password. El token de sesión no se almacena en
 
 ### 5.3 Menú y área de trabajo
 
-HomePage contiene un Sidebar con Inicio y los grupos Operaciones y Administración. Solo se despliega un grupo a la vez. home-options.ts define las opciones; Usuarios y permisos abre el módulo funcional de identidad y solo se muestra a administradores. Productos y stock, clientes, proveedores, compras, ventas, caja, presupuestos y reportes abren sus módulos implementados; las opciones todavía pendientes conservan sus vistas de preparación. La selección permanece en memoria y no utiliza un router de URLs.
+HomePage contiene un Sidebar con Inicio y los grupos Operaciones y Administración. Solo se despliega un grupo a la vez. home-options.ts define las opciones; Usuarios y permisos abre el módulo funcional de identidad y solo se muestra a administradores. Productos y stock, clientes, proveedores, compras, ventas, caja, presupuestos, reportes y backups abren sus módulos implementados; las opciones todavía pendientes conservan sus vistas de preparación. La selección permanece en memoria y no utiliza un router de URLs.
 
 Los botones conservan buen tamaño y la selección activa utiliza ámbar. La paleta centraliza fondo crema, superficies marfil, texto carbón, bordes arena y acento ámbar en variables CSS. En pantallas estrechas el menú deja su posición lateral y se presenta sobre el contenido.
 
@@ -486,6 +488,7 @@ Los formularios breves y los detalles se presentan en ventanas sobre el listado.
 | /api/compras y /api/compras/recepciones | Administrador y Administrativo general | Órdenes, cantidades pendientes, recepciones y vínculo de factura; detalle en 25.10 |
 | /api/presupuestos | Tres roles; CSRF para escrituras | Cotizar, consultar, editar y anular; detalle en 26.7 |
 | /api/reportes/:kind y /excel | Tres roles; compras y proveedores restringidos | Consultar y exportar sin escrituras; detalle en 27.10 |
+| /api/backups y sus acciones | Solo Administrador; CSRF en escrituras | Copias, progreso, programación, importación y recuperación; detalle en 28.13 |
 
 Las rutas de salud son públicas porque HealthController está marcado con Public. La comprobación de base no verifica todas las tablas ni certifica migraciones; una base vacía que acepte SELECT 1 puede responder correctamente.
 
@@ -847,7 +850,7 @@ Las pruebas de reglas cubren validación, protección del último administrador 
 
 También se ejecuta la regresión del login. La verificación del navegador utiliza API y base reales con cuentas temporales, prueba formularios y vinculación existente, y comprueba móvil sin desborde ni errores JavaScript. No se modifican cuentas existentes durante las pruebas.
 
-Los permisos de clientes, ventas y caja están implementados; proveedores sigue pendiente. No hay una pantalla para inventar permisos o roles personalizados, ni borrado de empleados, ni control de versión de formularios para resolver ediciones simultáneas: las escrituras se serializan y la última edición válida se conserva. Las copias de seguridad del caso de uso son un módulo distinto y no forman parte de esta entrega.
+Los permisos de clientes, ventas y caja están implementados; proveedores y compras se restringen a Administrador y Administrativo general. No hay una pantalla para inventar permisos o roles personalizados, ni borrado de empleados, ni control de versión de formularios para resolver ediciones simultáneas: las escrituras se serializan y la última edición válida se conserva. Las copias de seguridad del caso de uso tienen su módulo administrativo dedicado y se explican en el capítulo 28.
 
 ### 13.11 Auditoría de operaciones administrativas
 
@@ -918,7 +921,7 @@ Compilar backend y ejecutar `node --test test/audit.rules.test.mjs test/audit.in
 
 Se comprueban permisos en listado y detalle, caché, filtros combinados, SQL como texto literal, paginación, bordes exactos del día argentino, nombre histórico, ausencia de secretos, datos anteriores/posteriores y rollback ante fallo del evento. La integración administrativa verifica las cinco actividades y que altas revertidas no creen eventos fantasma.
 
-La API es de solo lectura; esto no vuelve el historial inalterable frente a un administrador de MySQL o quien tenga acceso a las credenciales de escritura. Aún no se implementaron firma de eventos, exportación, limpieza automática, política de retención ni respaldo del historial. La tabla debe incorporarse al futuro módulo de backups. Los logs técnicos del servidor siguen siendo un mecanismo separado.
+La API es de solo lectura; esto no vuelve el historial inalterable frente a un administrador de MySQL o quien tenga acceso a las credenciales de escritura. No se implementaron firma individual de eventos, exportación o limpieza automática de ese historial. auditoria_eventos está incluida en el módulo completo de backups del capítulo 28; la firma de sus paquetes no convierte cada evento SQL en inalterable. Los logs técnicos del servidor siguen siendo un mecanismo separado.
 
 ### 13.12 Ventanas de administración y auditoría
 
@@ -1240,7 +1243,7 @@ Abrir caja muestra el formulario en una ventana. Al confirmar correctamente, se 
 
 ### 18.1 Alcance por completar
 
-Backups administrables con restauración, asistente y despliegue productivo siguen pendientes. Compras y recepciones están implementadas y se describen en el capítulo 25. Presupuestos y reportes se incorporan en los capítulos 26 y 27. La cuenta corriente de proveedores está implementada; sus ventanas se describen en el capítulo 24 y su modelo en docs/PROVEEDORES.md. El módulo de Reportes consolida ventas, unidades vendidas, deudas, stock y seguimiento de compras, con los límites temporales descritos en 27.1. Las tablas originales de órdenes se conservaron; las tablas adicionales de recepción fueron aprobadas antes de implementarse.
+Asistente y despliegue productivo siguen pendientes. Backups y restauración están implementados y se describen en el capítulo 28. Compras y recepciones están implementadas y se describen en el capítulo 25. Presupuestos y reportes se incorporan en los capítulos 26 y 27. La cuenta corriente de proveedores está implementada; sus ventanas se describen en el capítulo 24 y su modelo en docs/PROVEEDORES.md. El módulo de Reportes consolida ventas, unidades vendidas, deudas, stock y seguimiento de compras, con los límites temporales descritos en 27.1. Las tablas originales de órdenes se conservaron; las tablas adicionales de recepción fueron aprobadas antes de implementarse.
 
 ### 18.2 Integridad entre módulos
 
@@ -1248,7 +1251,7 @@ El presupuesto implementado no modifica stock, caja ni deuda. Emitir una orden d
 
 ### 18.3 Consistencia y evolución
 
-Ventas, devoluciones y correcciones ya validan concurrencia, límites monetarios y reintentos. GitHub Actions ejecuta la integración continua; permanecen pendientes pruebas de carga, despliegue productivo, restauración automatizada y operación sin conexión. No existe sincronización offline ni emisión fiscal ARCA.
+Ventas, devoluciones y correcciones ya validan concurrencia, límites monetarios y reintentos. GitHub Actions ejecuta la integración continua; permanecen pendientes pruebas de carga, despliegue productivo y operación sin conexión. La restauración verificada está implementada; la activación requiere una decisión administrativa explícita. No existe sincronización offline ni emisión fiscal ARCA.
 
 ### 18.4 Chatbot y canales
 
@@ -1330,13 +1333,13 @@ Se simulan ambos vencimientos modificando marcas de tiempo de sesiones temporale
 
 ### 20.3 Evidencia y límites de la edición
 
-La suite general del commit de referencia de esta edición comprende 45 pruebas: identidad, auditoría, productos, FIFO, ventas, caja, devoluciones, correcciones, proveedores, compras, presupuestos, reportes, gráficos y Excel. Otra prueba dedicada verifica el control de stock opcional en una base aislada, para un total de 46. Se verifican precisión decimal, permisos, CSRF, rollback, concurrencia y reintentos. Las pruebas de integración requieren MySQL y crean datos temporales. El procedimiento acordado ejecuta la suite completa en GitHub Actions después del push y revisa el resultado; no se repite localmente por rutina ni se usa una base productiva.
+La suite general del commit de referencia de esta edición comprende 48 pruebas: identidad, auditoría, productos, FIFO, ventas, caja, devoluciones, correcciones, proveedores, compras, presupuestos, reportes, gráficos, Excel y reglas de backups. Otras dos pruebas dedicadas verifican stock opcional y backups/restauración en bases aisladas, para un total de 50. Se verifican precisión decimal, permisos, CSRF, rollback, concurrencia y reintentos. Las pruebas de integración requieren MySQL y crean datos temporales. El procedimiento acordado ejecuta la suite completa en GitHub Actions después del push y revisa el resultado; no se repite localmente por rutina ni se usa una base productiva.
 
 El recorrido de navegador contra API y MySQL reales verifica formularios, navegación exclusiva, confirmación visible, recuperación de respuesta perdida, remitos, devoluciones, cierre y pantalla móvil. El instalador limpio vigente fue comprobado en una base temporal independiente: 44 tablas, tres roles y ningún usuario de aplicación en el esquema inicial. Las pruebas no acreditan carga ni disponibilidad productiva. La edición 1.6 suma una prueba de integración dedicada al stock opcional, ejecutada aparte por modificar un ajuste global, y la revisión del estado visible solo en Administración.
 
 ### 20.4 Calidad pendiente
 
-La integración continua está configurada en .github/workflows/ci.yml y ejecuta las verificaciones con MySQL temporal en GitHub Actions. La evidencia histórica de ventanas está en 24.8; la referencia vigente de esta edición está en 27.12. La publicación productiva y las pruebas de carga continúan pendientes. Las pruebas futuras deberán cubrir autorización de cada módulo, transacciones concurrentes, idempotencia y recuperación de errores. Cada nuevo requisito debe vincularse con una prueba que compruebe comportamiento y no solo copie la implementación.
+La integración continua está configurada en .github/workflows/ci.yml y ejecuta las verificaciones con MySQL temporal en GitHub Actions. La evidencia histórica de ventanas está en 24.8; la referencia vigente de esta edición está en 28.14. La publicación productiva y las pruebas de carga continúan pendientes. Las pruebas futuras deberán cubrir autorización de cada módulo, transacciones concurrentes, idempotencia y recuperación de errores. Cada nuevo requisito debe vincularse con una prueba que compruebe comportamiento y no solo copie la implementación.
 
 ## 21 Mantenimiento y diagnóstico
 
@@ -1375,7 +1378,7 @@ LEFT JOIN Rol r ON r.Id = u.Id_Rol;
 
 ### 21.3 Respaldos y recuperación
 
-Una copia de respaldo debe incluir estructura y datos necesarios para restaurar consistencia, incluida la nueva tabla auditoria_eventos. La evidencia disponible es una copia local de tablas legacy creada antes de borrarlas; no demuestra una política de backups del sistema completo. Falta definir frecuencia, retención, ubicación separada, cifrado y prueba de restauración.
+El módulo de Backups y restauración conserva estructura y datos de las 44 tablas, incluida auditoria_eventos. Permite creación manual, programación diaria, retención de archivos automáticos, descarga e importación de paquetes firmados y preparación verificada en otra base antes de activar. La copia legacy fue un antecedente histórico, no el mecanismo actual. El capítulo 28 detalla operación, cuentas técnicas, clave, recuperación local y límites. Siguen requiriendo definición productiva el almacenamiento externo, cifrado y custodia de configuración y clave.
 
 Si una migración se interrumpe, no eliminar datos para poder ejecutarla otra vez. Primero determinar qué sentencias se aplicaron, guardar una copia y preparar un procedimiento concreto. Las filas de sesiones y los hashes no deben publicarse como material de diagnóstico.
 
@@ -1434,7 +1437,7 @@ El control documental de esta entrega está en CONTROL-DOCUMENTAL.md. El conteni
 1. Validar funcionalmente el circuito completo con usuarios de la distribuidora.
 2. Validar el circuito de compras y recepción con usuarios de la distribuidora.
 3. Validar presupuestos y reportes con usuarios de la distribuidora y medir el volumen real de consultas.
-4. Definir backups, restauración, monitoreo y despliegue.
+4. Ensayar recuperación en un servidor nuevo y definir almacenamiento externo, cifrado, monitoreo y despliegue.
 5. Mantener migraciones, pruebas y este manual junto con cada entrega aprobada.
 
 ## 24 Ventanas de operación y consulta
@@ -2020,10 +2023,213 @@ reports.rules.test.mjs cubre filtros, fechas argentinas, gráficos con devolucio
 
 reports.flow.mjs forma parte de commerce.e2e.mjs. En Chromium comprueba los seis reportes, filtros, doce productos repartidos en dos páginas, gráficos plegables, detalle en ventana, descarga de doce filas a Excel, impresión completa y ancho móvil. No se conecta al MySQL del usuario: GitHub usa bases temporales de 44 tablas y las descarta al terminar.
 
-La referencia de código de esta edición es 6298b2c6ecab54c2c564955e9420663659554482. La ejecución Verificaciones Del Sol finalizó con success: 45 pruebas generales, una adicional de stock opcional, tipos, compilación, revisión de dependencias, instalación MySQL y recorrido de navegador. Evidencia: https://github.com/MatiasYacob/del-sol/actions/runs/51981916163. Esta evidencia corresponde a ese código; los cambios del manual se publican y verifican después.
+La referencia histórica de Reportes en la edición 1.9 es 6298b2c6ecab54c2c564955e9420663659554482. La ejecución Verificaciones Del Sol finalizó con success: 45 pruebas generales, una adicional de stock opcional, tipos, compilación, revisión de dependencias, instalación MySQL y recorrido de navegador. Evidencia: https://github.com/MatiasYacob/del-sol/actions/runs/51981916163. Esta evidencia corresponde a ese código; los cambios del manual se publican y verifican después.
 
 ### 27.13 Límites funcionales y siguientes pasos
 
 No se calculan ganancias o margen sin costos históricos fiables. No hay corte histórico de deuda/stock, valorización de inventario, cierre contable, integración fiscal, envío programado de reportes ni gráficos incrustados en Excel. El módulo de compras informa seguimiento de cantidades; no confunde órdenes o recepciones con facturas y pagos.
 
-Backups administrables con restauración probada, asistente de consultas y despliegue productivo siguen pendientes. También quedan validación con usuarios, carga y operación productiva. Mantener este capítulo alineado con los contratos y resultados de CI, sin convertir una prueba aprobada en una afirmación de disponibilidad o exactitud de datos ingresados manualmente.
+Backups y restauración verificada se incorporan en el capítulo 28. Asistente de consultas y despliegue productivo siguen pendientes. También quedan validación con usuarios, carga y operación productiva. Mantener este capítulo alineado con los contratos y resultados de CI, sin convertir una prueba aprobada en una afirmación de disponibilidad o exactitud de datos ingresados manualmente.
+
+## 28 Backups y restauración de la base de datos
+
+### 28.1 Alcance original y decisiones aprobadas
+
+El diagrama Administrador del sistema V3 de TALLER 2026 incluye Gestionar Back-Up, Realizar Back-Up Base de datos y Levantar Back-Up base de datos. El actor responsable es Administrador del Sistema. El diagrama físico no incorpora una entidad de respaldo ni establece formato de archivo, frecuencia o retención. La implementación conserva las 44 tablas del modelo vigente y sus ampliaciones aprobadas; no agrega una migración ni cambia columnas de negocio.
+
+El usuario aprobó un módulo con ventanas, respaldo completo, programación, historial y restauración en una base independiente antes de activarla. Se eligieron las herramientas nativas mysqldump y mysql para el contenido SQL, Node.js para procesos y flujos de archivos, y un catálogo privado fuera de MySQL. Esta separación permite conservar información de recuperación aunque la base de la aplicación no permita iniciar sesión.
+
+La prueba funcional del usuario confirmó creación y preparación verificada sin cambiar los datos utilizados por la aplicación. La activación real, el cierre de sesiones y la recuperación local se comprobaron en las bases desechables de GitHub Actions, no sobre los datos del usuario.
+
+### 28.2 Arquitectura por capas y procesos
+
+BackupsPage administra listado, formularios y seguimiento. Los contratos están en backups/api.ts y las ventanas reutilizan Modal. BackupsController expone las rutas administrativas; BackupsService valida actor, entradas, programación y cola persistente. BackupStore conserva catálogo, configuración, trabajos y destino activo. BackupRunner ejecuta las operaciones y backup.native.ts encapsula conexiones, herramientas MySQL, compresión y comprobaciones.
+
+```text
+BackupsPage + Modal
+  -> sesión, rol administrador y CSRF
+  -> BackupsController -> BackupsService
+  -> trabajo persistido -> proceso backup.worker.js
+  -> BackupRunner -> mysqldump / mysql
+  -> archivos privados y base de recuperación
+```
+
+La tarea se ejecuta en un proceso Node separado del ciclo HTTP. El navegador consulta su progreso; cerrar una ventana no cancela la operación. Un reinicio o cierre del sistema puede interrumpir el proceso: el historial contempla ese estado y no lo presenta como éxito. La API no recibe SQL, nombres de bases de destino ni rutas de ejecutables aportadas por el navegador.
+
+### 28.3 Acceso administrador y cuentas técnicas
+
+Solo Administrador del Sistema ve y utiliza Backups y restauración. La API aplica el rol, sesión y CSRF; antes de crear una tarea se comprueba que el actor siga activo y conserve el rol. El proceso vuelve a validarlo al comenzar y antes de activar. Para la activación también se verifica la contraseña actual del usuario de la aplicación, distinta de una contraseña de MySQL.
+
+| Cuenta | Permisos previstos | Ámbito |
+| --- | --- | --- |
+| Aplicación | SELECT, INSERT, UPDATE, DELETE | Base original y familia de recuperación; sin DDL |
+| Lectura de backups | SELECT | Base original y familia de recuperación |
+| Recuperación | SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, ALTER, INDEX, REFERENCES, LOCK TABLES | Solo la familia de bases de recuperación |
+| Administrador MySQL de preparación | Crear cuentas y conceder los permisos anteriores | Se utiliza durante la preparación; no es la identidad habitual del módulo |
+
+La familia usa los primeros treinta caracteres del nombre original, seguidos de _r_ y un sufijo aleatorio de doce caracteres hexadecimales. El asistente escapa los guiones bajos al conceder permisos por patrón, para no convertirlos accidentalmente en comodines. No otorga privilegios globales ni GRANT OPTION a las cuentas técnicas. La cuenta recuperadora no recibe permisos sobre la base original; después de activar una recuperación, la base activa pertenece a esa familia y debe protegerse también frente al acceso técnico directo.
+
+```sh
+npm run setup-backups -w @del-sol/backend
+```
+
+Este asistente solicita el acceso administrador de MySQL sin mostrar la contraseña. Genera credenciales aleatorias para las dos cuentas técnicas, guarda solo esas nuevas credenciales y la ubicación privada en el .env local, y conserva una copia anterior de la configuración. La actualización del .env es atómica. Se debe reiniciar el backend para cargarla. No incluir nombres o contraseñas reales en ejemplos, capturas o repositorio.
+
+### 28.4 Archivos privados configuración y clave
+
+La carpeta predeterminada es apps/backend/backups/DB_NAME, resuelta desde la ubicación del backend y no desde la consola actual. BACKUP_DIRECTORY permite elegir otra ubicación. El directorio no se sirve por HTTP y está excluido de Git. Los archivos de origen de los módulos backups sí están versionados: .gitignore distingue las carpetas de datos de las carpetas de código.
+
+| Elemento | Propósito |
+| --- | --- |
+| copies | Paquetes .dsbackup y registros de catálogo firmados |
+| jobs | Estado persistente de cada tarea |
+| settings.json | Horario, retención y control de versión |
+| active.json | Destino activado, destino anterior, fecha y tarea de origen |
+| maintenance.json | Recuperación que mantiene suspendidas las operaciones |
+| requests y job.lock | Coordinación de operaciones en curso y exclusión de tareas |
+| work | Archivos temporales de ejecución y resultados de verificación |
+| .backup-key | Clave privada de integridad, salvo ubicación externa configurada |
+
+Catálogo, trabajos, configuración, mantenimiento y destino activo llevan autenticación de integridad. Los marcadores de coordinación y bloqueo son archivos operativos privados; no se presentan como un registro inalterable. La firma no protege frente a un administrador del equipo que también disponga de la clave.
+
+Las variables nuevas son BACKUP_DIRECTORY, BACKUP_SIGNING_KEY_FILE, BACKUP_DB_USER, BACKUP_DB_PASSWORD, RESTORE_DB_USER, RESTORE_DB_PASSWORD, MYSQLDUMP_PATH y MYSQL_CLIENT_PATH. Los ejecutables se buscan en PATH o en la instalación estándar de MySQL Server 8.0 para Windows, salvo rutas configuradas. Se recomienda usar rutas absolutas para ubicaciones personalizadas.
+
+### 28.5 Crear y descargar una copia
+
+Desde Administración, Backups y restauración, Crear copia abre una ventana con Motivo. Al confirmar se registra una tarea y se abre su detalle. El listado muestra fecha, autor, origen manual/automático/seguridad, tamaño e integridad. Detalle explica qué se comprobó y Descargar permite conservar el paquete fuera de la máquina del servidor.
+
+El proceso valida el esquema, ejecuta mysqldump para obtener una copia consistente de InnoDB, comprime el flujo y vuelve a comprobar que la estructura no haya cambiado. No deben ejecutarse migraciones ni DDL externos mientras se crea el respaldo. Las opciones evitan incluir tablas del sistema MySQL, tablespaces y estado GTID ajeno al objetivo de restaurar esta aplicación.
+
+El respaldo contiene estructura y datos de las 44 tablas, incluidos usuarios de la aplicación, hashes, sesiones, auditoría y configuración de stock. No contiene cuentas del servidor MySQL, la contraseña root, el código fuente ni el .env. La configuración de backups y su clave se conservan fuera de la base y necesitan resguardo separado.
+
+La copia se publica en el catálogo cuando su archivo completo supera la comprobación de integridad. Integridad comprobada significa que el paquete es completo y auténtico para esta instalación; no sustituye una restauración de prueba. Descargar vuelve a verificar el paquete y registra la acción de auditoría.
+
+### 28.6 Formato del paquete e integridad
+
+Un archivo .dsbackup es un paquete propio del módulo: cabecera identificadora, manifiesto autenticado y carga SQL comprimida con gzip. El manifiesto conserva identificador, fecha, versión de esquema 014, huella de estructura, nombres de tablas, tamaño, origen y SHA-256 del contenido comprimido. La autenticación utiliza HMAC-SHA256 con la clave privada de la instalación.
+
+```typescript
+createHmac("sha256", privateKey)
+  .update(JSON.stringify(manifest))
+  .digest("hex");
+```
+
+El fragmento simplifica la firma de BackupStore. La implementación compara firmas con timingSafeEqual y comprueba tamaño y huella del contenido antes de ejecutar una importación SQL. No acepta un archivo .sql arbitrario ni un paquete de otra instalación cuya clave no se haya recuperado por una vía confiable.
+
+La compresión y la firma no cifran los datos. El archivo contiene información sensible y debe guardarse con acceso restringido, especialmente al descargarlo o copiarlo a otro dispositivo. La clave privada no viaja en la descarga. Para recuperar en otro equipo deben conservarse la copia y, separadamente, la clave configurada por BACKUP_SIGNING_KEY_FILE o el archivo .backup-key. No reemplazar la clave por una nueva si se necesitan verificar las copias anteriores.
+
+### 28.7 Importar una copia conservada fuera del servidor
+
+Importar copia abre una ventana para seleccionar un archivo .dsbackup de hasta 512 MiB, equivalentes a 512 por 1024 por 1024 bytes. Se envía como application/octet-stream con sesión y CSRF, mediante un flujo limitado. El archivo se conserva temporalmente en una ruta generada por el servidor; el navegador no decide su destino.
+
+La tarea de importación comprueba cabecera, versión, firma, tamaño y contenido, sin ejecutar el SQL. Si el mismo identificador ya existe con el mismo contenido, se conserva la copia existente. Un identificador existente con otro contenido se rechaza. Importar añade una copia al catálogo; preparar y activar son acciones posteriores distintas.
+
+La recuperación en otro equipo requiere preparar MySQL, la aplicación y sus cuentas técnicas, configurar la ubicación privada y recuperar la clave anterior antes de importar. La descarga no es un instalador completo del servidor ni un reemplazo del .env. No cargar el paquete directamente en Workbench como si fuera un SQL sin cabecera.
+
+### 28.8 Preparar una restauración sin cambiar la base actual
+
+Preparar restauración abre una ventana que explica que se utilizará otra base. El proceso valida el paquete y su compatibilidad, genera un nombre dentro de la familia autorizada y crea la base candidata. Ejecuta mysql para importar allí el contenido, sin borrar ni renombrar las tablas de la base utilizada por la aplicación.
+
+Se comprueban las 44 tablas InnoDB, columnas, claves, restricciones e índices. La huella también contempla la configuración de mayúsculas de MySQL: no se promete portabilidad automática entre servidores con convenciones incompatibles. Se recorren las relaciones para detectar referencias huérfanas y se exige al menos un administrador activo con un hash Argon2id compatible.
+
+Después se eliminan las sesiones de la candidata y se comprueba que la cuenta habitual de la aplicación pueda consultarla. Solo una preparación completada y todavía no consumida puede activarse. La fila del catálogo informa Restauración de prueba verificada y la tarea queda pendiente de activación. Los datos comerciales activos siguen en la base anterior; las acciones administrativas sí se registran en auditoría.
+
+### 28.9 Prueba segura desde las ventanas
+
+1. Anotar como referencia el stock de un producto y el saldo de un cliente.
+2. Crear una copia con un motivo identificable y esperar Completada.
+3. Descargarla y conservar otra copia en una ubicación privada separada.
+4. En esa copia elegir Preparar restauración y confirmar la base independiente.
+5. Esperar Copia restaurada y verificada; pendiente de activación.
+6. Volver a consultar los valores de referencia del sistema y confirmar que no cambiaron.
+7. Cerrar la ventana sin pulsar Activar restauración si solo se quiere verificar el respaldo.
+
+Este procedimiento ejecuta una restauración real en otra base. No es una mera comprobación del nombre o tamaño del archivo. El usuario confirmó este circuito en desarrollo sin reemplazar sus datos actuales. Si aparece Fallida o Interrumpida, consultar Ver progreso y resolver el problema antes de intentar la activación.
+
+### 28.10 Activación mantenimiento y regreso al sistema
+
+Activar restauración se ofrece dentro del detalle de una preparación completada. La confirmación pide motivo, la palabra RESTAURAR y la contraseña actual del administrador de la aplicación. La contraseña no se guarda en el trabajo ni en auditoría. Las rutas de preparación y activación tienen un límite específico de solicitudes.
+
+```text
+Confirmación de administrador
+  -> mantenimiento y bloqueo de nuevas operaciones
+  -> esperar las operaciones en curso
+  -> respaldo de seguridad de la base que estaba activa
+  -> validar otra vez la candidata y eliminar sus sesiones
+  -> registrar restauración en la candidata
+  -> activar destino mediante archivo firmado y escritura atómica
+  -> salir de mantenimiento y publicar Completada
+```
+
+Los controles de acceso consultan mantenimiento antes de entrar al controlador. El interceptor conserva un marcador mientras termina cada operación; el proceso espera su drenaje antes del respaldo de seguridad. Se admite consultar salud y progreso durante mantenimiento, mientras el acceso de la sesión siga siendo válido. La activación web se detiene si no puede crear su respaldo de seguridad.
+
+DatabaseService conserva el mismo punto de acceso para todos los módulos, pero toma el destino del registro activo verificado. Al detectar un cambio crea el pool para la base recuperada y cierra el anterior. La activación persiste para los siguientes inicios del backend sin reescribir DB_NAME en el .env. No se debe editar active.json manualmente ni cambiar DB_NAME para intentar simular esa activación.
+
+La base anterior se conserva. Volver a datos más recientes exige elegir la copia de seguridad correspondiente y repetir preparación y activación; no hay reversión contable automática de operaciones posteriores. Todas las sesiones de la base recuperada quedan invalidadas: se inicia sesión con usuarios y contraseñas existentes al crear la copia. No se promete ROLLBACK del DDL ni se reemplazan tablas de negocio sobre la base original.
+
+### 28.11 Programación retención e interrupciones
+
+Programación automática abre una ventana con activación, hora argentina y número de copias automáticas a conservar, entre 1 y 90. El valor inicial es desactivada, horario 02:00 y retención de siete. El archivo tiene una versión para rechazar una edición basada en datos antiguos. Guardar la configuración se audita.
+
+El proceso comprueba el horario cada minuto y al iniciar. Necesita el backend en funcionamiento. Después de la hora prevista intenta una copia por día; si el servidor estaba apagado, al volver a iniciarse intenta la correspondiente al día actual. No crea un respaldo por cada día perdido ni garantiza reintentos ilimitados ante un fallo.
+
+La retención elimina solo copias automáticas antiguas después de conservar las más recientes. No elimina copias manuales, respaldos de seguridad ni copias asociadas a preparaciones conservadas. Tampoco borra automáticamente bases anteriores o candidatas: su espacio debe administrarse con un procedimiento específico, sin confundirlas con archivos de copia.
+
+Los estados son Pendiente, En ejecución, Completada, Fallida e Interrumpida. El bloqueo impide dos tareas simultáneas sobre el mismo catálogo. Al volver a iniciar se revisan procesos desaparecidos. Si una recuperación interrumpida dejó mantenimiento, se exige revisión local; no se desbloquea suponiendo que la operación terminó bien.
+
+### 28.12 Recuperación local cuando no funciona el login
+
+El asistente local usa la configuración privada del servidor y los mismos controles de paquete y destino que el módulo. No requiere una sesión de usuario de la base averiada. Quien pueda ejecutarlo y leer esas credenciales tiene una capacidad administrativa sensible y debe contar con acceso autorizado al equipo.
+
+```sh
+npm run backups -w @del-sol/backend -- estado
+npm run backups -w @del-sol/backend -- crear
+npm run backups -w @del-sol/backend -- importar "RUTA_A_COPIA.dsbackup"
+npm run backups -w @del-sol/backend -- preparar ID_DE_COPIA
+npm run backups -w @del-sol/backend -- activar ID_DE_PREPARACION RESTAURAR
+```
+
+Las rutas y los identificadores del ejemplo deben reemplazarse por valores reales. Preparar devuelve un identificador de trabajo distinto del identificador del archivo. Activar requiere el de la preparación completada. MySQL debe estar iniciado aunque la base de la aplicación sea la que no existe o no permite el login.
+
+La opción --origen-inaccesible permite una recuperación local explícita cuando el origen no puede respaldarse por indisponibilidad o daño reconocido. En ese caso no se afirma que exista una copia de seguridad previa completa; la base anterior se conserva cuando está presente. Esta opción no desactiva firma, compatibilidad de la candidata ni exigencia de administrador activo, y no está disponible como un permiso equivalente en la API web.
+
+```sh
+npm run backups -w @del-sol/backend -- desbloquear CONFIRMAR
+```
+
+Desbloquear solo procede si el proceso de mantenimiento ya no está vivo. Revisa el destino registrado para clasificar la tarea interrumpida y no modifica tablas. Los asistentes existentes de creación de administrador, restablecimiento de contraseña y cargas de desarrollo resuelven ahora la base activada y dejan un marcador hasta finalizar, para no escribir silenciosamente en la anterior ni cruzarse con una recuperación.
+
+### 28.13 Contratos API y auditoría
+
+| Método y ruta | Propósito |
+| --- | --- |
+| GET /api/backups?page=1 | Catálogo de diez filas por página, últimas tareas, configuración y disponibilidad |
+| GET /api/backups/trabajos/:id | Estado y progreso de una tarea, sin rutas ni credenciales |
+| POST /api/backups | Crear con note y requestId |
+| PATCH /api/backups/configuracion | enabled, hour, keep y expectedVersion |
+| POST /api/backups/importar | Carga binaria de un paquete firmado |
+| GET /api/backups/:id/descargar | Descargar una copia comprobada y auditar la acción |
+| POST /api/backups/:id/preparar | Preparar con requestId, sin activar |
+| POST /api/backups/recuperaciones/:id/activar | Confirmar con note, requestId, confirmation y password |
+
+Se rechazan campos desconocidos, identificadores inválidos y rutas aportadas por el usuario. requestId conserva la identidad de un intento lógico; repetirlo con la misma entrada devuelve la tarea existente y cambiar la entrada produce conflicto. Los resultados que la tarea añade después no cambian la identidad original del intento.
+
+Auditoría incorpora el módulo backups y acciones respaldar, importar, verificar, descargar, restaurar y editar la configuración. Los trabajos firmados conservan también errores e interrupciones fuera de MySQL. En una restauración el nombre del actor de origen se conserva sin atribuir su identificador antiguo a una persona distinta en la base recuperada; se usa el identificador técnico cero y el contexto de origen. No se guardan contraseñas, tokens o claves privadas en esos eventos.
+
+### 28.14 Evidencia de GitHub Actions
+
+La referencia de esta edición es 4d53715049f1e1b422fe6d4eb99680d39b5cee89. Verificaciones Del Sol terminó en success: 48 pruebas generales, una de backups/restauración y una de stock opcional, además de tipos, compilación, dependencias y navegador. Son 50 pruebas backend aprobadas. Evidencia: https://github.com/MatiasYacob/del-sol/actions/runs/52036106065. Los cambios documentales posteriores se publican y verifican en su propia ejecución.
+
+backups.rules.test.mjs comprueba firmas, nombres permitidos, bloqueo, drenaje, alteración de archivos, clave distinta, límite de carga y recuperación idempotente de una tarea que ya añadió su resultado. backups.integration.mjs solo admite la base desechable del_sol_backup_ci: crea y restaura datos reales de prueba, verifica precisión DECIMAL, permisos, mantenimiento, respaldo previo, sesiones invalidadas, base anterior conservada y recuperación mediante CLI sin login operativo.
+
+backups.flow.mjs recorre creación, progreso, detalle, descarga, programación, importación y ancho móvil con Chromium. El primer recorrido detectó que Completada se publicaba antes de salir de mantenimiento; se corrigió el orden y se mantuvo la comprobación. El navegador también identificó una etiqueta de Motivo ambigua por incluir el contenido inicial del textarea; se asoció explícitamente con su campo. No se eliminaron las verificaciones para obtener el resultado verde.
+
+CI prepara cuatro bases de 44 tablas y cuentas técnicas limitadas a la familia de recuperación de su prueba. El contenedor, sus credenciales y las bases creadas se descartan al terminar; no se usa el MySQL local del usuario. Las pruebas completas continúan ejecutándose después del push en GitHub Actions; la generación y revisión visual del manual son tareas documentales separadas.
+
+### 28.15 Límites y preparación productiva
+
+El esquema admitido es la versión 014 con 44 tablas InnoDB, sin vistas, eventos, rutinas o triggers adicionales admitidos por este formato. Una estructura distinta requiere evaluar compatibilidad, no forzar su importación. Cada ejecución nativa tiene un máximo de quince minutos, el drenaje admite hasta dos minutos y el contenido descomprimido está limitado a 4 GiB. Estos límites no acreditan tiempos de recuperación para una base grande.
+
+No hay cifrado del archivo, almacenamiento externo automático, recuperación hasta una transacción mediante binlogs, copias incrementales, replicación ni alta disponibilidad. El respaldo descargado no cubre por sí solo un fallo total del equipo: necesita otra ubicación y custodia separada de clave y configuración. La coordinación actual usa el directorio privado compartido del servidor; varios nodos con discos independientes exigirían otra coordinación.
+
+La activación es una decisión administrativa que vuelve los datos al instante del respaldo. El usuario validó la preparación sin reemplazo en desarrollo; la activación automatizada se probó en CI. Antes de producción se deben definir protección del almacenamiento, HTTPS, custodia y rotación de claves, monitoreo de tareas y espacio, recuperación de un servidor nuevo y ensayos con volumen real. Asistente de consultas y despliegue productivo continúan pendientes.

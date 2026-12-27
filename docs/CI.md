@@ -24,6 +24,7 @@ Para ejecutarlo manualmente: Actions → Verificaciones Del Sol → Run workflow
 | Compilar | npm run build | Generar ambos proyectos y comprobar su construcción |
 | Preparar MySQL | node scripts/ci/setup-databases.mjs | Instalar el esquema real y un usuario con permisos de datos |
 | Backend | npm run test:ci -w @del-sol/backend | Ejecutar la suite general y generar backend.xml |
+| Backups y restauración | npm run test:backups:ci -w @del-sol/backend | Probar recuperación real en otra base y generar backups.xml |
 | Stock opcional | npm run test:stock-mode:ci -w @del-sol/backend | Probar el cambio global en otra base y generar stock-mode.xml |
 | Chromium | npx playwright install --with-deps chromium | Instalar el navegador y bibliotecas que requiere Linux |
 | Pantallas | npm run test:e2e -w @del-sol/frontend | Recorrer ventas, remitos, devoluciones, caja, Administración y vista móvil |
@@ -31,13 +32,14 @@ Para ejecutarlo manualmente: Actions → Verificaciones Del Sol → Run workflow
 
 ## Separación de datos
 
-Se crean tres bases dentro del contenedor de MySQL de ese trabajo:
+Se crean cuatro bases iniciales dentro del contenedor de MySQL de ese trabajo:
 
 - del_sol_ci: suite general.
 - del_sol_stock_test_000000000001: prueba que cambia globalmente el control de stock.
 - del_sol_ci_browser: recorrido del navegador.
+- del_sol_backup_ci: prueba aislada de backups y restauración; crea candidatas limitadas a su familia y las elimina al finalizar.
 
-Se instala el mismo SQL de instalación limpia, adaptando únicamente los nombres de destino. Se comprueban las 44 tablas vigentes, incluidos Compras y Presupuestos; Reportes no agrega tablas. La cuenta de aplicación tiene SELECT, INSERT, UPDATE y DELETE; la cuenta administradora se utiliza solo en la preparación. Las contraseñas del YAML son ficticias y exclusivas del servicio temporal: no corresponden al MySQL del usuario ni a producción. El contenedor se descarta al terminar el trabajo.
+Se instala el mismo SQL de instalación limpia, adaptando únicamente los nombres de destino. Se comprueban las 44 tablas vigentes, incluidos Compras y Presupuestos; Reportes y backups no agregan tablas. El instalador prepara cuentas técnicas de CI sin privilegios globales y con permisos de recuperación limitados al prefijo de su base aislada. La cuenta de aplicación tiene SELECT, INSERT, UPDATE y DELETE; la cuenta administradora se utiliza solo en la preparación. Las contraseñas del YAML son ficticias y exclusivas del servicio temporal: no corresponden al MySQL del usuario ni a producción. El contenedor se descarta al terminar el trabajo.
 
 Las pruebas reciben configuración mediante variables de entorno. test-env.mjs conserva la posibilidad de leer el .env local para el desarrollo, pero no exige ese archivo en GitHub ni reemplaza variables ya definidas. No se sube ningún .env al repositorio.
 
@@ -53,7 +55,7 @@ Las acciones están fijadas por SHA. El token del trabajo tiene solo contents:re
 
 La auditoría de npm depende del registro disponible y puede detectar nuevos avisos con el tiempo. Al preparar esta entrega se corrigieron Vite a 8.3.7 y cross-spawn a 7.1.2; no se ejecutó un arreglo forzado de todas las dependencias. Playwright está fijado a 1.66.1 en el lockfile.
 
-El manual integrado edición 1.9 documenta CI, Presupuestos, Reportes, gráficos, Excel y colores del nivel de stock. El procedimiento acordado ejecuta las pruebas completas después del push en GitHub y verifica que terminen en verde; no las repite localmente por rutina.
+El manual integrado edición 1.10 agrega backups, recuperación, cuentas técnicas y ventanas a la arquitectura, CI y módulos anteriores. El procedimiento acordado ejecuta las pruebas completas después del push en GitHub y verifica que terminen en verde; no las repite localmente por rutina.
 
 El recorrido del navegador también comprueba Proveedores: alta y datos ampliados, factura, pago, nota recibida con reintento, saldo a favor aplicado a facturas nuevas, aplicaciones y baja/reactivación. Las pruebas específicas del backend cubren permisos, concurrencia y reversión financiera.
 
@@ -62,3 +64,9 @@ La conexión MySQL reciente fija la clave pública del servidor. CI obtiene publ
 ## Referencia de Reportes y gráficos
 
 El commit 6298b2c6ecab54c2c564955e9420663659554482 aprobó la ejecución https://github.com/MatiasYacob/del-sol/actions/runs/51981916163: 45 pruebas generales, una dedicada a stock y el recorrido de Chromium. Incluye contratos, integración y ventanas de Presupuestos; Reportes verifica filtros, fechas argentinas, FIFO, permisos, lectura sin efectos, precisión de Excel y gráficos del conjunto anterior a la paginación. El navegador descarga el Excel completo, imprime todas las filas y comprueba gráficos plegables y ancho móvil. Los cambios documentales posteriores se verifican en su propio push.
+
+## Referencia de Backups y restauración
+
+El commit 4d53715049f1e1b422fe6d4eb99680d39b5cee89 aprobó https://github.com/MatiasYacob/del-sol/actions/runs/52036106065: 48 pruebas generales, una dedicada a stock y otra a backups/restauración, más Chromium. Se verifican paquetes completos y modificados, claves, límites, permisos, idempotencia, mantenimiento, copia previa, precisión DECIMAL, sesiones invalidadas, base anterior conservada y recuperación por CLI sin login operativo. El navegador comprueba ventanas, creación, progreso, descarga, configuración, importación y móvil.
+
+Una ejecución previa detectó publicación de Completada antes de salir de mantenimiento; se corrigió el orden. Otra detectó la etiqueta del textarea Motivo; se la asoció explícitamente al campo. Las comprobaciones se mantuvieron. La evidencia de código precede a la actualización del manual, que se publica después con su propia ejecución.

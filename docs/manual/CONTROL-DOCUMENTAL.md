@@ -1,35 +1,35 @@
 # Control documental
 
-Edición 1.9 - 26 de diciembre de 2026.
+Edición 1.10 - 26 de diciembre de 2026.
 
 ## Alcance autorizado
 
-Después de publicar Reportes y verificar GitHub Actions, el usuario autorizó actualizar el manual. Esta edición integra los módulos de Presupuestos y Reportes que aún no estaban documentados, ExcelJS, gráficos nativos y colores estables del nivel de stock. Conserva los capítulos anteriores, agrega los capítulos 26 y 27 y corrige estados, instalación, versiones, contratos, pruebas e inventario. La fuente tiene 27 capítulos y 179 apartados; el PDF final tiene 78 páginas, con índice enlazado y numerado.
+El usuario probó la creación de backup y la restauración preparada sin modificar datos activos. Después autorizó commit, push, verificación en GitHub Actions y actualización del manual. Esta edición agrega el capítulo 28 y actualiza portada, estado, tecnología, API, diagnóstico, pendientes, calidad e inventario. Conserva los capítulos anteriores y sus referencias históricas. El PDF tiene 86 páginas, 28 capítulos y 194 apartados.
 
-## Referencia y evidencia de software
+## Evidencia de código
 
-Commit 6298b2c6ecab54c2c564955e9420663659554482. Verificaciones Del Sol finalizó con success en https://github.com/MatiasYacob/del-sol/actions/runs/51981916163. Aprobaron npm ci, auditoría de dependencias altas/críticas, tipos, compilación, instalación de tres bases MySQL de 44 tablas, 45 pruebas generales, una dedicada a stock opcional y recorrido Chromium. La suite contiene Presupuestos, Reportes y gráficos. La evidencia corresponde a ese código, anterior a la publicación de esta edición documental.
+La referencia es 4d53715049f1e1b422fe6d4eb99680d39b5cee89. GitHub Actions terminó en success en https://github.com/MatiasYacob/del-sol/actions/runs/52036106065. Aprobaron dependencias, tipos, compilación, instalación de cuatro bases iniciales de 44 tablas, 48 pruebas generales, una dedicada a backups/restauración, una de stock opcional y recorrido Chromium. Son 50 pruebas backend aprobadas. Esta evidencia es anterior al commit documental de la edición.
 
-Las pruebas completas se ejecutan después del push en GitHub Actions y se revisan antes de dar por terminada la entrega; no se repiten localmente por rutina. La generación del manual y su revisión visual son tareas documentales independientes. No certifican carga, disponibilidad o datos ingresados por usuarios.
+La prueba nativa verifica copia, preparación, precisión DECIMAL, permisos, mantenimiento, respaldo previo, activación, sesiones invalidadas, base anterior conservada y recuperación por CLI sin login operativo. La de navegador verifica ventanas, creación, progreso, detalle, descarga, configuración, importación y móvil. Una ejecución detectó Completada antes de finalizar mantenimiento; otra, la etiqueta del textarea Motivo. Se corrigieron ambos comportamientos y se conservaron las comprobaciones. Las pruebas completas se ejecutaron en GitHub, sin repetir la suite localmente.
 
-## Presupuestos
+## Contenido integrado
 
-Se explican Presupuesto, Presupuesto_Detalle y presupuesto_estado, aprobadas en 014_quotes.sql, las FK al modelo original, estados derivados, modalidad, precios y destinatario conservados, DECIMAL y BigInt, edición con versión, idempotencia y auditoría. Se describen ventanas y API, con ejemplos comentados. Un presupuesto no modifica stock, caja ni deuda ni se convierte automáticamente en venta.
+Relación con los casos de uso de 2026, ausencia de nuevas tablas, cuentas técnicas limitadas, variables privadas, paquetes .dsbackup, compresión y firma, custodia separada de clave, importación, preparación y activación en dos fases. Ventanas, API, auditoría, programación, retención, límites, interrupciones, destino activo persistido, seguimiento de los asistentes locales y recuperación sin login. Incluye fragmentos de código y comandos explicados, sin valores privados reales.
 
-## Reportes y gráficos
+La preparación no reemplaza la base activa. La activación requiere una decisión administrativa explícita y conserva la anterior, con una copia de seguridad previa cuando el origen está disponible. DDL no se presenta como una transacción reversible con ROLLBACK. La activación real se probó en CI; la prueba del usuario en desarrollo se detuvo en la preparación verificada.
 
-Se documentan seis reportes, capas, permisos, lectura consistente, fechas argentinas, FIFO compartido, seguimiento de compras y distinción entre valores actuales y movimientos del período. Totales y gráficos se calculan sobre el conjunto anterior a la paginación. Se explican barras, líneas y donas, días con actividad, primeros diez productos, colores de stock por nombre, ExcelJS y precisión de celdas, impresión A4 horizontal, detalles en ventanas y límite de 20.000 filas. Reportes no agrega tablas.
+## Protección de información
+
+Credenciales técnicas, clave privada, copias y configuración local permanecen fuera del repositorio. Los ejemplos no contienen cuentas o contraseñas reales. La cuenta habitual conserva permisos de datos; no se transforma en una cuenta DDL. Las cuentas técnicas tienen alcance de aplicación y familia de recuperación, sin privilegios globales ni GRANT OPTION. La compresión y la firma no cifran el paquete; archivo, clave y configuración requieren almacenamiento privado y copia separada.
 
 ## Verificación documental
 
-HTML y PDF provienen de fuente/Manual-del-sistema.md. El índice incluye la huella SHA-256 de la fuente y se comprueba después de la impresión final. Se revisan navegación, búsqueda, ancho móvil y páginas renderizadas, con especial atención a portada, índice y capítulos nuevos. El inventario registra el código y las dependencias, excluyendo .env, credenciales y el propio manual. Las referencias históricas de Compras y Ventanas conservan su evidencia original y se distinguen del corte vigente.
+Fuente Markdown, HTML y PDF se regeneran juntos. Se recalcula el índice y se comprueba la huella SHA-256 de la fuente después de la impresión final. Se revisan enlaces, búsqueda, ancho móvil, portada, índice y páginas renderizadas, en especial el capítulo 28. El inventario incluye el código y pruebas nuevas, excluye el propio manual y no lee .env o respaldos. La copia anterior del escritorio se conserva en historial y los archivos vigentes se sincronizan con docs/manual.
 
-La carpeta del escritorio conserva la edición anterior en historial. PDF, HTML, fuente, recursos, índice e inventario vigentes se sincronizan con docs/manual. No se publican datos reales, contraseñas ni respaldos.
+## Límites
 
-## Límites y pendientes
-
-Excel exporta datos y totales sin gráficos nativos incrustados. No hay corte histórico de stock/deuda, ganancias con costos históricos, envío programado, valorización, emisión fiscal ARCA o despliegue productivo. Backups administrables, restauración probada y asistente siguen pendientes. Ver 26.10 y 27.13.
+El formato actual admite el esquema 014 de 44 tablas InnoDB. No hay cifrado de archivo, almacenamiento externo automático, copias incrementales, binlogs para recuperación a una transacción, alta disponibilidad o certificación de tiempos con grandes volúmenes. Las bases candidatas y anteriores no se eliminan automáticamente. Un servidor nuevo necesita recuperar también clave y configuración. Asistente y despliegue productivo siguen pendientes. Ver 28.15.
 
 ## Mantenimiento
 
-Editar la fuente, regenerar HTML/PDF, recalcular índice y revisar visualmente antes de publicar. La instalación limpia crea 44 tablas y no debe combinarse con ejecutar nuevamente 001 a 014. Reportes no requiere cambio de esquema. Mantener la evidencia de cada entrega asociada al commit efectivamente probado por GitHub.
+Editar fuente/Manual-del-sistema.md, generar HTML y PDF, recalcular y revisar el índice antes de publicar. Mantener cada resultado de CI asociado al commit efectivamente probado. La revisión documental no equivale a ejecutar de nuevo las pruebas de la aplicación ni a activar una copia sobre los datos del usuario.

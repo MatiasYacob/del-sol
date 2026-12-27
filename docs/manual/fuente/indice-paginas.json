@@ -1,5 +1,5 @@
 {
-  "fuente_sha256": "05ea801408a3d3730d902c82859b6c66ed4c9c42cc829633ad6e2771e2de5eb6",
+  "fuente_sha256": "2d5b118a852a4017b5970abcbd50abbe19d476cb87cef05ae5e0a49d7a4b9516",
   "paginas": {
     "1-alcance-y-estado-del-sistema": 3,
     "2-arquitectura-general-por-capas": 4,
@@ -27,6 +27,7 @@
     "24-ventanas-de-operacion-y-consulta": 55,
     "25-compras-y-recepcion-de-mercaderia": 60,
     "26-presupuestos-minoristas-y-mayoristas": 67,
-    "27-reportes-excel-graficos-y-niveles-de-stock": 72
+    "27-reportes-excel-graficos-y-niveles-de-stock": 72,
+    "28-backups-y-restauracion-de-la-base-de-datos": 78
   }
 }
