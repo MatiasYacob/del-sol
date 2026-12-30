@@ -2,13 +2,15 @@
 
 Arquitectura por capas, tecnologías y procedimientos de mantenimiento
 
-Edición 1.11 · Asistente de consultas · 26 de diciembre de 2026
+Edición 1.12 · Cambio de contraseña propia · 30 de diciembre de 2026
 
-Este manual permite comprender, mantener y continuar el sistema de gestión de Distribuidora Del Sol. Describe autenticación, administración de usuarios y empleados, conexión MySQL, interfaz y relación con los modelos académicos de 2026. Explica las decisiones tomadas y establece los límites que deben respetarse al incorporar operaciones comerciales. La edición 1.11 incorpora el asistente de consultas en el capítulo 29. Explica su relación con los diagramas originales, ventanas, listas desplegables por código, nombre o CUIT, permisos, estados temporales, lectura consistente, FIFO compartido, reintentos y límites de verificación. El capítulo 28 conserva backups y restauración. Conserva los módulos y ejemplos anteriores. La evidencia de software procede de GitHub Actions; el HTML, el PDF y su índice se regeneran desde esta fuente.
+Este manual permite comprender, mantener y continuar el sistema de gestión de Distribuidora Del Sol. Explica arquitectura por capas, tecnologías, decisiones, modelo académico de 2026 y procedimientos mediante fragmentos de código comentados. Distingue funciones existentes y tareas futuras; no certifica una aplicación comercial terminada.
 
-El sistema está en desarrollo. Están implementados el login, las sesiones, el menú y la gestión de usuarios, empleados y roles y la consulta de auditoría administrativa. El catálogo, las marcas y el stock manual por local están implementados. Clientes, cuentas corrientes, ventas minoristas y mayoristas, remitos, devoluciones y caja están implementados. Proveedores dispone de su cuenta corriente. Compras, recepción de mercadería, presupuestos y reportes consolidados están implementados. Backups y restauración administrables están implementados. El asistente de consultas está implementado y se describe en el capítulo 29. El despliegue productivo sigue pendiente. El manual cubre el alcance identificado distinguiendo funciones existentes y futuras; no es una certificación de una aplicación comercial terminada.
+La edición 1.12 incorpora el cambio de contraseña propia en el capítulo 30: ventana, validaciones, Argon2id, sesión y CSRF, revocación, auditoría, transacción y login concurrente. Conserva el asistente de consultas del capítulo 29, backups y restauración del 28, y los módulos y ejemplos anteriores. HTML, PDF e índice se regeneran desde esta fuente; la evidencia de software procede de GitHub Actions.
 
-Lectores previstos: integrantes del proyecto, docentes, desarrolladores que se incorporen y responsables de mantenimiento. Las ventas, devoluciones y recepciones utilizan transacciones para mantener la integridad de los cambios de stock.
+Están implementados autenticación, usuarios y empleados, auditoría, productos y stock, clientes y cuentas corrientes FIFO, ventas y remitos, devoluciones, caja, proveedores, compras y recepción, presupuestos, reportes, backups, asistente y cambio de contraseña. El despliegue productivo sigue pendiente. El estado detallado, los permisos y límites se describen en los capítulos correspondientes.
+
+Lectores previstos: integrantes del proyecto, docentes, desarrolladores y responsables de mantenimiento.
 
 ## 1 Alcance y estado del sistema
 
@@ -338,7 +340,7 @@ Este extracto pertenece a un try/catch iniciado después de beginTransaction. ac
 
 ### 3.17 Argon2id y crypto: contraseña frente a sesión
 
-El sistema conserva hashes de contraseña en lugar del texto ingresado. Argon2id es el algoritmo seleccionado en el alta y en el restablecimiento; la librería genera e incluye el salt en el formato almacenado.
+El sistema conserva hashes de contraseña en lugar del texto ingresado. Argon2id es el algoritmo seleccionado en el alta, el restablecimiento y el cambio propio; la librería genera e incluye el salt en el formato almacenado.
 
 Origen: `apps/backend/src/users/users.service.ts`. Fragmento real; se omiten partes del archivo que no intervienen en la explicación. No reemplaza el archivo completo.
 
@@ -483,6 +485,7 @@ Los formularios breves y los detalles se presentan en ventanas sobre el listado.
 | POST /api/auth/login | Público con origen validado | 200, cookie y sesión; 400, 401, 403 o 429 |
 | GET /api/auth/me | Sesión requerida | Usuario y datos de sesión; 401 si no es válida |
 | POST /api/auth/activity | Sesión, origen y CSRF | 204 al registrar actividad |
+| POST /api/auth/password | Sesión, origen y CSRF | Cambiar la propia contraseña, auditar y revocar sesiones; detalle en 30.5 |
 | POST /api/auth/logout | Sesión, origen y CSRF | 204 al eliminar la sesión |
 | /api/usuarios y sus acciones | Solo administrador; CSRF para escrituras | Alta, consulta, edición, estado y contraseña |
 | /api/empleados y sus acciones | Solo administrador; CSRF para escrituras | Alta, consulta y edición del personal |
@@ -556,7 +559,7 @@ AuthGuard autentica, controla CSRF y aplica los metadatos Roles a los controlado
 
 El alta local exige entre 12 y 256 caracteres y confirmación idéntica. La biblioteca argon2 genera un hash Argon2id con salt y parámetros incluidos en la representación almacenada. El código selecciona el tipo Argon2id, pero no fija explícitamente costos de memoria, tiempo y paralelismo: se utilizan los valores de la biblioteca instalada.
 
-La tabla conserva el nombre Contraseña del modelo original y almacena un hash. Se amplió a VARCHAR(255) ASCII binario para no truncarlo. Ya existe restablecimiento administrativo desde la interfaz y un asistente local npm run reset-password: ambos cambian el hash e invalidan sesiones. No hay recuperación de la contraseña original, correo de recuperación, segundo factor ni cambio autónomo por el usuario verificando su contraseña actual.
+La tabla conserva el nombre Contraseña del modelo original y almacena un hash. Se amplió a VARCHAR(255) ASCII binario para no truncarlo. Ya existe restablecimiento administrativo desde la interfaz y un asistente local npm run reset-password: ambos cambian el hash e invalidan sesiones. Desde la edición 1.12 el usuario también puede cambiar su propia contraseña verificando la actual, con revocación de todas sus sesiones y auditoría en la misma transacción. Ver capítulo 30. No hay recuperación de la contraseña original, correo de recuperación o segundo factor.
 
 ### 8.2 Cookies y protección de solicitudes
 
@@ -577,9 +580,9 @@ La sesión vence cuando se cumple cualquiera de los dos límites, incluyendo la 
 
 ### 8.4 Límites y controles pendientes
 
-Throttler aplica un límite general de 120 solicitudes por minuto y un límite particular de cinco solicitudes por minuto al login. En la implementación actual el contador es local al proceso y por IP; reiniciarlo reinicia el contador. Las solicitudes malformadas o de origen rechazado también pueden consumir el cupo de login.
+Throttler aplica un límite general de 120 solicitudes por minuto y un límite particular de cinco solicitudes por minuto al login y otro al cambio de contraseña propia. En la implementación actual el contador es local al proceso y por IP; reiniciarlo reinicia el contador. Las solicitudes malformadas o de origen rechazado también pueden consumir el cupo de login.
 
-No hay almacenamiento distribuido del contador, CAPTCHA ni auditoría persistente de accesos. La auditoría de operaciones administrativas está implementada y se explica en 13.11. Se implementó revocación de las sesiones de una cuenta al desactivarla, restablecer su contraseña o cambiar nombre de acceso, rol o vínculo. Para producción siguen pendientes TLS, proxy confiable, cabeceras, secretos, monitoreo y evaluación de seguridad productiva.
+No hay almacenamiento distribuido del contador, CAPTCHA ni auditoría persistente de accesos. La auditoría de operaciones administrativas está implementada y se explica en 13.11. Se implementó revocación de las sesiones de una cuenta al desactivarla, restablecer o cambiar su contraseña, o modificar nombre de acceso, rol o vínculo. Para producción siguen pendientes TLS, proxy confiable, cabeceras, secretos, monitoreo y evaluación de seguridad productiva.
 
 ## 9 Capa de acceso a datos
 
@@ -861,7 +864,7 @@ Los permisos de clientes, ventas y caja están implementados; proveedores y comp
 
 El informe original de 2026 (Grupo0_Informe.pdf, página 9, Registro y trazabilidad de las operaciones) requiere conservar qué se hizo, cuándo y quién lo hizo. La ubicación en MySQL y la pantalla administrativa son decisiones de implementación aprobadas durante el desarrollo.
 
-El módulo registra operaciones confirmadas por la API: creación y edición de usuarios y empleados, activación/desactivación, cambios de rol o vinculación y restablecimiento de contraseña. Productos, marcas, ingresos/egresos y cambios de mínimo también se auditan con proyecciones explícitas; el capítulo 14 explica su alcance. El alta combinada genera un evento para el empleado y otro para el usuario dentro de la misma transacción. Una edición o cambio de estado sin cambios efectivos no agrega un evento. Los cambios de rol se registran como edición con el ID anterior y posterior.
+El módulo registra operaciones confirmadas por la API: creación y edición de usuarios y empleados, activación/desactivación, cambios de rol o vinculación, restablecimiento y cambio de contraseña propia. Productos, marcas, ingresos/egresos y cambios de mínimo también se auditan con proyecciones explícitas; el capítulo 14 explica su alcance. El alta combinada genera un evento para el empleado y otro para el usuario dentro de la misma transacción. Una edición o cambio de estado sin cambios efectivos no agrega un evento. Los cambios de rol se registran como edición con el ID anterior y posterior.
 
 No registra solicitudes de lectura, login/logout, rechazos, errores técnicos, SQL ejecutado en Workbench ni asistentes de consola de recuperación/alta inicial. Esas fuentes requieren instrumentación adicional; este módulo no pretende ser un registro de absolutamente todo lo ocurrido. No reconstruye actividad previa.
 
@@ -1325,6 +1328,8 @@ Solicita nombre, apellido, usuario y contraseña confirmada, sin mostrarla. Crea
 | administration.integration.test.mjs | Permisos, CRUD de identidad, rollback y concurrencia | Sí, base de desarrollo |
 | reset-password.test.mjs | Hash y revocación del asistente local | No |
 | assistant.rules.test.mjs | Estados, CUIT, selección, sesión, versión, reintentos y lectura simulada | No; utiliza dobles |
+| change-password.rules.test.mjs | Validación y rechazo de login con hash sustituido | No |
+| change-password.integration.test.mjs | Cambio propio, tres roles, sesión, auditoría, concurrencia y rollback | Sí, base de pruebas |
 | Compilación TypeScript | Errores de tipos y generación | No para compilar |
 
 La prueba de integración crea una cuenta y un empleado temporales con nombres aleatorios. Levanta NestJS en un puerto asignado por el sistema y elimina las filas temporales al finalizar. No debe ejecutarse en producción ni suponerse completamente de solo lectura.
@@ -1337,13 +1342,13 @@ Se simulan ambos vencimientos modificando marcas de tiempo de sesiones temporale
 
 ### 20.3 Evidencia y límites de la edición
 
-La suite general del commit de referencia de esta edición comprende 54 pruebas: identidad, auditoría, productos, FIFO, ventas, caja, devoluciones, correcciones, proveedores, compras, presupuestos, reportes, gráficos, Excel, reglas de backups y seis pruebas del asistente con dobles. Otras dos pruebas dedicadas verifican stock opcional y backups/restauración en bases aisladas, para un total de 56. Se verifican precisión decimal, permisos, CSRF, rollback, concurrencia y reintentos. Las pruebas de integración requieren MySQL y crean datos temporales. El procedimiento acordado ejecuta la suite completa en GitHub Actions después del push y revisa el resultado; no se repite localmente por rutina ni se usa una base productiva.
+La suite general del commit de referencia de esta edición comprende 57 pruebas: identidad, auditoría, productos, FIFO, ventas, caja, devoluciones, correcciones, proveedores, compras, presupuestos, reportes, gráficos, Excel, reglas de backups, seis pruebas del asistente con dobles y tres pruebas de cambio de contraseña propia. Otras dos pruebas dedicadas verifican stock opcional y backups/restauración en bases aisladas, para un total de 59. Se verifican precisión decimal, permisos, CSRF, rollback, concurrencia y reintentos. Las pruebas de integración requieren MySQL y crean datos temporales. El procedimiento acordado ejecuta la suite completa en GitHub Actions después del push y revisa el resultado; no se repite localmente por rutina ni se usa una base productiva.
 
 El recorrido de navegador contra API y MySQL reales verifica formularios, navegación exclusiva, confirmación visible, recuperación de respuesta perdida, remitos, devoluciones, cierre y pantalla móvil. El instalador limpio vigente fue comprobado en una base temporal independiente: 44 tablas, tres roles y ningún usuario de aplicación en el esquema inicial. Las pruebas no acreditan carga ni disponibilidad productiva. La edición 1.6 suma una prueba de integración dedicada al stock opcional, ejecutada aparte por modificar un ajuste global, y la revisión del estado visible solo en Administración.
 
 ### 20.4 Calidad pendiente
 
-La integración continua está configurada en .github/workflows/ci.yml y ejecuta las verificaciones con MySQL temporal en GitHub Actions. La evidencia histórica de ventanas está en 24.8; la referencia vigente de esta edición está en 29.12. Las seis pruebas específicas del asistente usan dobles; su integración dedicada contra MySQL y su recorrido automatizado de navegador quedan por ampliar. La publicación productiva y las pruebas de carga continúan pendientes. Las pruebas futuras deberán cubrir autorización de cada módulo, transacciones concurrentes, idempotencia y recuperación de errores. Cada nuevo requisito debe vincularse con una prueba que compruebe comportamiento y no solo copie la implementación.
+La integración continua está configurada en .github/workflows/ci.yml y ejecuta las verificaciones con MySQL temporal en GitHub Actions. La evidencia histórica de ventanas está en 24.8; la referencia vigente de esta edición está en 30.9 y CONTROL-DOCUMENTAL.md. Las seis pruebas específicas del asistente usan dobles; su integración dedicada contra MySQL y su recorrido automatizado de navegador quedan por ampliar. La publicación productiva y las pruebas de carga continúan pendientes. Las pruebas futuras deberán cubrir autorización de cada módulo, transacciones concurrentes, idempotencia y recuperación de errores. Cada nuevo requisito debe vincularse con una prueba que compruebe comportamiento y no solo copie la implementación.
 
 ## 21 Mantenimiento y diagnóstico
 
@@ -1472,6 +1477,7 @@ No cambia ninguna tabla, migración, endpoint, regla FIFO ni permiso como consec
 | Remitos | Ver / Imprimir e Imprimir remito desde el historial | Comprobante minorista o mayorista e impresión o PDF |
 | Compras | Nueva orden, detalle, edición, anulación, recepción y vínculo de factura | Pendientes por producto, local de recepción e impresión |
 | Asistente | Menú guiado, Información ampliada y Ver movimientos | Listas dentro del buscador y resultados de solo lectura |
+| Cuenta propia | Cambiar mi contraseña desde la barra superior | Contraseña actual, nueva, confirmación y salida al login |
 
 Los nombres de los botones pueden incluir un número de caja, de comprobante o de movimiento para identificar el registro. La disponibilidad depende del rol, del estado y de las condiciones originales: saldo inicial único, proveedor activo, deuda para pagar y caja propia abierta, entre otras.
 
@@ -2411,3 +2417,142 @@ El recorrido automatizado de Chromium sigue cubriendo los módulos anteriores; n
 | Mantenimiento o sesión vencida | Esperar la recuperación o volver a ingresar según el mensaje |
 
 El asistente es de solo lectura y no reemplaza la operación comercial. No incluye chat libre, voz, mensajería, historial persistente ni exportación propia. Despliegue, carga y recuperación de infraestructura requieren verificaciones específicas.
+
+## 30 Cambio de contraseña del propio usuario
+
+### 30.1 Alcance original y conservación del modelo
+
+Los casos de uso de Administrador del sistema y Administrativo de Ventas incluyen Cambiar contraseña, ingresar la actual y modificar las credenciales en la base. Esta función completa ese recorrido para las cuentas autenticadas, incluidos los tres roles originales. Se encuentra en la barra superior, junto a Cerrar sesión, mediante Cambiar mi contraseña.
+
+Se conserva Usuario.Contraseña como hash Argon2id y se reutilizan usuario_seguridad, sesiones y auditoria_eventos. No hay tablas, migraciones, dependencias o credenciales técnicas nuevas. El cambio propio convive con el restablecimiento administrativo y el asistente local de recuperación: el primero requiere conocer la contraseña actual; los otros conservan sus permisos y procedimientos existentes.
+
+### 30.2 Operación mediante ventana
+
+1. Ingresar al sistema y pulsar Cambiar mi contraseña en la barra superior.
+2. Completar Contraseña actual, Nueva contraseña y Confirmar nueva contraseña.
+3. Revisar la advertencia de cierre de todas las sesiones. Mostrar contraseñas es opcional y solo cambia su visibilidad en el formulario.
+4. Pulsar Guardar contraseña y esperar el resultado. Cancelar cierra la ventana sin enviar el cambio.
+5. Si el guardado termina correctamente, ingresar nuevamente con la contraseña nueva desde el login.
+
+La ventana usa Modal y dialog nativo, con el fondo inerte, foco en la contraseña actual y retorno al botón de origen cuando se cancela. La confirmación exitosa cierra la ventana, limpia el formulario y muestra Contraseña actualizada en el login. Mientras se guarda, los controles y el cierre permanecen bloqueados para evitar envíos simultáneos.
+
+Una contraseña actual incorrecta mantiene la sesión y la ventana abiertas, con un mensaje para corregirla. El formulario no ofrece seleccionar otro usuario. El nombre visible y el identificador de destino corresponden a la cuenta que inició la sesión.
+
+### 30.3 Archivos y responsabilidades por capa
+
+| Capa | Archivo | Responsabilidad |
+| --- | --- | --- |
+| Presentación | auth/ChangePasswordForm.tsx | Ventana, campos, validaciones y resultado |
+| Sesión visual | auth/AuthApp.tsx | Botón, cierre local y aviso de éxito en login |
+| Estilos | auth/password.css | Campos legibles, acciones y adaptación móvil |
+| HTTP | auth/auth.controller.ts | Ruta protegida, Swagger y limpieza de cookie |
+| Aplicación | auth/change-password.service.ts | Verificación, hash, transacción y auditoría |
+| Validación | auth/password.validation.ts | Cuerpo estricto y política de contraseña |
+| Datos compartidos | auth/credentials.repository.ts | Bloqueos para login y cambio propio |
+| Autenticación | auth/auth.service.ts | Revalidar credenciales antes de emitir sesión |
+
+Los archivos de presentación pertenecen a apps/frontend/src; los del servidor, a apps/backend/src. AuthModule incorpora ChangePasswordService. La auditoría agrega cambiar_password al catálogo de acciones y muestra Cambio de contraseña propia. No se reutiliza la transacción exclusiva de administradores, porque el usuario de ventas también debe poder cambiar su propia contraseña.
+
+### 30.4 Validaciones y tratamiento de los campos
+
+El cuerpo admite solamente currentPassword, password y confirmation. Se rechazan campos adicionales, incluidos id o userId. La contraseña actual debe ser una cadena no vacía de hasta 256 caracteres; no se le exige la longitud mínima nueva porque una cuenta anterior puede conservar otra política. La nueva debe tener entre 12 y 256 caracteres, coincidir con la confirmación y ser distinta de la actual.
+
+No se recortan espacios ni se cambia la capitalización de una contraseña. La validación del servidor reutiliza passwordInput, compartida con el restablecimiento. Los atributos del navegador ayudan a completar los campos, pero no reemplazan las comprobaciones del backend.
+
+Origen: apps/backend/src/auth/password.validation.ts. Fragmento de validación compartida y rechazo de una contraseña sin cambio.
+
+```typescript
+const password = passwordInput({
+  password: value.password,
+  confirmation: value.confirmation,
+});
+if (password === value.currentPassword)
+  throw new BadRequestException(
+    "La nueva contraseña debe ser distinta de la actual.",
+  );
+```
+
+El frontend usa autocomplete current-password y new-password. Los valores permanecen en el formulario durante la operación y no se guardan en localStorage, sessionStorage o la auditoría. Mostrar contraseñas no modifica la forma de guardarlas en la base.
+
+### 30.5 API sesión CSRF y límite de intentos
+
+La ruta es POST /api/auth/password. Requiere sesión válida, origen autorizado y X-CSRF-Token. El servidor obtiene la cuenta de request.auth y no acepta un destinatario indicado en el formulario. El límite específico es de cinco solicitudes por minuto por IP y ruta, con el contador de Throttler en el proceso. No es un bloqueo permanente de la cuenta ni un contador distribuido entre servidores.
+
+| Estado | Significado y respuesta de la interfaz |
+| --- | --- |
+| 200 | Cambio confirmado, sesiones eliminadas y cookie actual limpiada; volver al login |
+| 400 | Datos inválidos, contraseña actual incorrecta, confirmación distinta o nueva igual a la actual; corregir el formulario |
+| 401 | Sesión ausente, vencida o revocada, o cuenta modificada durante la operación; volver a ingresar |
+| 403 | Origen o token CSRF rechazados |
+| 409 | Conflicto de bloqueo o modificación simultánea; volver a intentar |
+| 429 | Límite de solicitudes alcanzado; esperar un minuto |
+| Error de conexión o servidor | No asumir el resultado; verificar si la sesión terminó y probar el ingreso con la nueva contraseña |
+
+La respuesta usa Cache-Control no-store. La documentación Swagger describe los tres campos como writeOnly y formato password. Esto documenta su propósito, pero no sustituye la sesión, los controles ni HTTPS para el entorno productivo.
+
+### 30.6 Guardado atómico y revocación de sesiones
+
+Primero se consulta la cuenta activa y se verifica la contraseña actual con argon2.verify. Después se calcula un hash Argon2id nuevo. El trabajo costoso se realiza antes de tomar bloqueos en MySQL. No se recupera ni descifra la contraseña anterior almacenada; solo se comprueba el texto ingresado contra el hash.
+
+Dentro de una transacción se bloquea Usuario y después usuario_seguridad. Se verifica que la cuenta siga activa y conserve el hash comprobado. Se bloquea además la sesión actual y se revalidan propietario, token CSRF y vencimientos de cinco horas de inactividad y seis horas absolutas. Si alguna condición cambió, no se guarda una credencial a partir de un contexto antiguo.
+
+Origen: apps/backend/src/auth/change-password.service.ts. Fragmento de las escrituras que preceden a la auditoría y el commit.
+
+```typescript
+await connection.execute(
+  "UPDATE Usuario SET `Contraseña`=? WHERE Id=?",
+  [hash, session.user.id],
+);
+await connection.execute(
+  "DELETE FROM sesiones WHERE usuario_id=?",
+  [session.user.id],
+);
+```
+
+La eliminación incluye la sesión que inició el cambio y las de otros navegadores o equipos de esa misma cuenta. No elimina sesiones de otros usuarios. Después se registra la auditoría y se confirma la transacción. Si una escritura o la auditoría falla antes del commit, se revierten el hash y la eliminación de sesiones. La conexión se libera en ambos casos. La cookie del navegador actual se limpia después del guardado confirmado.
+
+Los demás navegadores detectan la revocación en su próxima consulta autenticada o en la comprobación periódica de sesión. El cambio no promete cancelar solicitudes comerciales que ya estuvieran ejecutándose antes de la revocación.
+
+### 30.7 Login concurrente y respuestas tardías
+
+AuthService.login vuelve a leer las credenciales bajo los mismos bloqueos antes de insertar una sesión. Si el hash o el estado cambiaron después de verificar la contraseña, rechaza ese ingreso. Si el login se confirma primero, el cambio posterior elimina también esa sesión.
+
+Origen: apps/backend/src/auth/auth.service.ts. Revalidación previa a emitir sesión.
+
+```typescript
+const current = await lockCredentials(connection, String(user.id));
+if (!current?.active || current.hash !== user.password_hash)
+  throw new UnauthorizedException("Usuario o contraseña incorrectos.");
+```
+
+El controlador comprueba que la sesión emitida siga disponible. AuthApp conserva el aviso de cambio confirmado frente a respuestas tardías de actividad o consulta de sesión.
+
+Una respuesta perdida no confirma si el cambio se guardó; no hay reintento que recupere ese éxito. Si la sesión finaliza, se debe intentar ingresar con la contraseña nueva. Un fallo previo al commit conserva la anterior.
+
+### 30.8 Auditoría sin secretos
+
+El evento utiliza el módulo usuarios, la acción cambiar_password y el identificador de la propia cuenta como registro. Conserva actor y fecha. Antes y Después quedan en null; no se pasan el cuerpo, la contraseña actual, la nueva, la confirmación, el hash o tokens al escritor de auditoría.
+
+El filtro Cambio de contraseña propia permite distinguirlo de Restablecimiento de contraseña, reservado al procedimiento administrativo existente. Los intentos rechazados no generan este evento de operación confirmada. El límite de intentos y la respuesta de validación no sustituyen un historial persistente de accesos, que continúa fuera de esta entrega.
+
+### 30.9 Pruebas y validación del usuario
+
+El usuario probó la ventana y autorizó su publicación. El commit 59f8950 aprobó GitHub Actions: dependencias, tipos, compilación, 57 pruebas generales, una de backups, una de stock y Chromium. Son 59 pruebas backend. La referencia completa está en CONTROL-DOCUMENTAL.md. La suite no se repitió localmente.
+
+change-password.rules.test.mjs comprueba política, confirmación, espacios, destinatario exclusivo y login con hash sustituido. change-password.integration.test.mjs usa cuentas temporales de los tres roles: sesión/CSRF, límite, errores sin efectos, revocación de sesiones propias, conservación de las ajenas, nuevo login y concurrencia. También provoca un fallo de auditoría para comprobar rollback y ausencia de secretos en los eventos.
+
+change-password.flow.mjs cierra el recorrido Chromium: ventana, cancelación, foco, móvil, validaciones, éxito, segundo contexto revocado y nuevo login. Sus capturas de formulario se toman con los campos vacíos.
+
+### 30.10 Diagnóstico y límites
+
+| Situación | Acción |
+| --- | --- |
+| No aparece el botón | Recargar el frontend y comprobar que haya sesión |
+| La contraseña actual no es correcta | Corregirla; no confundir el usuario de la aplicación con MySQL |
+| Las nuevas no coinciden o son demasiado cortas | Corregir ambos campos antes de guardar |
+| Demasiados intentos | Esperar un minuto y volver a intentar |
+| Cuenta o contraseña cambiaron durante el guardado | Volver a ingresar con las credenciales vigentes |
+| Error de conexión después de guardar | El cambio puede haberse aplicado; comprobar ingreso con la nueva si la sesión termina |
+| No se recuerda la contraseña actual | Solicitar el restablecimiento administrativo o utilizar el procedimiento local autorizado |
+
+No incorpora recuperación por correo, segundo factor, historial, caducidad periódica o comprobación de filtraciones. No cambia credenciales de MySQL. HTTPS, secretos, proxy y evaluación de seguridad productiva siguen pendientes.

@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-26",
+  "fecha": "2026-12-30",
   "proyecto": "C:\\Users\\matia\\OneDrive\\Desktop\\Proyecto Juan\\del-sol",
   "archivos_ausentes": [],
   "fuentes": [
@@ -170,13 +170,13 @@
     },
     {
       "archivo": "apps/backend/src/audit/audit.writer.ts",
-      "bytes": 5956,
-      "sha256": "8ec9114cc05b149cea961f443cea29edd9950d0ed77a3ba08f2e9caf0d455e7c"
+      "bytes": 5978,
+      "sha256": "ad55bd1008ae8138241f8378e87ec1d70665feebff886f5a9100de0b5aba1c25"
     },
     {
       "archivo": "apps/backend/src/auth/auth.controller.ts",
-      "bytes": 3497,
-      "sha256": "d940dc0032625f4dd3326d8daf236d4ff7f389b71b409b08cee7dd6a198f7bfd"
+      "bytes": 5752,
+      "sha256": "d2a95d855842a986cb8c1cdd46e3c19806ed445cd152cf2b4eb44e41912b85f4"
     },
     {
       "archivo": "apps/backend/src/auth/auth.guard.ts",
@@ -185,13 +185,28 @@
     },
     {
       "archivo": "apps/backend/src/auth/auth.module.ts",
-      "bytes": 702,
-      "sha256": "693c08d68aba48046ddaca206b883502ade4b48b1a968bf9c5e138353c33658a"
+      "bytes": 829,
+      "sha256": "eb77cb4efcbab0f35674eb6b3906c60f62c1faf56c9837356395a86acda0b222"
     },
     {
       "archivo": "apps/backend/src/auth/auth.service.ts",
-      "bytes": 4220,
-      "sha256": "000ee826378c0125a7bd00a760a839f889bb08855831d550755b6258aac63653"
+      "bytes": 4924,
+      "sha256": "0a0b4ade64155d340db261a861a537e2126e3055d016b5d07ff85b58a9508744"
+    },
+    {
+      "archivo": "apps/backend/src/auth/change-password.service.ts",
+      "bytes": 3620,
+      "sha256": "86df7a53c2bc5297a22b6c5048cbd4ef3eb9bfd3dcd0d7e5e78df9610138cc38"
+    },
+    {
+      "archivo": "apps/backend/src/auth/credentials.repository.ts",
+      "bytes": 897,
+      "sha256": "563d74ccdf3b99afac43cb9ad9a987c3bd0ec0482f9bfcee17123f659e525524"
+    },
+    {
+      "archivo": "apps/backend/src/auth/password.validation.ts",
+      "bytes": 932,
+      "sha256": "af205945028dfc307508c5467743e3fb9555895eb8d6a51cf1b52dd7d4b3fad7"
     },
     {
       "archivo": "apps/backend/src/auth/roles.ts",
@@ -614,6 +629,16 @@
       "sha256": "22f71481b89bdc79a808093eb03e26d3482e223e1ccb638b6c70a1ed570a14b6"
     },
     {
+      "archivo": "apps/backend/test/change-password.integration.test.mjs",
+      "bytes": 8370,
+      "sha256": "a6bc985506bb132f44bb865cc429313706655fe30aca3256f2b6844da634269c"
+    },
+    {
+      "archivo": "apps/backend/test/change-password.rules.test.mjs",
+      "bytes": 2544,
+      "sha256": "d7637935fcd3fa6b23453d163cd975c1a459020f2c31e3c84849cfbe82e4ee76"
+    },
+    {
       "archivo": "apps/backend/test/clients.overdue.test.mjs",
       "bytes": 4655,
       "sha256": "c5803b2143d56a14c7bbafd63b1cf150c72bc559921576683b7128b2e496e505"
@@ -790,13 +815,23 @@
     },
     {
       "archivo": "apps/frontend/src/audit/AuditPage.tsx",
-      "bytes": 17979,
-      "sha256": "507259d68e4fcfd314ddc77ec033352a54a3c27eda69a22fbd6cd19c3bad4f9b"
+      "bytes": 18031,
+      "sha256": "6cab7fa5e9367fe29f8058e7aeecc2b827d351428ae92df999cb7a7e4ba956dc"
     },
     {
       "archivo": "apps/frontend/src/auth/AuthApp.tsx",
-      "bytes": 8667,
-      "sha256": "5b166573055bf796ade96ba083d53cf94b2259bb5c54f78d7889c54bcc3be07f"
+      "bytes": 10125,
+      "sha256": "1a5b3d085f7c06500fbfa8f4ebed6ead209be21e949b24b6672fb61c070a44b0"
+    },
+    {
+      "archivo": "apps/frontend/src/auth/ChangePasswordForm.tsx",
+      "bytes": 6121,
+      "sha256": "9f69a554e4bdeb01413025a7a906b0e698978fac11a20dfc775dea1fe0724489"
+    },
+    {
+      "archivo": "apps/frontend/src/auth/password.css",
+      "bytes": 1568,
+      "sha256": "5afc7677287b367b8d8db03346184f80b7d247e3bca424588851739777d3b335"
     },
     {
       "archivo": "apps/frontend/src/backups/api.ts",
@@ -1079,9 +1114,14 @@
       "sha256": "14209d77892a2e5df929b55ab8e1cef76ec0b47ecbc94ba133697773ddbedc0f"
     },
     {
+      "archivo": "apps/frontend/test/change-password.flow.mjs",
+      "bytes": 4483,
+      "sha256": "80c8f48f0fbfe94bc3214628ff2f31d7b8e322a6c055db526630e3f50d6a3b39"
+    },
+    {
       "archivo": "apps/frontend/test/commerce.e2e.mjs",
-      "bytes": 27199,
-      "sha256": "be47f254e6198027c5349202538093bf14a5eaff3c12235da73bd38862a0a539"
+      "bytes": 27338,
+      "sha256": "62024fa4857fa4b9dc29d7de82fe5f494dfae0f2faa5734978c64af24e38f111"
     },
     {
       "archivo": "apps/frontend/test/purchases.flow.mjs",
@@ -1205,8 +1245,8 @@
     },
     {
       "archivo": "docs/CI.md",
-      "bytes": 8851,
-      "sha256": "d5aae3bc29fde52c56383e0805705c3ec8fab075ff999dc3d8e58653fe38cf4b"
+      "bytes": 9822,
+      "sha256": "cb05767214736a0f359bdf921b2e769507e5ddb5f2388ba0cb9d5842d0a1b86f"
     },
     {
       "archivo": "docs/CONTROL-STOCK.md",
@@ -1215,8 +1255,8 @@
     },
     {
       "archivo": "docs/ESTADO.md",
-      "bytes": 3467,
-      "sha256": "5d125af01eca135383e369a785ddb2974bdad3d4a71618845f990f5908a513c8"
+      "bytes": 3973,
+      "sha256": "07461caadd9a3ded49fc1af24f815a1e1398dd86bfbe5347749667ff9ab499ce"
     },
     {
       "archivo": "docs/LOGIN.md",

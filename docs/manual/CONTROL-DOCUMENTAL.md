@@ -1,35 +1,33 @@
 # Control documental
 
-Edición 1.11 - 26 de diciembre de 2026.
+Edición 1.12 - 30 de diciembre de 2026.
 
 ## Alcance autorizado
 
-El usuario probó el asistente y sus listas desplegables, confirmó su funcionamiento y autorizó commit, push, verificación en GitHub Actions y actualización posterior del manual. Primero se publicó el código y se confirmó el resultado verde; después se integró este contenido. El PDF tiene 93 páginas, 29 capítulos y 207 apartados.
+El usuario probó el cambio de contraseña, confirmó su funcionamiento y autorizó commit, push, comprobación de GitHub Actions y actualización posterior del manual. El código se publicó y aprobó antes de integrar esta edición. El PDF tiene 98 páginas, 30 capítulos y 217 apartados.
 
 ## Evidencia de código
 
-Referencia: e010091aa7f1fbab80f4aef15efb4280c78c59f9. GitHub Actions terminó en success en https://github.com/MatiasYacob/del-sol/actions/runs/52045058825. Aprobaron dependencias, tipos, compilación, bases MySQL aisladas, 54 pruebas generales, una dedicada a backups/restauración, una de stock opcional y recorrido Chromium. Son 56 pruebas backend sin fallos. Esta evidencia corresponde al código anterior al commit documental.
+Referencia: 59f895070918cc9d52249db01476c43ba7ffd79d. GitHub Actions terminó en success en https://github.com/MatiasYacob/del-sol/actions/runs/52776549122. Aprobaron dependencias, tipos, compilación, pruebas con MySQL temporal, 57 pruebas generales, una dedicada a backups/restauración, una de stock opcional y recorrido Chromium. Son 59 pruebas backend. La evidencia precede al commit documental y no se atribuye a un commit distinto.
 
-El asistente agrega seis pruebas con dobles de repositorio y conexión para CUIT exacto, validaciones, estados, sugerencias, selección, sesión, versión, reintentos, paginación, stock y gestión de la lectura READ ONLY. No se agregó una integración dedicada contra MySQL real ni una prueba específica de navegador del asistente. La validación funcional de sus ventanas y desplegables procede del usuario. Las suites de los módulos anteriores mantienen su cobertura. No se repitieron las pruebas completas localmente.
+El cambio propio agrega dos pruebas de reglas y una de integración. Comprueban política, confirmación, conservación de espacios, destino exclusivo de sesión, login con hash sustituido, sesión/CSRF, límite de solicitudes, revocación, conservación de sesiones ajenas, nueva contraseña, concurrencia y rollback ante fallo de auditoría. La integración usa cuentas temporales de los tres roles; no toca las cuentas del usuario. Chromium agrega ventana, cancelación, foco, móvil, validaciones, éxito, segundo contexto revocado y nuevo login. Sus capturas de formulario se toman con los campos vacíos.
+
+Las suites completas se ejecutaron en GitHub, sin repetirlas localmente. La revisión local de documentos utiliza sus propias comprobaciones de HTML, índice y PDF, y no modifica la base. La cobertura específica pendiente del asistente se conserva explícita en 29.12.
 
 ## Contenido integrado
 
-El capítulo 29 documenta los diagramas académicos de 2026, el ajuste aprobado de CUIL a CUIT, búsqueda por nombre, arquitectura por capas, ventanas, estados, filtros y listas limitadas. Explica precios decimales, stock por local, colores, datos de cliente, saldo vencido, próximo vencimiento y FIFO compartido. Incluye rutas, permisos, transacciones de lectura, memoria temporal, versiones, reintentos, restauración, diagnóstico, límites y fragmentos de código explicados.
-
-Se actualizaron portada, estado, API, tecnología, pendientes, calidad y cobertura de ventanas. README, docs/ESTADO.md y docs/CI.md acompañan la edición. Se conserva la evidencia histórica de los capítulos anteriores sin presentarla como una ejecución nueva.
+Se agrega el capítulo 30 con operación, correspondencia original, archivos por capa, política de contraseña, API, sesión/CSRF, límite, transacción, revocación, login concurrente, respuestas perdidas, auditoría, pruebas y diagnóstico. Incluye fragmentos reales explicados. Se actualizan portada, seguridad, API, auditoría, calidad y tabla de ventanas, además de README, docs/ESTADO.md y docs/CI.md.
 
 ## Protección de información
 
-No se agregaron tablas, migraciones, dependencias o cuentas técnicas. Las conversaciones se vinculan a la sesión y residen temporalmente en memoria. Las respuestas omiten precio de compra y JSON completo de auditoría. Los términos de consulta no se envían a un servicio externo de IA. El inventario se limita a archivos de código y documentación; no lee .env, claves privadas, paquetes de backup o datos operativos.
+Se mantienen las 44 tablas. No se agregaron migraciones, dependencias, cuentas o claves. El cambio toma el destinatario de la sesión, verifica la contraseña actual y guarda solo un hash Argon2id nuevo. La auditoría registra actor, fecha, acción y registro propio, sin formularios, hashes o tokens. El inventario excluye .env, claves, copias y datos operativos. Los ejemplos no contienen credenciales del usuario.
 
 ## Verificación documental
 
-La fuente Markdown, el HTML y el PDF corresponden a la misma edición. Se recalculó el índice con la huella SHA-256 de la fuente y se verificaron los 29 títulos de capítulo contra las páginas finales. Se revisaron enlaces del índice, búsqueda, ancho móvil, portada, páginas renderizadas y fragmentos del capítulo 29. Se corrigió un salto final que dejaba una línea aislada; la edición final tiene 93 páginas.
-
-Estas comprobaciones del documento no ejecutan pruebas de la aplicación ni modifican la base. La copia vigente del escritorio se sincroniza con docs/manual y la edición anterior se conserva en historial. La publicación documental desencadena su propia ejecución de GitHub Actions.
+Fuente Markdown, HTML y PDF corresponden a la edición 1.12. Se recalcula el índice y se comprueban los 30 títulos contra la paginación final y la huella SHA-256. Se revisan portada, enlaces, búsqueda, ancho móvil y páginas renderizadas, especialmente el capítulo 30 y sus fragmentos. La copia del escritorio se sincroniza conservando la anterior en historial. El push documental tiene su propia ejecución de CI, que se revisa antes de finalizar el trabajo.
 
 ## Límites y mantenimiento
 
-El asistente es guiado y de solo lectura. No ofrece chat libre, voz, mensajería, historial permanente, operación comercial o exportación propia. Su contexto no se comparte entre procesos. Quedan por ampliar integración y accesibilidad específicas, volumen real y despliegue productivo. Ver 29.12 y 29.13; los límites de backups permanecen en 28.15.
+No hay recuperación por correo, segundo factor, historial de contraseñas, expiración periódica, comprobación de filtraciones o reintento que devuelva un éxito cuya respuesta se perdió. El límite de solicitudes reside en el proceso y no es un bloqueo de cuenta distribuido. Las demás sesiones detectan su revocación al consultar de nuevo; una operación comercial ya en curso puede terminar. La evaluación de seguridad y operación productiva sigue pendiente. Ver 30.10.
 
-Editar fuente/Manual-del-sistema.md y regenerar HTML, PDF e índice como un conjunto. Mantener cada resultado de CI asociado al commit realmente probado. Conservar los ejemplos y artefactos libres de secretos.
+Editar la fuente y regenerar HTML, PDF e índice como un conjunto. Conservar la evidencia histórica de capítulos anteriores y asociar cada resultado remoto al commit realmente probado.
