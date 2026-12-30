@@ -53,6 +53,7 @@ const ACTIONS: Record<string, string> = {
   activar: "Activación",
   desactivar: "Desactivación",
   restablecer_password: "Restablecimiento de contraseña",
+  cambiar_password: "Cambio de contraseña propia",
   ingreso: "Ingreso de stock",
   egreso: "Egreso de stock",
 };

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { HomePage } from "../pages/HomePage";
+import { ChangePasswordForm } from "./ChangePasswordForm";
 
 interface Session {
   user: {
@@ -35,14 +36,22 @@ export function AuthApp() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [passwordOpen, setPasswordOpen] = useState(false);
+  const [notice, setNotice] = useState("");
+  const passwordChanged = useRef(false);
   const lastActivity = useRef(0);
   const lastSent = useRef(0);
   const invalidateSession = useCallback(() => {
+    if (passwordChanged.current) return;
+    setPasswordOpen(false);
     setSession(null);
     setError(sessionEndMessage("La sesión finalizó. Volvé a ingresar."));
   }, []);
 
   const accept = useCallback((value: Session) => {
+    passwordChanged.current = false;
+    setPasswordOpen(false);
+    setNotice("");
     lastActivity.current = value.lastActivityAt;
     lastSent.current = value.lastActivityAt;
     setSession(value);
@@ -76,6 +85,8 @@ export function AuthApp() {
       Date.now() >=
       Math.min(session.createdAt + ABSOLUTE_MS, lastActivity.current + IDLE_MS);
     const expire = () => {
+      if (passwordChanged.current) return;
+      setPasswordOpen(false);
       setSession(null);
       setError(sessionEndMessage("Tu sesión venció. Volvé a iniciar sesión."));
     };
@@ -86,12 +97,14 @@ export function AuthApp() {
         signal: controller.signal,
       })
         .then(async (response) => {
+          if (controller.signal.aborted || passwordChanged.current) return;
           if (response.status === 401) {
             expire();
             return;
           }
           if (response.ok) {
             const current: Session = await response.json();
+            if (controller.signal.aborted || passwordChanged.current) return;
             lastActivity.current = current.lastActivityAt;
             if (JSON.stringify(current.user) !== JSON.stringify(session.user))
               setSession(current);
@@ -206,6 +219,9 @@ export function AuthApp() {
           <span>
             Sesión de <strong>{session.user.name}</strong>
           </span>
+          <button onClick={() => setPasswordOpen(true)} disabled={busy}>
+            <strong>Cambiar mi contraseña</strong>
+          </button>
           <button onClick={logout} disabled={busy}>
             Cerrar sesión
           </button>
@@ -217,6 +233,23 @@ export function AuthApp() {
           currentUserId={session.user.id}
           onUnauthorized={invalidateSession}
         />
+        {passwordOpen && (
+          <ChangePasswordForm
+            csrfToken={session.csrfToken}
+            username={session.user.username}
+            onClose={() => setPasswordOpen(false)}
+            onUnauthorized={invalidateSession}
+            onChanged={() => {
+              passwordChanged.current = true;
+              setPasswordOpen(false);
+              setError("");
+              setNotice(
+                "Contraseña actualizada. Se cerraron todas tus sesiones. Ingresá con la nueva contraseña.",
+              );
+              setSession(null);
+            }}
+          />
+        )}
       </>
     );
 
@@ -233,6 +266,11 @@ export function AuthApp() {
         <p className="eyebrow">SISTEMA DE GESTIÓN</p>
         <h1 id="login-title">Iniciar sesión</h1>
         <p className="intro">Ingresá con tu usuario para continuar.</p>
+        {notice && (
+          <p className="login-notice" role="status">
+            {notice}
+          </p>
+        )}
         <form onSubmit={login} className="login-form">
           <label htmlFor="username">Usuario</label>
           <input

@@ -10,6 +10,7 @@ import type { RowDataPacket } from "mysql2/promise";
 import { DatabaseService } from "../database/database.service.js";
 import { ABSOLUTE_MS, IDLE_MS, sessionExpired } from "./session-policy.js";
 import { ROLE_CODES } from "./roles.js";
+import { lockCredentials } from "./credentials.repository.js";
 
 export interface AuthSession {
   tokenHash: string;
@@ -56,15 +57,35 @@ export class AuthService implements OnModuleInit {
 
     const token = randomBytes(32).toString("hex");
     const now = Date.now();
-    // Purgar sesiones vencidas al autenticar; no conserva un historial de tokens.
-    await this.db.pool.execute(
-      "DELETE FROM sesiones WHERE creada_en_ms <= ? OR actividad_en_ms <= ?",
-      [now - ABSOLUTE_MS, now - IDLE_MS],
-    );
-    await this.db.pool.execute(
-      "INSERT INTO sesiones (token_hash, usuario_id, csrf_token, creada_en_ms, actividad_en_ms) VALUES (?, ?, ?, ?, ?)",
-      [this.digest(token), user.id, randomBytes(32).toString("hex"), now, now],
-    );
+    const connection = await this.db.pool.getConnection();
+    try {
+      await connection.beginTransaction();
+      const current = await lockCredentials(connection, String(user.id));
+      if (!current?.active || current.hash !== user.password_hash)
+        throw new UnauthorizedException("Usuario o contraseña incorrectos.");
+      // Un cambio concurrente no puede dejar una sesión emitida con el hash anterior.
+      // Purgar sesiones vencidas sin conservar un historial de tokens.
+      await connection.execute(
+        "DELETE FROM sesiones WHERE creada_en_ms <= ? OR actividad_en_ms <= ?",
+        [now - ABSOLUTE_MS, now - IDLE_MS],
+      );
+      await connection.execute(
+        "INSERT INTO sesiones (token_hash, usuario_id, csrf_token, creada_en_ms, actividad_en_ms) VALUES (?, ?, ?, ?, ?)",
+        [
+          this.digest(token),
+          user.id,
+          randomBytes(32).toString("hex"),
+          now,
+          now,
+        ],
+      );
+      await connection.commit();
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally {
+      connection.release();
+    }
     return token;
   }
 

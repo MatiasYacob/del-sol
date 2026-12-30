@@ -12,6 +12,7 @@ export const AUDIT_ACTIONS = [
   "activar",
   "desactivar",
   "restablecer_password",
+  "cambiar_password",
   "ingreso",
   "egreso",
   "saldo_inicial",
