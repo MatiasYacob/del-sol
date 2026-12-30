@@ -1,33 +1,35 @@
 # Control documental
 
-Edición 1.12 - 30 de diciembre de 2026.
+Edición 1.13 - 30 de diciembre de 2026.
 
 ## Alcance autorizado
 
-El usuario probó el cambio de contraseña, confirmó su funcionamiento y autorizó commit, push, comprobación de GitHub Actions y actualización posterior del manual. El código se publicó y aprobó antes de integrar esta edición. El PDF tiene 98 páginas, 30 capítulos y 217 apartados.
+El usuario probó la impresión de arqueo y cierre de caja, confirmó su funcionamiento y autorizó commit, push, verificación en GitHub Actions y actualización posterior del manual. El código aprobó antes de integrar esta edición. El PDF tiene 103 páginas, 31 capítulos y 225 apartados.
 
 ## Evidencia de código
 
-Referencia: 59f895070918cc9d52249db01476c43ba7ffd79d. GitHub Actions terminó en success en https://github.com/MatiasYacob/del-sol/actions/runs/52776549122. Aprobaron dependencias, tipos, compilación, pruebas con MySQL temporal, 57 pruebas generales, una dedicada a backups/restauración, una de stock opcional y recorrido Chromium. Son 59 pruebas backend. La evidencia precede al commit documental y no se atribuye a un commit distinto.
+Referencia: ced47a6a948eaeddb55021e09beda45083bdcadb. GitHub Actions terminó en success en https://github.com/MatiasYacob/del-sol/actions/runs/52786512659. Aprobaron dependencias, tipos, compilación, 60 pruebas generales, una de backups/restauración, una de stock opcional y Chromium. Son 62 pruebas backend sin fallos. La evidencia precede al commit documental.
 
-El cambio propio agrega dos pruebas de reglas y una de integración. Comprueban política, confirmación, conservación de espacios, destino exclusivo de sesión, login con hash sustituido, sesión/CSRF, límite de solicitudes, revocación, conservación de sesiones ajenas, nueva contraseña, concurrencia y rollback ante fallo de auditoría. La integración usa cuentas temporales de los tres roles; no toca las cuentas del usuario. Chromium agrega ventana, cancelación, foco, móvil, validaciones, éxito, segundo contexto revocado y nuevo login. Sus capturas de formulario se toman con los campos vacíos.
+La impresión de caja agrega dos pruebas de reglas y una de integración: precisión de agregados, caja vacía, permisos, cierre conservado, trece movimientos y lectura sin escrituras. La integración usa MySQL temporal y comprueba acceso propio y administrativo, sesión, respuesta sin caché, cierre y reimpresión sin efectos. Chromium comprueba diez filas paginadas y trece impresas, ventana y móvil, arqueo, cierre, botón posterior, ocultación del fondo y PDF multipágina. Los registros pertenecen solo a la prueba y se eliminan al finalizar.
 
-Las suites completas se ejecutaron en GitHub, sin repetirlas localmente. La revisión local de documentos utiliza sus propias comprobaciones de HTML, índice y PDF, y no modifica la base. La cobertura específica pendiente del asistente se conserva explícita en 29.12.
+La suite completa se ejecutó en GitHub, sin repetirla localmente. La revisión del manual usa comprobaciones propias de HTML, índice y PDF y no modifica la base. La cobertura específica pendiente del asistente permanece en 29.12.
+
+Referencia histórica del capítulo 30: el cambio de contraseña del commit 59f895070918cc9d52249db01476c43ba7ffd79d aprobó https://github.com/MatiasYacob/del-sol/actions/runs/52776549122 con 59 pruebas backend y Chromium. Esa ejecución no se presenta como una prueba nueva del código de impresión.
 
 ## Contenido integrado
 
-Se agrega el capítulo 30 con operación, correspondencia original, archivos por capa, política de contraseña, API, sesión/CSRF, límite, transacción, revocación, login concurrente, respuestas perdidas, auditoría, pruebas y diagnóstico. Incluye fragmentos reales explicados. Se actualizan portada, seguridad, API, auditoría, calidad y tabla de ventanas, además de README, docs/ESTADO.md y docs/CI.md.
+El capítulo 31 documenta operación de ventanas, correspondencia con el caso de uso original, importes y medios, archivos por capa, API, permisos, snapshot READ ONLY, resumen de cierre, precisión, movimientos completos, impresión multipágina y límites. Incluye fragmentos de código explicados. Se actualizaron portada, API, Caja, calidad, tabla de ventanas, README, docs/ESTADO.md y docs/CI.md.
 
-## Protección de información
-
-Se mantienen las 44 tablas. No se agregaron migraciones, dependencias, cuentas o claves. El cambio toma el destinatario de la sesión, verifica la contraseña actual y guarda solo un hash Argon2id nuevo. La auditoría registra actor, fecha, acción y registro propio, sin formularios, hashes o tokens. El inventario excluye .env, claves, copias y datos operativos. Los ejemplos no contienen credenciales del usuario.
+Se mantienen las 44 tablas y no se agregan credenciales o dependencias. El documento utiliza datos autorizados y omite identificadores técnicos de reintento. El nombre del operador se consulta desde su ficha actual; los totales del cierre se conservan en Resumen_Cierre. No se promete una copia histórica del nombre de usuario.
 
 ## Verificación documental
 
-Fuente Markdown, HTML y PDF corresponden a la edición 1.12. Se recalcula el índice y se comprueban los 30 títulos contra la paginación final y la huella SHA-256. Se revisan portada, enlaces, búsqueda, ancho móvil y páginas renderizadas, especialmente el capítulo 30 y sus fragmentos. La copia del escritorio se sincroniza conservando la anterior en historial. El push documental tiene su propia ejecución de CI, que se revisa antes de finalizar el trabajo.
+Markdown, HTML y PDF corresponden a la edición 1.13. Se recalculó el índice y se verificaron los 31 títulos contra la paginación final y el SHA-256 de la fuente. Se revisaron portada, enlaces, búsqueda, ancho móvil y páginas renderizadas, especialmente el capítulo 31. Se ajustó únicamente el espaciado del índice impreso para que sus 31 entradas y explicación quepan en una página legible.
+
+El inventario excluye .env, credenciales, claves privadas, copias y datos operativos. La copia vigente del escritorio se sincroniza conservando la edición anterior en historial. El push documental tiene su propia ejecución de CI, revisada antes de finalizar el trabajo.
 
 ## Límites y mantenimiento
 
-No hay recuperación por correo, segundo factor, historial de contraseñas, expiración periódica, comprobación de filtraciones o reintento que devuelva un éxito cuya respuesta se perdió. El límite de solicitudes reside en el proceso y no es un bloqueo de cuenta distribuido. Las demás sesiones detectan su revocación al consultar de nuevo; una operación comercial ya en curso puede terminar. La evaluación de seguridad y operación productiva sigue pendiente. Ver 30.10.
+El documento es interno, no fiscal. No registra quién imprimió, no archiva cada PDF ni incorpora conteo por denominaciones, firmas digitales o envíos automáticos. Una reimpresión puede tener otra fecha de consulta. El libro se consulta desde la base y no reconstruye cambios realizados por fuera de la API. La validación con impresoras y papel reales permanece pendiente. Ver 31.8.
 
-Editar la fuente y regenerar HTML, PDF e índice como un conjunto. Conservar la evidencia histórica de capítulos anteriores y asociar cada resultado remoto al commit realmente probado.
+Editar la fuente y regenerar HTML, PDF e índice como un conjunto. Conservar la evidencia de cada entrega asociada al commit probado y mantener los ejemplos libres de secretos.

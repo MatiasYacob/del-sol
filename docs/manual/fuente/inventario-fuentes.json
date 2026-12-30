@@ -484,6 +484,11 @@
       "sha256": "92ac142d4aaa6934b8a595a2b7a223c0769a09fe3f4aa24b3b2f5ed72e73ec90"
     },
     {
+      "archivo": "apps/backend/src/sales/cash-documents.service.ts",
+      "bytes": 5397,
+      "sha256": "8d1fa209b397b4d904373e71a9baf4de2799b7b967c058d83ad8151ef2777c84"
+    },
+    {
       "archivo": "apps/backend/src/sales/cash.core.ts",
       "bytes": 3751,
       "sha256": "79f94226baebe32e1f478219f03ff701811f0f4c663af2fa475469a1a302113d"
@@ -495,8 +500,8 @@
     },
     {
       "archivo": "apps/backend/src/sales/commerce.controller.ts",
-      "bytes": 4705,
-      "sha256": "46e5a2411ec48d10bc76d7f9b1f8c02c32a7567747bba57f139c389aef57ad86"
+      "bytes": 5167,
+      "sha256": "b216e0f503c2048b3d0b67259cc9db547acddc646806011fbc1b80159ca9e569"
     },
     {
       "archivo": "apps/backend/src/sales/commerce.service.ts",
@@ -520,8 +525,8 @@
     },
     {
       "archivo": "apps/backend/src/sales/sales.module.ts",
-      "bytes": 756,
-      "sha256": "d226d217833d1d5395517c8cf914b9d16a1e5acbb9f3dbf0e6d633d438900836"
+      "bytes": 867,
+      "sha256": "df8a318952f39ab7d163984eeb39295ff17e11e00918eaa9b9949571f4928fe8"
     },
     {
       "archivo": "apps/backend/src/sales/sales.service.ts",
@@ -627,6 +632,16 @@
       "archivo": "apps/backend/test/backups.rules.test.mjs",
       "bytes": 4956,
       "sha256": "22f71481b89bdc79a808093eb03e26d3482e223e1ccb638b6c70a1ed570a14b6"
+    },
+    {
+      "archivo": "apps/backend/test/cash-documents.integration.test.mjs",
+      "bytes": 8395,
+      "sha256": "f2172fb89cf2cf33efaa65b836fcf1b91128042a115fdb013585f7709782ddb3"
+    },
+    {
+      "archivo": "apps/backend/test/cash-documents.test.mjs",
+      "bytes": 4432,
+      "sha256": "77e9dee4e2aa3ac322c020c69941cab7ff38e7597dd73511a21698a91fd4250c"
     },
     {
       "archivo": "apps/backend/test/change-password.integration.test.mjs",
@@ -1009,9 +1024,19 @@
       "sha256": "8c4aeb560eee272a031aad7c0dc0f78cc418773039668cf745a62c1f391489c9"
     },
     {
+      "archivo": "apps/frontend/src/sales/cash-document.css",
+      "bytes": 2169,
+      "sha256": "c8b7f853b326286d0c8c54f13315dacffb8ec315139d2d7554dedc05a46a7598"
+    },
+    {
+      "archivo": "apps/frontend/src/sales/CashDocument.tsx",
+      "bytes": 10242,
+      "sha256": "9559cf3d9faa9f0d5ec622e9eb5c7f0aa8461e937c6719aa00e76c796417466b"
+    },
+    {
       "archivo": "apps/frontend/src/sales/CashPage.tsx",
-      "bytes": 17797,
-      "sha256": "3177ffce6d28fa92374f05e51548ee6b4c2aa559731655e18346edbff378e277"
+      "bytes": 18256,
+      "sha256": "44ca27846be73bcea702193aa0996c85dc6bec1dae49d5afbf88723b5908bfbf"
     },
     {
       "archivo": "apps/frontend/src/sales/commerce-ui.tsx",
@@ -1114,14 +1139,19 @@
       "sha256": "14209d77892a2e5df929b55ab8e1cef76ec0b47ecbc94ba133697773ddbedc0f"
     },
     {
+      "archivo": "apps/frontend/test/cash-documents.flow.mjs",
+      "bytes": 7666,
+      "sha256": "b6dffbd1c46bb2deeb0680294b18d30922b0357b4977bb729f0f58a565e21afe"
+    },
+    {
       "archivo": "apps/frontend/test/change-password.flow.mjs",
       "bytes": 4483,
       "sha256": "80c8f48f0fbfe94bc3214628ff2f31d7b8e322a6c055db526630e3f50d6a3b39"
     },
     {
       "archivo": "apps/frontend/test/commerce.e2e.mjs",
-      "bytes": 27338,
-      "sha256": "62024fa4857fa4b9dc29d7de82fe5f494dfae0f2faa5734978c64af24e38f111"
+      "bytes": 27456,
+      "sha256": "40f69e672190c7277e1afb493217e9189b719ef3776cd7d34f3d4ca5bec6a6de"
     },
     {
       "archivo": "apps/frontend/test/purchases.flow.mjs",
@@ -1245,8 +1275,8 @@
     },
     {
       "archivo": "docs/CI.md",
-      "bytes": 9822,
-      "sha256": "cb05767214736a0f359bdf921b2e769507e5ddb5f2388ba0cb9d5842d0a1b86f"
+      "bytes": 10668,
+      "sha256": "ddd9e5da95c6eea9afc24393f855515a004020099a2b6c239c243dea7abf0e53"
     },
     {
       "archivo": "docs/CONTROL-STOCK.md",
@@ -1255,8 +1285,8 @@
     },
     {
       "archivo": "docs/ESTADO.md",
-      "bytes": 3973,
-      "sha256": "07461caadd9a3ded49fc1af24f815a1e1398dd86bfbe5347749667ff9ab499ce"
+      "bytes": 4460,
+      "sha256": "029515db854a030ab245a8b31197318ca732f01962ed69514bac2051cce75cce"
     },
     {
       "archivo": "docs/LOGIN.md",

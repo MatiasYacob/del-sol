@@ -6,7 +6,7 @@ Sistema de gestión para los tres locales de Distribuidora Del Sol, basado en el
 
 ## Estado
 
-Frontend React y API NestJS con login, sesiones MySQL, gestión de usuarios y empleados, auditoría y Productos y stock (catálogo, marcas, mínimos y movimientos por local). También incluye clientes, zonas, cuentas corrientes FIFO, correcciones, ventas minoristas y mayoristas, remitos digitales, devoluciones y caja con cierres. Proveedores y obligaciones incorporan facturas, pagos FIFO, notas de crédito y saldo a favor. Compras y recepción, presupuestos y reportes con Excel, gráficos y PDF están implementados. Backups y restauración con ventanas, programación y verificación en otra base están implementados. El asistente de consultas está implementado con ventanas y listas por código, nombre o CUIT. El cambio de contraseña propia desde una ventana verifica la actual, audita y revoca todas las sesiones de esa cuenta. El despliegue productivo sigue pendiente.
+Frontend React y API NestJS con login, sesiones MySQL, gestión de usuarios y empleados, auditoría y Productos y stock (catálogo, marcas, mínimos y movimientos por local). También incluye clientes, zonas, cuentas corrientes FIFO, correcciones, ventas minoristas y mayoristas, remitos digitales, devoluciones y caja con cierres. Proveedores y obligaciones incorporan facturas, pagos FIFO, notas de crédito y saldo a favor. Compras y recepción, presupuestos y reportes con Excel, gráficos y PDF están implementados. Backups y restauración con ventanas, programación y verificación en otra base están implementados. El asistente de consultas está implementado con ventanas y listas por código, nombre o CUIT. El cambio de contraseña propia desde una ventana verifica la actual, audita y revoca todas las sesiones de esa cuenta. Caja permite imprimir arqueos provisorios y cierres conservados con todos los movimientos, desde una ventana y con PDF del navegador. El despliegue productivo sigue pendiente.
 
 MySQL es obligatorio. NestJS y React con TypeScript están instalados; el acceso a datos utiliza mysql2 y SQL parametrizado, sin ORM. Las versiones exactas están fijadas en los package.json y package-lock.json.
 
@@ -57,7 +57,7 @@ Copiar `apps/backend/.env.example` a `apps/backend/.env` y completar las credenc
 - [Productos y stock](docs/PRODUCTOS-STOCK.md)
 - [Control de stock opcional](docs/CONTROL-STOCK.md)
 - [Proveedores y obligaciones, para prueba funcional](docs/PROVEEDORES.md)
-- [Manual técnico integrado, edición 1.12](docs/manual/manual.html)
+- [Manual técnico integrado, edición 1.13](docs/manual/manual.html)
 - [Reporte de avances del 19/12/2026](docs/reportes/2026-12-19-avances.md)
 
 ## Trabajo con Git

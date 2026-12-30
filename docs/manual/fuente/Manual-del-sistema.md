@@ -2,13 +2,13 @@
 
 Arquitectura por capas, tecnologías y procedimientos de mantenimiento
 
-Edición 1.12 · Cambio de contraseña propia · 30 de diciembre de 2026
+Edición 1.13 · Impresión de arqueo y cierre de caja · 30 de diciembre de 2026
 
 Este manual permite comprender, mantener y continuar el sistema de gestión de Distribuidora Del Sol. Explica arquitectura por capas, tecnologías, decisiones, modelo académico de 2026 y procedimientos mediante fragmentos de código comentados. Distingue funciones existentes y tareas futuras; no certifica una aplicación comercial terminada.
 
-La edición 1.12 incorpora el cambio de contraseña propia en el capítulo 30: ventana, validaciones, Argon2id, sesión y CSRF, revocación, auditoría, transacción y login concurrente. Conserva el asistente de consultas del capítulo 29, backups y restauración del 28, y los módulos y ejemplos anteriores. HTML, PDF e índice se regeneran desde esta fuente; la evidencia de software procede de GitHub Actions.
+La edición 1.13 incorpora la impresión de arqueo y cierre de caja en el capítulo 31: ventanas, permisos, totales, lectura consistente y movimientos completos. Conserva el cambio de contraseña del capítulo 30, el asistente del 29, backups del 28 y los ejemplos anteriores. HTML, PDF e índice se regeneran desde esta fuente; la evidencia de software procede de GitHub Actions.
 
-Están implementados autenticación, usuarios y empleados, auditoría, productos y stock, clientes y cuentas corrientes FIFO, ventas y remitos, devoluciones, caja, proveedores, compras y recepción, presupuestos, reportes, backups, asistente y cambio de contraseña. El despliegue productivo sigue pendiente. El estado detallado, los permisos y límites se describen en los capítulos correspondientes.
+Están implementados autenticación, usuarios y empleados, auditoría, productos y stock, clientes y cuentas corrientes FIFO, ventas y remitos, devoluciones, caja con comprobantes imprimibles, proveedores, compras y recepción, presupuestos, reportes, backups, asistente y cambio de contraseña. El despliegue productivo sigue pendiente. El estado detallado, los permisos y límites se describen en los capítulos correspondientes.
 
 Lectores previstos: integrantes del proyecto, docentes, desarrolladores y responsables de mantenimiento.
 
@@ -493,6 +493,7 @@ Los formularios breves y los detalles se presentan en ventanas sobre el listado.
 | /api/compras y /api/compras/recepciones | Administrador y Administrativo general | Órdenes, cantidades pendientes, recepciones y vínculo de factura; detalle en 25.10 |
 | /api/presupuestos | Tres roles; CSRF para escrituras | Cotizar, consultar, editar y anular; detalle en 26.7 |
 | /api/reportes/:kind y /excel | Tres roles; compras y proveedores restringidos | Consultar y exportar sin escrituras; detalle en 27.10 |
+| GET /api/caja/:id/comprobante | Tres roles; consulta propia o administrativa | Arqueo o cierre completo para imprimir; detalle en 31.5 |
 | /api/asistente/conversaciones y sus acciones | Tres roles; sesión y CSRF para POST/DELETE | Menú, sugerencias y consulta de solo lectura; detalle en 29.8 |
 | /api/backups y sus acciones | Solo Administrador; CSRF en escrituras | Copias, progreso, programación, importación y recuperación; detalle en 28.13 |
 
@@ -1245,6 +1246,8 @@ Las pruebas abarcan apertura duplicada, propiedad, cobros divididos, cierre, dif
 
 Abrir caja muestra el formulario en una ventana. Al confirmar correctamente, se abre el detalle de la caja y se informa su número. Ver caja abre un resumen amplio con medios de pago y movimientos; el botón Cerrar caja aparece para una caja abierta del usuario actual. El cierre cambia a su formulario dentro de la misma ventana, con Volver al detalle. Una confirmación exitosa vuelve al resumen actualizado; el mensaje de cierre queda visible. Ver 24.4.
 
+La edición 1.13 incorpora Imprimir arqueo para cajas abiertas y Ver / imprimir cierre para las cerradas. Después del cierre se ofrece Ver comprobante de cierre. La ventana permite imprimir o guardar PDF con todos los movimientos del turno. La consulta no cierra ni modifica la caja. Ver capítulo 31.
+
 ## 18 Módulos comerciales pendientes
 
 ### 18.1 Alcance por completar
@@ -1330,6 +1333,8 @@ Solicita nombre, apellido, usuario y contraseña confirmada, sin mostrarla. Crea
 | assistant.rules.test.mjs | Estados, CUIT, selección, sesión, versión, reintentos y lectura simulada | No; utiliza dobles |
 | change-password.rules.test.mjs | Validación y rechazo de login con hash sustituido | No |
 | change-password.integration.test.mjs | Cambio propio, tres roles, sesión, auditoría, concurrencia y rollback | Sí, base de pruebas |
+| cash-documents.test.mjs | Totales exactos, permisos, resumen conservado y lectura simulada | No |
+| cash-documents.integration.test.mjs | Documento completo, propiedad, cierre y lectura sin efectos | Sí, base de pruebas |
 | Compilación TypeScript | Errores de tipos y generación | No para compilar |
 
 La prueba de integración crea una cuenta y un empleado temporales con nombres aleatorios. Levanta NestJS en un puerto asignado por el sistema y elimina las filas temporales al finalizar. No debe ejecutarse en producción ni suponerse completamente de solo lectura.
@@ -1342,13 +1347,13 @@ Se simulan ambos vencimientos modificando marcas de tiempo de sesiones temporale
 
 ### 20.3 Evidencia y límites de la edición
 
-La suite general del commit de referencia de esta edición comprende 57 pruebas: identidad, auditoría, productos, FIFO, ventas, caja, devoluciones, correcciones, proveedores, compras, presupuestos, reportes, gráficos, Excel, reglas de backups, seis pruebas del asistente con dobles y tres pruebas de cambio de contraseña propia. Otras dos pruebas dedicadas verifican stock opcional y backups/restauración en bases aisladas, para un total de 59. Se verifican precisión decimal, permisos, CSRF, rollback, concurrencia y reintentos. Las pruebas de integración requieren MySQL y crean datos temporales. El procedimiento acordado ejecuta la suite completa en GitHub Actions después del push y revisa el resultado; no se repite localmente por rutina ni se usa una base productiva.
+La suite general del commit de referencia de esta edición comprende 60 pruebas: identidad, auditoría, productos, FIFO, ventas, caja, devoluciones, correcciones, proveedores, compras, presupuestos, reportes, gráficos, Excel, reglas de backups, seis pruebas del asistente con dobles, tres pruebas de cambio de contraseña propia y tres de comprobantes de caja. Otras dos pruebas dedicadas verifican stock opcional y backups/restauración en bases aisladas, para un total de 62. Se verifican precisión decimal, permisos, CSRF, rollback, concurrencia y reintentos. Las pruebas de integración requieren MySQL y crean datos temporales. El procedimiento acordado ejecuta la suite completa en GitHub Actions después del push y revisa el resultado; no se repite localmente por rutina ni se usa una base productiva.
 
 El recorrido de navegador contra API y MySQL reales verifica formularios, navegación exclusiva, confirmación visible, recuperación de respuesta perdida, remitos, devoluciones, cierre y pantalla móvil. El instalador limpio vigente fue comprobado en una base temporal independiente: 44 tablas, tres roles y ningún usuario de aplicación en el esquema inicial. Las pruebas no acreditan carga ni disponibilidad productiva. La edición 1.6 suma una prueba de integración dedicada al stock opcional, ejecutada aparte por modificar un ajuste global, y la revisión del estado visible solo en Administración.
 
 ### 20.4 Calidad pendiente
 
-La integración continua está configurada en .github/workflows/ci.yml y ejecuta las verificaciones con MySQL temporal en GitHub Actions. La evidencia histórica de ventanas está en 24.8; la referencia vigente de esta edición está en 30.9 y CONTROL-DOCUMENTAL.md. Las seis pruebas específicas del asistente usan dobles; su integración dedicada contra MySQL y su recorrido automatizado de navegador quedan por ampliar. La publicación productiva y las pruebas de carga continúan pendientes. Las pruebas futuras deberán cubrir autorización de cada módulo, transacciones concurrentes, idempotencia y recuperación de errores. Cada nuevo requisito debe vincularse con una prueba que compruebe comportamiento y no solo copie la implementación.
+La integración continua está configurada en .github/workflows/ci.yml y ejecuta las verificaciones con MySQL temporal en GitHub Actions. La evidencia histórica de ventanas está en 24.8; la referencia vigente de esta edición está en 31.8 y CONTROL-DOCUMENTAL.md. Las seis pruebas específicas del asistente usan dobles; su integración dedicada contra MySQL y su recorrido automatizado de navegador quedan por ampliar. La publicación productiva y las pruebas de carga continúan pendientes. Las pruebas futuras deberán cubrir autorización de cada módulo, transacciones concurrentes, idempotencia y recuperación de errores. Cada nuevo requisito debe vincularse con una prueba que compruebe comportamiento y no solo copie la implementación.
 
 ## 21 Mantenimiento y diagnóstico
 
@@ -1473,7 +1478,7 @@ No cambia ninguna tabla, migración, endpoint, regla FIFO ni permiso como consec
 | Stock | Registrar movimiento y Editar mínimo | Producto, local, cantidad, motivo y mínimo vigente |
 | Administración | Nuevo usuario, Editar usuario, Nuevo empleado, Editar empleado y Restablecer contraseña | Rol, vínculo con empleado y validación de contraseña |
 | Auditoría | Ver detalle del evento | Actor, fecha, registro y comparación Antes y Después |
-| Caja | Abrir caja, Ver caja y Cerrar caja | Fondo inicial, resumen por medio, movimientos y diferencia |
+| Caja | Abrir caja, Ver caja, Cerrar caja y comprobante | Fondo inicial, resumen por medio, movimientos completos, diferencia e impresión/PDF |
 | Remitos | Ver / Imprimir e Imprimir remito desde el historial | Comprobante minorista o mayorista e impresión o PDF |
 | Compras | Nueva orden, detalle, edición, anulación, recepción y vínculo de factura | Pendientes por producto, local de recepción e impresión |
 | Asistente | Menú guiado, Información ampliada y Ver movimientos | Listas dentro del buscador y resultados de solo lectura |
@@ -2556,3 +2561,108 @@ change-password.flow.mjs cierra el recorrido Chromium: ventana, cancelación, fo
 | No se recuerda la contraseña actual | Solicitar el restablecimiento administrativo o utilizar el procedimiento local autorizado |
 
 No incorpora recuperación por correo, segundo factor, historial, caducidad periódica o comprobación de filtraciones. No cambia credenciales de MySQL. HTTPS, secretos, proxy y evaluación de seguridad productiva siguen pendientes.
+
+## 31 Impresión del arqueo y cierre de caja
+
+### 31.1 Alcance y relación con el modelo
+
+La impresión completa el caso de uso de arqueo diario e impresión de Caja. Reutiliza Caja_Turno, Movimiento_Caja y el resumen Resumen_Cierre existente. No crea tablas, migraciones, numeración adicional, cuentas o dependencias. El número del comprobante es el identificador del turno de caja.
+
+Hay dos documentos: Arqueo de caja para un turno abierto, identificado como PROVISORIO, y Cierre de caja para uno cerrado, identificado como DEFINITIVO. El primero informa la situación al consultar; el segundo conserva los totales guardados al cerrar. Consultar o imprimir no cierra la caja, no registra cobros ni modifica movimientos.
+
+### 31.2 Operación desde las ventanas
+
+1. Entrar a Caja y abrir Ver caja del turno elegido.
+2. En una caja abierta pulsar Imprimir arqueo. En una cerrada pulsar Ver / imprimir cierre.
+3. Revisar el comprobante en la ventana adicional.
+4. Pulsar Imprimir / Guardar PDF y elegir impresora o destino PDF del navegador.
+5. Cerrar el comprobante para volver al detalle de caja.
+
+Después de confirmar un cierre aparece Ver comprobante de cierre junto al resumen. Al volver a abrirlo desde el listado se ofrece Ver / imprimir cierre. Las ventanas reutilizan Modal y dialog nativo, con fondo inerte y retorno del foco al botón de origen. Un fallo al cargar el documento deja el detalle abierto y muestra un mensaje para intentar nuevamente.
+
+### 31.3 Datos y significado de los importes
+
+El encabezado contiene logo, título, estado, número de caja, local, usuario responsable y su identificador, apertura, cierre cuando corresponde y fecha de consulta para impresión. El responsable se consulta desde Usuario y Empleado; su nombre no es una copia histórica congelada al cerrar.
+
+| Importe | Interpretación |
+| --- | --- |
+| Fondo inicial | Dinero informado al abrir el turno |
+| Ingresos y egresos por medio | Movimientos registrados en ese turno, incluidos cobros de ventas y pagos de cuenta corriente |
+| Neto por medio | Ingresos menos egresos del mismo medio |
+| Total de movimientos | Suma de todos los medios; el fondo inicial se muestra por separado |
+| Efectivo esperado | Fondo inicial más ingresos en efectivo menos egresos en efectivo |
+| Efectivo declarado | Recuento informado al cerrar; no se inventa para el arqueo abierto |
+| Diferencia | Declarado menos esperado; se identifica como faltante, sobrante o sin diferencia |
+
+Transferencias, tarjetas, cheques y otros medios tienen su propio desglose y no aumentan el efectivo físico esperado. Los ingresos del turno pueden incluir el pago de una deuda de otra fecha; por eso este documento no equivale al reporte de ventas del día.
+
+La sección de movimientos incluye todas las filas del turno en orden de fecha e identificador. Presenta número, fecha, ingreso o egreso, medio, importe y origen con motivo. El origen identifica un cobro minorista, pago de cuenta corriente o reintegro con su propio número de registro. Incluye observaciones de apertura y cierre, cuando existen.
+
+### 31.4 Arquitectura por capas
+
+| Capa | Archivo principal | Responsabilidad |
+| --- | --- | --- |
+| Datos y aplicación | sales/cash-documents.service.ts | Leer una foto consistente, aplicar permisos y proyectar el documento completo |
+| Cálculo compartido | sales/cash.core.ts | Resumen actual de una caja abierta y representación monetaria con signo |
+| HTTP | sales/commerce.controller.ts | GET protegido del comprobante, sin filtros ni paginación |
+| Ventana | sales/CashDocument.tsx | Cargar documento, mostrar resumen y movimientos, imprimir y cerrar |
+| Presentación | sales/cash-document.css | Tablas, lectura móvil e impresión multipágina |
+| Integración | sales/CashPage.tsx | Botones en detalle y después del cierre |
+
+Los archivos del servidor están en apps/backend/src y los de interfaz en apps/frontend/src. SalesModule registra CashDocumentsService. Se reutilizan el formateador price y los estilos de impresión de remitos, con una hoja adicional para caja. La generación del PDF pertenece al navegador; el backend no crea ni archiva un PDF.
+
+### 31.5 API permisos y lectura consistente
+
+GET /api/caja/:id/comprobante devuelve el documento completo. No acepta parámetros de filtros o página: enviar page, pageSize u otro campo produce 400. Las consultas paginadas de GET /api/caja/:id siguen disponibles para la pantalla normal.
+
+Los tres roles operativos pueden consultar sus propias cajas. Administrador del sistema y Administrativo general pueden consultar cajas ajenas. Esa autorización no concede permiso para cerrarlas. AuthGuard verifica la sesión y el rol; la lectura vuelve a comprobar actor activo, rol vigente y propiedad. La respuesta utiliza Cache-Control no-store.
+
+La lectura toma una conexión del pool activo, configura REPEATABLE READ e inicia una transacción con snapshot consistente y READ ONLY. Cabecera, permiso, resumen y filas proceden de esa misma conexión. Al finalizar se confirma la lectura; ante error se revierte y siempre se libera el recurso. No se agregan eventos de auditoría por imprimir; la actividad de sesión conserva sus reglas habituales.
+
+Origen: apps/backend/src/sales/cash-documents.service.ts. Inicio de la lectura.
+
+```typescript
+await c.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
+await c.query("START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY");
+```
+
+La consulta de movimientos utiliza un parámetro para el turno y no contiene LIMIT u OFFSET. Por eso imprimir desde una pantalla que muestra diez filas incluye también los movimientos de las páginas siguientes.
+
+### 31.6 Arqueo actual y cierre conservado
+
+Para una caja abierta se reutiliza cashSummary sobre los movimientos de la foto de lectura. El comprobante muestra la advertencia de que la caja sigue abierta y puede recibir operaciones. Una consulta posterior puede cambiar sus importes; la fecha de consulta permite distinguir ambas versiones.
+
+Para una caja cerrada se utiliza Resumen_Cierre. No se reemplaza por una suma actual de movimientos. Si falta un resumen válido, se responde con conflicto y se indica revisar los datos antes de imprimir, en lugar de fabricar un cierre. Los valores declarados y la diferencia se leen de los campos guardados en Caja_Turno.
+
+Origen: el mismo servicio. Elección de la fuente del resumen.
+
+```typescript
+const summary = cashDocumentSummary(
+  closed ? stored : await cashSummary(c, row),
+);
+```
+
+La proyección omite el identificador técnico de reintento incluido en el JSON de cierre. Las correcciones comerciales posteriores siguen registrándose en una caja abierta, conforme al capítulo 17. El documento imprime el libro de movimientos disponible; no intenta reconstruir modificaciones realizadas por fuera de la API sobre la base.
+
+### 31.7 Precisión y presentación de impresión
+
+Los importes viajan como cadenas decimales. cashDocumentSummary suma ingresos y egresos mediante BigInt en centavos y utiliza signed para representar el neto, incluso si es negativo. Los agregados pueden superar la longitud de un importe individual sin perder precisión por convertirlos a Number. El frontend solo agrega separadores argentinos con price.
+
+```typescript
+const income = methods.reduce((n, m) => n + cents(m.income), 0n);
+const expense = methods.reduce((n, m) => n + cents(m.expense), 0n);
+```
+
+El formato comparte A4 y márgenes de impresión con los comprobantes de venta. Al imprimir se ocultan el menú, el detalle situado detrás, los botones y las herramientas de ventana. Las tablas pueden continuar en páginas siguientes, repiten encabezados y evitan cortar filas. En pantallas pequeñas los movimientos permiten desplazamiento horizontal dentro de su contenedor; la impresión elimina ese desplazamiento y ajusta las columnas al papel.
+
+El navegador permite guardar el resultado como PDF. El nombre del archivo y las opciones de impresora se eligen en su diálogo. Una reimpresión puede tener otra fecha de consulta, aunque los totales cerrados se conserven.
+
+### 31.8 Validación y límites
+
+El usuario probó la función antes de autorizar su publicación. El commit ced47a6a948eaeddb55021e09beda45083bdcadb aprobó GitHub Actions en https://github.com/MatiasYacob/del-sol/actions/runs/52786512659: dependencias, tipos, compilación, 60 pruebas generales, una de backups/restauración, una de stock opcional y Chromium. Son 62 pruebas backend. CONTROL-DOCUMENTAL.md conserva esta evidencia. Las pruebas completas se ejecutan en GitHub Actions después del push; no se repiten localmente por rutina.
+
+cash-documents.test.mjs comprueba agregados de gran magnitud, netos negativos, caja sin movimientos, permisos y resumen cerrado conservado. Comprueba la lectura READ ONLY, ausencia de escrituras y consulta sin paginación. cash-documents.integration.test.mjs usa MySQL temporal, trece movimientos y los tres roles: sesión, acceso propio y ajeno, datos completos, cálculo de arqueo, cierre y repetición sin cambios en caja, movimientos o auditoría.
+
+cash-documents.flow.mjs forma parte del recorrido Chromium antes del cambio de contraseña. Comprueba una pantalla paginada de diez filas y un documento de trece, arqueo provisorio, cierre definitivo, botón posterior al cierre, ventanas, móvil, ocultación del fondo y PDFs de varias páginas. Las filas pertenecen exclusivamente a la prueba y se eliminan al finalizar.
+
+El documento es interno y no fiscal. No incorpora conteo por denominaciones, firmas digitales, envío automático, registro de quién imprimió ni archivo persistente de cada copia. El cierre sigue siendo la operación comercial existente; imprimir no lo confirma otra vez. Antes de producción corresponde validar el resultado con las impresoras y formatos de papel reales de los locales.
