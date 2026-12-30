@@ -1,0 +1,113 @@
+/* #==========# COMPROBANTE DE CAJA: MISMA IMPRESIÓN QUE REMITOS #==========# */
+.cash-document-action {
+  margin: 0.75rem 0 1rem;
+}
+.cash-receipt {
+  overflow-wrap: anywhere;
+}
+.cash-receipt h2 {
+  font-size: 19px;
+  margin: 24px 0 12px;
+  break-after: avoid;
+}
+.cash-receipt header p {
+  margin: 0.4rem 0;
+}
+.cash-receipt-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.cash-receipt-meta dt {
+  font-weight: 600;
+}
+.cash-receipt-meta dd {
+  margin: 0.35rem 0 0;
+}
+.cash-receipt-totals {
+  border-top: 1px solid #ddd;
+  border-bottom: 1px solid #ddd;
+  padding: 16px 0;
+}
+.cash-receipt-warning {
+  background: #fff4d7;
+  color: #654915;
+  padding: 12px;
+  border-radius: 6px;
+}
+.cash-receipt-table {
+  overflow-x: auto;
+}
+.cash-receipt .cash-receipt-table tfoot {
+  font-weight: 700;
+}
+.cash-receipt-movements table {
+  min-width: 640px;
+}
+.cash-receipt-notes p {
+  white-space: pre-wrap;
+}
+.cash-receipt footer {
+  margin-top: 20px;
+  font-size: 12px;
+  color: #555;
+}
+@media (max-width: 600px) {
+  .cash-receipt-meta {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+@media print {
+  .cash-receipt-meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cash-receipt-table {
+    overflow: visible;
+  }
+  .cash-receipt-movements table {
+    min-width: 0;
+    table-layout: fixed;
+  }
+  .cash-receipt-movements th:nth-child(1) {
+    width: 6%;
+  }
+  .cash-receipt-movements th:nth-child(2) {
+    width: 17%;
+  }
+  .cash-receipt-movements th:nth-child(3) {
+    width: 12%;
+  }
+  .cash-receipt-movements th:nth-child(4) {
+    width: 13%;
+  }
+  .cash-receipt-movements th:nth-child(5) {
+    width: 17%;
+  }
+  .cash-receipt-movements th:nth-child(6) {
+    width: 35%;
+  }
+  .cash-receipt table {
+    font-size: 9pt;
+  }
+  .cash-receipt th,
+  .cash-receipt td {
+    padding: 6px;
+  }
+  .cash-receipt thead {
+    display: table-header-group;
+  }
+  .cash-receipt tfoot {
+    display: table-row-group;
+  }
+  .cash-receipt-meta > div,
+  .cash-receipt header,
+  .cash-receipt-warning {
+    break-inside: avoid;
+  }
+  .cash-receipt-warning {
+    border: 1px solid #bbb;
+    background: white;
+    color: black;
+  }
+}

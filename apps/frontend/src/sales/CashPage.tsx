@@ -1,4 +1,5 @@
 import { Modal } from "../components/Modal";
+import { CashDocumentButton } from "./CashDocument";
 // #==========# CAJA POR LOCAL Y USUARIO; RESUMEN CONSERVADO AL CERRAR #==========#
 import { useEffect, useState } from "react";
 import { price, eventDate, useProductsApi } from "../products/api";
@@ -58,6 +59,7 @@ export function CashPage({
       pageSize: 10,
     });
   const [selected, setSelected] = useState<number | null>(null),
+    [lastClosed, setLastClosed] = useState<number | null>(null),
     [detail, setDetail] = useState<TillDetail | null>(null),
     [movementPage, setMovementPage] = useState(1),
     [declared, setDeclared] = useState(""),
@@ -264,6 +266,7 @@ export function CashPage({
                       <button
                         disabled={closing.frozen}
                         onClick={() => {
+                          setLastClosed(null);
                           setClosingView(false);
                           setSelected(row.id);
                           setMovementPage(1);
@@ -333,6 +336,7 @@ export function CashPage({
                         },
                       );
                       if (result) {
+                        setLastClosed(detail.id);
                         setNotice(
                           `Caja ${detail.id} cerrada. El resumen quedó conservado.`,
                         );
@@ -390,6 +394,12 @@ export function CashPage({
                   <h2>
                     Caja {detail.id} · Local {detail.local}
                   </h2>
+                  <CashDocumentButton
+                    request={request}
+                    id={detail.id}
+                    closed={Boolean(detail.closedAt)}
+                    justClosed={lastClosed === detail.id}
+                  />
                   <dl className="sales-summary">
                     <div>
                       <dt>Fondo inicial</dt>

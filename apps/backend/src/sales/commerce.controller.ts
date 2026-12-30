@@ -22,6 +22,7 @@ import { CLIENT_ROLES } from "../clients/clients.validation.js";
 import { idValue } from "../administration/validation.js";
 import { AdministrationNoStoreInterceptor } from "../administration/no-store.interceptor.js";
 import { CommerceService } from "./commerce.service.js";
+import { CashDocumentsService } from "./cash-documents.service.js";
 import {
   RetailBody,
   OpenTillBody,
@@ -72,7 +73,10 @@ export class RetailController {
 @UseInterceptors(AdministrationNoStoreInterceptor)
 @Controller("caja")
 export class CashController {
-  constructor(private readonly commerce: CommerceService) {}
+  constructor(
+    private readonly commerce: CommerceService,
+    private readonly documents: CashDocumentsService,
+  ) {}
   @Get()
   @ApiOperation({
     summary:
@@ -87,6 +91,18 @@ export class CashController {
   })
   own(@Req() req: AuthRequest, @Query() q: Record<string, unknown>) {
     return this.commerce.tills(req.auth.user.id, [], q);
+  }
+  @Get(":id/comprobante")
+  @ApiOperation({
+    summary:
+      "Arqueo provisorio o cierre conservado con todos los movimientos; solo lectura",
+  })
+  document(
+    @Req() req: AuthRequest,
+    @Param("id") id: string,
+    @Query() q: Record<string, unknown>,
+  ) {
+    return this.documents.document(req.auth.user.id, id, q);
   }
   @Get(":id")
   @ApiOperation({

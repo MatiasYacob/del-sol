@@ -2,6 +2,7 @@ import { quotesFlow } from "./quotes.flow.mjs";
 import { reportsFlow } from "./reports.flow.mjs";
 import { backupsFlow } from "./backups.flow.mjs";
 import { changePasswordFlow } from "./change-password.flow.mjs";
+import { cashDocumentsFlow } from "./cash-documents.flow.mjs";
 import { purchasesFlow } from "./purchases.flow.mjs";
 import { mysqlSecurity } from "../../backend/scripts/mysql-security.mjs";
 import { suppliersFlow } from "./suppliers.flow.mjs";
@@ -721,6 +722,7 @@ try {
   await quotesFlow({ page, db, output });
   await reportsFlow({ page, db, output });
   await backupsFlow({ page, output });
+  await cashDocumentsFlow({ page, db, output, user });
   await changePasswordFlow({ page, output, username: prefix, password });
   assert.deepEqual(errors, []);
   console.log(

@@ -4,6 +4,7 @@ import { ClientsModule } from "../clients/clients.module.js";
 import { ProductsConfig } from "../products/products.config.js";
 import { SalesService } from "./sales.service.js";
 import { CommerceService } from "./commerce.service.js";
+import { CashDocumentsService } from "./cash-documents.service.js";
 import {
   RetailController,
   CashController,
@@ -18,6 +19,11 @@ import { SalesController } from "./sales.controller.js";
     CashController,
     ReturnsController,
   ],
-  providers: [SalesService, CommerceService, ProductsConfig],
+  providers: [
+    SalesService,
+    CommerceService,
+    CashDocumentsService,
+    ProductsConfig,
+  ],
 })
 export class SalesModule {}
