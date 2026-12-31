@@ -339,6 +339,114 @@ test(
         9,
       );
       await toggle(false);
+      // Una corrección minorista con el modo desactivado no modifica existencias.
+      const retailOff = await success("/ventas-minoristas", "POST", {
+        local: 1,
+        tillId: till,
+        items: [{ productId: product, quantity: 1 }],
+        payments: [{ amount: "120.00", method: "efectivo" }],
+        requestId: randomUUID(),
+      });
+      const stockBeforeRetailCorrection = await stocks();
+      const retailChange = {
+        version: 0,
+        cancel: false,
+        reason: "Corregir sin control de stock",
+        clientId: null,
+        note: "",
+        tillId: till,
+        items: [{ productId: product, quantity: 2 }],
+        payments: [{ amount: "240.00", method: "efectivo" }],
+        requestId: randomUUID(),
+      };
+      const retailPreview = await success(
+        `/ventas-minoristas/${retailOff.id}/correcciones/preview`,
+        "POST",
+        retailChange,
+      );
+      assert.deepEqual(retailPreview.stock, []);
+      await success(`/ventas-minoristas/${retailOff.id}/correcciones`, "POST", {
+        ...retailChange,
+        previewToken: retailPreview.previewToken,
+      });
+      assert.equal(await stocks(), stockBeforeRetailCorrection);
+      await toggle(true);
+      const retailCancel = {
+        version: 1,
+        cancel: true,
+        reason: "Anular una venta que no descontó stock",
+        tillId: till,
+        requestId: randomUUID(),
+      };
+      const retailCancelPreview = await success(
+        `/ventas-minoristas/${retailOff.id}/correcciones/preview`,
+        "POST",
+        retailCancel,
+      );
+      assert.deepEqual(retailCancelPreview.stock, []);
+      await success(`/ventas-minoristas/${retailOff.id}/correcciones`, "POST", {
+        ...retailCancel,
+        previewToken: retailCancelPreview.previewToken,
+      });
+      assert.equal(await stocks(), stockBeforeRetailCorrection);
+      // Cambiar solo una nota con el control apagado conserva el seguimiento original.
+      const trackedNote = await success("/ventas-minoristas", "POST", {
+        local: 1,
+        tillId: till,
+        items: [{ productId: product, quantity: 1 }],
+        payments: [{ amount: "120.00", method: "efectivo" }],
+        requestId: randomUUID(),
+      });
+      await toggle(false);
+      const noteOnly = {
+        version: 0,
+        cancel: false,
+        reason: "Aclarar la observación",
+        clientId: null,
+        note: "Observación aclarada",
+        tillId: null,
+        items: [{ productId: product, quantity: 1 }],
+        payments: [{ amount: "120.00", method: "efectivo" }],
+        requestId: randomUUID(),
+      };
+      const notePreview = await success(
+        `/ventas-minoristas/${trackedNote.id}/correcciones/preview`,
+        "POST",
+        noteOnly,
+      );
+      assert.deepEqual(notePreview.cash, []);
+      assert.deepEqual(notePreview.stock, []);
+      await success(
+        `/ventas-minoristas/${trackedNote.id}/correcciones`,
+        "POST",
+        { ...noteOnly, previewToken: notePreview.previewToken },
+      );
+      const [tracking] = await db.execute(
+        "SELECT controla FROM operacion_stock WHERE minorista_id=?",
+        [trackedNote.id],
+      );
+      assert.equal(tracking[0].controla, 1);
+      await toggle(true);
+      const trackedCancel = {
+        version: 1,
+        cancel: true,
+        reason: "Anular conservando las unidades originales",
+        tillId: till,
+        requestId: randomUUID(),
+      };
+      const trackedPreview = await success(
+        `/ventas-minoristas/${trackedNote.id}/correcciones/preview`,
+        "POST",
+        trackedCancel,
+      );
+      assert.equal(trackedPreview.stock[0].delta, 1);
+      await success(
+        `/ventas-minoristas/${trackedNote.id}/correcciones`,
+        "POST",
+        { ...trackedCancel, previewToken: trackedPreview.previewToken },
+      );
+      assert.equal(await stocks(), stockBeforeRetailCorrection);
+      await toggle(false);
       const controlledAgain = await toggle(true);
       const version = controlledAgain.version;
       const concurrent = await Promise.all([

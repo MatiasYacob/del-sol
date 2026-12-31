@@ -56,7 +56,7 @@ function unavailableOrigin(error: unknown, damaged = false) {
     (damaged &&
       (e?.code === "ER_NO_SUCH_TABLE" ||
         e?.message ===
-          "El esquema no coincide con las 44 tablas InnoDB de esta versión."))
+          "El esquema no coincide con las 45 tablas InnoDB de esta versión."))
   );
 }
 export async function backupAudit(
@@ -221,7 +221,7 @@ export class BackupRunner {
         format: 1,
         id,
         createdAt: new Date().toISOString(),
-        schemaVersion: "014",
+        schemaVersion: "015",
         schemaHash: info.hash,
         tables: info.tables,
         sha256: await payloadHash(payload),

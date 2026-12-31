@@ -207,6 +207,7 @@ export function HomePage({
             />
           ) : selected?.id === "ventas" && canProducts ? (
             <SalesWorkspace
+              roles={roles}
               csrfToken={csrfToken}
               onUnauthorized={onUnauthorized}
               currentUserId={currentUserId}

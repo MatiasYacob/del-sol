@@ -15,10 +15,12 @@ export function SalesWorkspace({
   csrfToken,
   onUnauthorized,
   currentUserId,
+  roles,
 }: {
   csrfToken: string;
   onUnauthorized: () => void;
   currentUserId: string;
+  roles: string[];
 }) {
   const request = useProductsApi(csrfToken, onUnauthorized),
     [tab, setTab] = useState<string | null>(null),
@@ -74,6 +76,11 @@ export function SalesWorkspace({
           ) : (
             <RetailHistory
               request={request}
+              canCorrect={roles.some((role) =>
+                ["administrador_sistema", "administrativo_general"].includes(
+                  role,
+                ),
+              )}
               onReturn={(id) => startReturn("retail", id)}
             />
           )}

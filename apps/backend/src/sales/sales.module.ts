@@ -11,6 +11,7 @@ import {
   ReturnsController,
 } from "./commerce.controller.js";
 import { SalesController } from "./sales.controller.js";
+import { RetailCorrectionsService } from "./retail-corrections.service.js";
 @Module({
   imports: [DatabaseModule, ClientsModule],
   controllers: [
@@ -23,6 +24,7 @@ import { SalesController } from "./sales.controller.js";
     SalesService,
     CommerceService,
     CashDocumentsService,
+    RetailCorrectionsService,
     ProductsConfig,
   ],
 })

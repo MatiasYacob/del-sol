@@ -39,6 +39,11 @@ import {
 } from "./commerce.validation.js";
 import { retailRemittanceNumber } from "./retail-remittance.js";
 import {
+  retailState,
+  retailCorrectionJoin,
+  retailActive,
+} from "./retail-state.js";
+import {
   lockTill,
   postCash,
   cashSummary,
@@ -434,17 +439,18 @@ export class CommerceService {
       params.push(q.search, q.search, q.search);
     }
     const from =
-        " FROM Venta_Minorista v LEFT JOIN Cliente c ON c.id=v.Id_Cliente JOIN Usuario u ON u.Id=v.Id_Usuario",
+        " FROM Venta_Minorista v LEFT JOIN Cliente c ON c.id=v.Id_Cliente JOIN Usuario u ON u.Id=v.Id_Usuario" +
+        retailCorrectionJoin,
       where = conditions.length ? " WHERE " + conditions.join(" AND ") : "";
     const [rows] = await this.db.pool.query<RowDataPacket[]>(
-      "SELECT v.Id AS id,v.Fecha AS date,v.Local AS local,v.Monto_Total AS amount,v.Descuento_Total AS discount,COALESCE(c.Nombre,'Consumidor final') AS clientName,u.Nombre AS username,(SELECT COALESCE(SUM(n.Monto_Total),0) FROM Nota_Credito n WHERE n.Id_Venta_Minorista=v.Id) AS returnedAmount" +
+      "SELECT COALESCE(rc.version,0) AS version,IF(rc.estado='anulada',1,0) AS cancelled,v.Id AS id,v.Fecha AS date,v.Local AS local,v.Monto_Total AS amount,v.Descuento_Total AS discount,COALESCE(c.Nombre,'Consumidor final') AS clientName,u.Nombre AS username,(SELECT COALESCE(SUM(n.Monto_Total),0) FROM Nota_Credito n WHERE n.Id_Venta_Minorista=v.Id) AS returnedAmount" +
         from +
         where +
         " ORDER BY v.Id DESC LIMIT ? OFFSET ?",
       [...params, q.pageSize, (q.page - 1) * q.pageSize],
     );
     const [count] = await this.db.pool.query<RowDataPacket[]>(
-      "SELECT COUNT(*) AS total,CAST(COALESCE(SUM(v.Monto_Total),0) AS CHAR) AS sales,CAST(COALESCE(SUM(v.Descuento_Total),0) AS CHAR) AS discounts" +
+      `SELECT COUNT(*) AS total,CAST(COALESCE(SUM(IF(${retailActive},v.Monto_Total,0)),0) AS CHAR) AS sales,CAST(COALESCE(SUM(IF(${retailActive},v.Descuento_Total,0)),0) AS CHAR) AS discounts` +
         from +
         where,
       params,
@@ -474,7 +480,32 @@ export class CommerceService {
   }
 
   // #==========# DOCUMENTOS CON PRECIOS HISTÓRICOS Y DEVOLUCIONES ACUMULADAS #==========#
-  async document(kind: "retail" | "wholesale", id: number, c?: PoolConnection) {
+  async document(
+    kind: "retail" | "wholesale",
+    id: number,
+    c?: PoolConnection,
+    readOnly = false,
+  ): Promise<any> {
+    // El documento público reúne cabecera, líneas y versión de una misma foto.
+    if (kind === "retail" && !c) {
+      const connection = await this.db.pool.getConnection();
+      try {
+        await connection.query(
+          "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ",
+        );
+        await connection.query(
+          "START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY",
+        );
+        const result = await this.document(kind, id, connection, true);
+        await connection.commit();
+        return result;
+      } catch (error) {
+        await connection.rollback();
+        throw error;
+      } finally {
+        connection.release();
+      }
+    }
     const db = c ?? this.db.pool;
     if (kind === "retail") {
       const [headers] = await db.execute<RowDataPacket[]>(
@@ -484,7 +515,8 @@ export class CommerceService {
       const h = headers[0];
       if (!h) throw new NotFoundException("Venta no encontrada.");
       const [items] = await db.execute<RowDataPacket[]>(
-        "SELECT d.Id AS detailId,d.Id_Producto AS productId,d.Producto_Nombre AS name,d.Producto_Codigo AS code,d.Cantidad AS quantity,d.Precio_Unitario AS unitPrice,d.Descuento AS discount,d.Total_Descuento AS totalDiscount,d.Subtotal AS total,(SELECT COALESCE(SUM(n.Cantidad),0) FROM Detalle_Nota_Credito n WHERE n.Id_Detalle_Venta_Minorista=d.Id) AS returned FROM Detalle_Venta_Minorista d WHERE d.Id_Venta_Minorista=? ORDER BY d.Id",
+        "SELECT d.Id AS detailId,d.Id_Producto AS productId,d.Producto_Nombre AS name,d.Producto_Codigo AS code,d.Cantidad AS quantity,d.Precio_Unitario AS unitPrice,d.Descuento AS discount,d.Total_Descuento AS totalDiscount,d.Subtotal AS total,(SELECT COALESCE(SUM(n.Cantidad),0) FROM Detalle_Nota_Credito n WHERE n.Id_Detalle_Venta_Minorista=d.Id) AS returned FROM Detalle_Venta_Minorista d WHERE d.Id_Venta_Minorista=? ORDER BY d.Id" +
+          (c && !readOnly ? " FOR UPDATE" : ""),
         [id],
       );
       return {
@@ -502,7 +534,7 @@ export class CommerceService {
         discount: h.Descuento_Total,
         note: h.Observacion,
         username: h.username,
-        cancelled: false,
+        ...(await retailState(db, id, Boolean(c) && !readOnly)),
         items,
       };
     }

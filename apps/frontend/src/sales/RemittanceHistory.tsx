@@ -78,7 +78,7 @@ export function RemittanceHistory({
         <>
           <p>{result.total} remitos encontrados</p>
           <div className="products-table-wrap">
-            <table className="products-table">
+            <table className="products-table sales-history-table">
               <thead>
                 <tr>
                   <th>Número</th>
@@ -100,20 +100,23 @@ export function RemittanceHistory({
                     <td>{sale.clientName}</td>
                     <td>{sale.local}</td>
                     <td>{price(sale.amount)}</td>
-                    <td>
-                      <DocumentButton
-                        request={request}
-                        kind="wholesale"
-                        id={sale.id}
-                      />
-                      {onReturn && (
-                        <button
-                          disabled={sale.cancelled}
-                          onClick={() => onReturn(sale.id)}
-                        >
-                          Devolver remito {sale.number}
-                        </button>
-                      )}
+                    <td className="sales-history-actions">
+                      <div className="sales-history-action-grid">
+                        <DocumentButton
+                          request={request}
+                          kind="wholesale"
+                          id={sale.id}
+                        />
+                        {onReturn && (
+                          <button
+                            disabled={sale.cancelled}
+                            aria-label={`Devolver remito ${sale.number}`}
+                            onClick={() => onReturn(sale.id)}
+                          >
+                            <strong>Devolver</strong>
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}

@@ -18,6 +18,9 @@ export type SaleDocument = {
   discount?: string;
   note: string;
   cancelled?: boolean;
+  version?: number;
+  correctionReason?: string;
+  correctedAt?: string | null;
   applied?: string;
   refunds?: { amount: string; method: string }[];
   wholesaleId?: number | null;
@@ -81,6 +84,17 @@ export function DocumentView({
             <strong>ANULADO</strong>
           </p>
         )}
+        {data.version !== undefined && data.version > 0 && (
+          <p>
+            <strong>
+              Versión {data.version}
+              {data.cancelled ? " · Anulada" : " · Corregida"}
+            </strong>
+            {data.correctedAt ? ` · ${eventDate(data.correctedAt)}` : ""}
+            <br />
+            Motivo: {data.correctionReason}
+          </p>
+        )}
         <p>
           {eventDate(data.date)} · Local {data.local}
         </p>
@@ -127,7 +141,10 @@ export function DocumentView({
         </table>
         {data.discount && <p>Descuentos: {price(data.discount)}</p>}
         <p className="sales-document-total">
-          <strong>Total: {price(data.amount)}</strong>
+          <strong>
+            {data.cancelled ? "Total de referencia (anulado)" : "Total"}:{" "}
+            {price(data.amount)}
+          </strong>
         </p>
         {data.applied && (
           <p>Aplicado a cuenta corriente: {price(data.applied)}</p>
@@ -192,12 +209,7 @@ export function DocumentButton({
         </strong>
       </button>
       {error && <p role="alert">{error}</p>}
-      {data && (
-        <DocumentView
-          data={data}
-          close={() => setData(null)}
-        />
-      )}
+      {data && <DocumentView data={data} close={() => setData(null)} />}
     </>
   );
 }

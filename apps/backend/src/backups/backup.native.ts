@@ -78,11 +78,11 @@ export async function schemaInfo(c: Connection, database: string) {
     [database],
   );
   if (
-    tables.length !== 44 ||
+    tables.length !== 45 ||
     tables.some((t) => t.type !== "BASE TABLE" || t.engine !== "InnoDB")
   )
     throw Error(
-      "El esquema no coincide con las 44 tablas InnoDB de esta versión.",
+      "El esquema no coincide con las 45 tablas InnoDB de esta versión.",
     );
   const [columns] = await c.execute<RowDataPacket[]>(
     "SELECT TABLE_NAME,COLUMN_NAME,ORDINAL_POSITION,COLUMN_TYPE,IS_NULLABLE,COLUMN_DEFAULT,EXTRA,CHARACTER_SET_NAME,COLLATION_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=? ORDER BY TABLE_NAME,ORDINAL_POSITION",
@@ -375,7 +375,7 @@ export async function unpack(store: BackupStore, path: string) {
   if (
     !m ||
     m.format !== 1 ||
-    m.schemaVersion !== "014" ||
+    m.schemaVersion !== "015" ||
     !store.valid(m, value.signature)
   )
     throw Error(
@@ -386,7 +386,7 @@ export async function unpack(store: BackupStore, path: string) {
     !/^[a-f0-9]{64}$/.test(m.schemaHash) ||
     !/^[a-f0-9]{64}$/.test(m.sha256) ||
     !Array.isArray(m.tables) ||
-    m.tables.length !== 44 ||
+    m.tables.length !== 45 ||
     !Number.isSafeInteger(m.bytes) ||
     m.bytes > MAX_BACKUP_BYTES ||
     m.bytes < 1

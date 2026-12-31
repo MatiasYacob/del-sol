@@ -46,6 +46,40 @@ export class OpenTillBody {
   @ApiPropertyOptional({ maxLength: 200 }) note?: string;
   @ApiProperty({ format: "uuid" }) requestId!: string;
 }
+export class RetailCorrectionBody {
+  @ApiProperty({ minimum: 0, description: "Versión leída al abrir la venta" })
+  version!: number;
+  @ApiProperty({ description: "true: anular; false: corregir" })
+  cancel!: boolean;
+  @ApiProperty({ maxLength: 200 }) reason!: string;
+  @ApiPropertyOptional({
+    type: Number,
+    nullable: true,
+    description:
+      "Caja propia abierta en el local original, necesaria si cambia un medio de cobro",
+  })
+  tillId?: number | null;
+  @ApiPropertyOptional({ type: Number, nullable: true }) clientId?:
+    | number
+    | null;
+  @ApiPropertyOptional({
+    type: [CommercialLineBody],
+    description: "Solo en correcciones; nunca enviar precios",
+  })
+  items?: CommercialLineBody[];
+  @ApiPropertyOptional({
+    type: [CollectionBody],
+    description:
+      "Distribución completa de cobros vigente, solo en correcciones",
+  })
+  payments?: CollectionBody[];
+  @ApiPropertyOptional({ maxLength: 200 }) note?: string;
+  @ApiProperty({ format: "uuid" }) requestId!: string;
+  @ApiPropertyOptional({
+    description: "Huella devuelta por preview, obligatoria para confirmar",
+  })
+  previewToken?: string;
+}
 export class CloseTillBody {
   @ApiProperty({
     example: "12000.50",

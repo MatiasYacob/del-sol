@@ -18,7 +18,8 @@ import {
 } from "@nestjs/swagger";
 import { Roles } from "../auth/roles.js";
 import type { AuthRequest } from "../auth/auth.guard.js";
-import { CLIENT_ROLES } from "../clients/clients.validation.js";
+import { CLIENT_ROLES, BALANCE_ROLES } from "../clients/clients.validation.js";
+import { RetailCorrectionsService } from "./retail-corrections.service.js";
 import { idValue } from "../administration/validation.js";
 import { AdministrationNoStoreInterceptor } from "../administration/no-store.interceptor.js";
 import { CommerceService } from "./commerce.service.js";
@@ -28,6 +29,7 @@ import {
   OpenTillBody,
   CloseTillBody,
   ReturnBody,
+  RetailCorrectionBody,
 } from "./commerce.api-models.js";
 
 @ApiTags("Ventas minoristas")
@@ -36,7 +38,47 @@ import {
 @UseInterceptors(AdministrationNoStoreInterceptor)
 @Controller("ventas-minoristas")
 export class RetailController {
-  constructor(private readonly commerce: CommerceService) {}
+  constructor(
+    private readonly commerce: CommerceService,
+    private readonly corrections: RetailCorrectionsService,
+  ) {}
+  @Get(":id/correcciones")
+  @ApiOperation({
+    summary: "Historial de versiones y efectos de una venta minorista",
+  })
+  history(@Param("id") id: string) {
+    return this.corrections.history(idValue(id));
+  }
+  @Post(":id/correcciones/preview")
+  @ApiBody({ type: RetailCorrectionBody })
+  @Roles(...BALANCE_ROLES)
+  @ApiHeader({ name: "X-CSRF-Token", required: true })
+  @ApiOperation({
+    summary:
+      "Validar y previsualizar una corrección o anulación sin modificar datos",
+  })
+  preview(
+    @Req() req: AuthRequest,
+    @Param("id") id: string,
+    @Body() body: unknown,
+  ) {
+    return this.corrections.preview(req.auth.user.id, idValue(id), body);
+  }
+  @Post(":id/correcciones")
+  @ApiBody({ type: RetailCorrectionBody })
+  @Roles(...BALANCE_ROLES)
+  @ApiHeader({ name: "X-CSRF-Token", required: true })
+  @ApiOperation({
+    summary:
+      "Aplicar la vista previa, versionar y compensar stock y caja de forma atómica",
+  })
+  correct(
+    @Req() req: AuthRequest,
+    @Param("id") id: string,
+    @Body() body: unknown,
+  ) {
+    return this.corrections.save(req.auth.user.id, idValue(id), body);
+  }
   @Get()
   @ApiOperation({
     summary: "Planilla diaria: filtrar por fecha, local, usuario y cliente",

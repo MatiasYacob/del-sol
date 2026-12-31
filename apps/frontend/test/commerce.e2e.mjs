@@ -1,4 +1,5 @@
 import { quotesFlow } from "./quotes.flow.mjs";
+import { retailCorrectionsFlow } from "./retail-corrections.flow.mjs";
 import { reportsFlow } from "./reports.flow.mjs";
 import { backupsFlow } from "./backups.flow.mjs";
 import { changePasswordFlow } from "./change-password.flow.mjs";
@@ -721,6 +722,7 @@ try {
   await purchasesFlow({ page, db, output });
   await quotesFlow({ page, db, output });
   await reportsFlow({ page, db, output });
+  await retailCorrectionsFlow({ page, db, output });
   await backupsFlow({ page, output });
   await cashDocumentsFlow({ page, db, output, user });
   await changePasswordFlow({ page, output, username: prefix, password });

@@ -45,7 +45,7 @@ export type BackupManifest = {
   format: 1;
   id: string;
   createdAt: string;
-  schemaVersion: "014";
+  schemaVersion: "015";
   schemaHash: string;
   tables: string[];
   sha256: string;

@@ -10,6 +10,10 @@ import {
 } from "./BusinessFilters";
 import type { BusinessFilter } from "./BusinessFilters";
 import { DocumentButton } from "./SalesDocument";
+import {
+  RetailCorrectionWindow,
+  RetailCorrectionHistory,
+} from "./RetailCorrections";
 type RetailSummary = {
   sales: string;
   discounts: string;
@@ -26,14 +30,18 @@ type Retail = {
   username: string;
   occurredAt: string;
   returnedAmount: string;
+  version: number;
+  cancelled: number;
 };
 
 export function RetailHistory({
   request,
   onReturn,
+  canCorrect,
 }: {
   request: RequestApi;
   onReturn: (id: number) => void;
+  canCorrect: boolean;
 }) {
   const initial = {
     ...EMPTY_BUSINESS,
@@ -43,6 +51,9 @@ export function RetailHistory({
   const [filters, setFilters] = useState<BusinessFilter>(initial),
     [page, setPage] = useState(1),
     [reload, setReload] = useState(0);
+  const [editing, setEditing] = useState<number | null>(null),
+    [history, setHistory] = useState<number | null>(null),
+    [notice, setNotice] = useState("");
   const [rows, setRows] = useState<Page<Retail> & { summary?: RetailSummary }>({
       items: [],
       total: 0,
@@ -76,6 +87,11 @@ export function RetailHistory({
       aria-label="Historial de ventas minoristas"
     >
       <h3>Remitos minoristas · planilla diaria</h3>
+      {notice && (
+        <p role="status" className="sales-success">
+          <strong>{notice}</strong>
+        </p>
+      )}
       <BusinessFilters
         request={request}
         initial={initial}
@@ -114,7 +130,7 @@ export function RetailHistory({
             </dl>
           )}
           <div className="products-table-wrap">
-            <table className="products-table">
+            <table className="products-table sales-history-table">
               <thead>
                 <tr>
                   {[
@@ -125,6 +141,7 @@ export function RetailHistory({
                     "Cliente",
                     "Total",
                     "Devoluciones",
+                    "Estado",
                     "Acciones",
                   ].map((label) => (
                     <th key={label}>{label}</th>
@@ -142,17 +159,52 @@ export function RetailHistory({
                     <td>{row.local}</td>
                     <td>{row.username}</td>
                     <td>{row.clientName}</td>
-                    <td>{price(row.amount)}</td>
+                    <td>
+                      {price(row.amount)}
+                      {Boolean(row.cancelled) && (
+                        <small>Sin efecto en totales</small>
+                      )}
+                    </td>
                     <td>{price(row.returnedAmount)}</td>
                     <td>
-                      <DocumentButton
-                        request={request}
-                        kind="retail"
-                        id={row.id}
-                      />
-                      <button onClick={() => onReturn(row.id)}>
-                        <strong>Devolver venta {row.id}</strong>
-                      </button>
+                      <strong>
+                        {row.cancelled
+                          ? "ANULADA"
+                          : row.version
+                            ? "Corregida"
+                            : "Original"}
+                      </strong>
+                      <small>Versión {row.version}</small>
+                    </td>
+                    <td className="sales-history-actions">
+                      <div className="sales-history-action-grid">
+                        <DocumentButton
+                          request={request}
+                          kind="retail"
+                          id={row.id}
+                        />
+                        <button
+                          disabled={Boolean(row.cancelled)}
+                          aria-label={`Devolver venta ${row.id}`}
+                          onClick={() => onReturn(row.id)}
+                        >
+                          <strong>Devolver</strong>
+                        </button>
+                        {canCorrect && !row.cancelled && (
+                          <button
+                            disabled={Number(row.returnedAmount) > 0}
+                            onClick={() => setEditing(row.id)}
+                          >
+                            <strong>Corregir / Anular</strong>
+                          </button>
+                        )}
+                        <button
+                          aria-label="Historial de cambios"
+                          onClick={() => setHistory(row.id)}
+                        >
+                          <strong>Ver cambios</strong>
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -174,6 +226,27 @@ export function RetailHistory({
             </button>
           </div>
         </>
+      )}
+      {editing !== null && (
+        <RetailCorrectionWindow
+          key={editing}
+          request={request}
+          id={editing}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setReload((v) => v + 1);
+            setNotice(
+              "La venta se actualizó. Podés ver e imprimir el remito desde la ventana o el historial.",
+            );
+          }}
+        />
+      )}
+      {history !== null && (
+        <RetailCorrectionHistory
+          request={request}
+          id={history}
+          onClose={() => setHistory(null)}
+        />
       )}
     </section>
   );
