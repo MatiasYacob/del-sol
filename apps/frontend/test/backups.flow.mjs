@@ -2,6 +2,15 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 export async function backupsFlow({ page, output }) {
+  // Cada recorrido abre su sección; el anterior puede haber dejado Ventas visible.
+  if (
+    !(await page
+      .getByRole("button", { name: "Backups y restauración", exact: true })
+      .isVisible())
+  )
+    await page
+      .getByRole("button", { name: "Administración", exact: true })
+      .click();
   await page
     .getByRole("button", { name: "Backups y restauración", exact: true })
     .click();
