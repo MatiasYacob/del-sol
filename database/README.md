@@ -63,3 +63,9 @@ La migración 012_suppliers.sql crea Proveedor, Cuenta_Con_Proveedor, Factura y 
 ## Clave pública de MySQL
 
 El conector actualizado admite DB_SERVER_PUBLIC_KEY_FILE como ruta a la clave pública conocida del servidor para la autenticación completa sin TLS. Obtenerla por una vía de confianza; el entorno de CI la copia directamente de su contenedor. La configuración local guarda una copia privada de configuración en un archivo .pem ignorado por Git. No habilitar recuperación arbitraria de claves ni subir el .env o claves al repositorio.
+
+## Correcciones y anulaciones minoristas
+
+La migración `015_retail_corrections.sql` agrega únicamente `venta_minorista_correccion`, con claves a Venta_Minorista y Usuario, versiones únicas e historial antes/después. El instalador limpio ya contiene la misma definición: 45 tablas. No repetir la migración después de una instalación limpia. En una base existente ejecutar una vez con una cuenta administradora, sobre el destino realmente activo: después de una restauración puede diferir de DB_NAME. El backend no crea tablas ni la cuenta normal recibe CREATE.
+
+La estructura original de ventas se conserva; las correcciones actualizan los datos vigentes y conservan instantáneas, mientras que las anulaciones mantienen el registro. Las ventas con notas de crédito no admiten estas operaciones. Los backups nuevos utilizan esquema 015 e incluyen el historial; las copias anteriores se conservan pero no se restauran sobre esta estructura, sin conversión automática. Ver capítulo 32 del manual técnico.

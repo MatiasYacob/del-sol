@@ -2,13 +2,13 @@
 
 Arquitectura por capas, tecnologías y procedimientos de mantenimiento
 
-Edición 1.13 · Impresión de arqueo y cierre de caja · 30 de diciembre de 2026
+Edición 1.14 · Correcciones y anulaciones minoristas · 30 de diciembre de 2026
 
 Este manual permite comprender, mantener y continuar el sistema de gestión de Distribuidora Del Sol. Explica arquitectura por capas, tecnologías, decisiones, modelo académico de 2026 y procedimientos mediante fragmentos de código comentados. Distingue funciones existentes y tareas futuras; no certifica una aplicación comercial terminada.
 
-La edición 1.13 incorpora la impresión de arqueo y cierre de caja en el capítulo 31: ventanas, permisos, totales, lectura consistente y movimientos completos. Conserva el cambio de contraseña del capítulo 30, el asistente del 29, backups del 28 y los ejemplos anteriores. HTML, PDF e índice se regeneran desde esta fuente; la evidencia de software procede de GitHub Actions.
+La edición 1.14 incorpora correcciones y anulaciones de ventas minoristas en el capítulo 32: tabla técnica aprobada, ventanas, versiones, precios históricos, stock, cobros, caja, auditoría e impresión. Conserva impresión de caja del capítulo 31, contraseña del 30, asistente del 29, backups del 28 y los ejemplos anteriores. HTML, PDF e índice se regeneran desde esta fuente; la evidencia de software procede de GitHub Actions.
 
-Están implementados autenticación, usuarios y empleados, auditoría, productos y stock, clientes y cuentas corrientes FIFO, ventas y remitos, devoluciones, caja con comprobantes imprimibles, proveedores, compras y recepción, presupuestos, reportes, backups, asistente y cambio de contraseña. El despliegue productivo sigue pendiente. El estado detallado, los permisos y límites se describen en los capítulos correspondientes.
+Están implementados autenticación, usuarios y empleados, auditoría, productos y stock, clientes y cuentas corrientes FIFO, ventas y remitos con correcciones y anulaciones minoristas, devoluciones, caja con comprobantes imprimibles, proveedores, compras y recepción, presupuestos, reportes, backups, asistente y cambio de contraseña. El despliegue productivo sigue pendiente. El estado detallado, los permisos y límites se describen en los capítulos correspondientes.
 
 Lectores previstos: integrantes del proyecto, docentes, desarrolladores y responsables de mantenimiento.
 
@@ -493,6 +493,8 @@ Los formularios breves y los detalles se presentan en ventanas sobre el listado.
 | /api/compras y /api/compras/recepciones | Administrador y Administrativo general | Órdenes, cantidades pendientes, recepciones y vínculo de factura; detalle en 25.10 |
 | /api/presupuestos | Tres roles; CSRF para escrituras | Cotizar, consultar, editar y anular; detalle en 26.7 |
 | /api/reportes/:kind y /excel | Tres roles; compras y proveedores restringidos | Consultar y exportar sin escrituras; detalle en 27.10 |
+| GET /api/ventas-minoristas/:id/correcciones | Tres roles operativos | Historial de versiones y efectos; detalle en 32.5 |
+| POST /api/ventas-minoristas/:id/correcciones/preview y /correcciones | Administrador y Administrativo general; sesión y CSRF | Revisar y confirmar corrección o anulación; detalle en 32.5 |
 | GET /api/caja/:id/comprobante | Tres roles; consulta propia o administrativa | Arqueo o cierre completo para imprimir; detalle en 31.5 |
 | /api/asistente/conversaciones y sus acciones | Tres roles; sesión y CSRF para POST/DELETE | Menú, sugerencias y consulta de solo lectura; detalle en 29.8 |
 | /api/backups y sus acciones | Solo Administrador; CSRF en escrituras | Copias, progreso, programación, importación y recuperación; detalle en 28.13 |
@@ -668,14 +670,17 @@ sesiones contiene token_hash como PK de 64 caracteres, usuario_id como FK INT, c
 | 012_suppliers.sql | Proveedores, facturas, pagos, notas y aplicaciones | Siete tablas; no vuelve a ejecutar las migraciones anteriores |
 | 013_purchases.sql | Órdenes originales y recepciones parciales | Cinco tablas; aplicar una vez con cuenta administradora |
 | 014_quotes.sql | Presupuesto, detalle y estado técnico | Tres tablas aprobadas; aplicar solo si faltan en una base histórica |
+| 015_retail_corrections.sql | Historial de correcciones y anulaciones minoristas | Una tabla técnica aprobada; ejecutar una vez en la base activa |
 
-No se reescribieron 001 y 002 para ocultar el cambio de diseño. Una base histórica se evalúa mediante sus migraciones pendientes. Para una instalación nueva vacía se dispone de setup-fresh-development.sql, que crea directamente las 44 tablas vigentes, incluidos proveedores, compras y presupuestos, y los tres roles. No se ejecutan después 001 a 014 sobre esa instalación limpia. Aún no existe tabla de control ni ejecutor automático de migraciones.
+No se reescribieron 001 y 002 para ocultar el cambio de diseño. Una base histórica se evalúa mediante sus migraciones pendientes. Para una instalación nueva vacía se dispone de setup-fresh-development.sql, que crea directamente las 45 tablas vigentes, incluidos proveedores, compras, presupuestos e historial minorista, y los tres roles. No se ejecutan después 001 a 015 sobre esa instalación limpia. Aún no existe tabla de control ni ejecutor automático de migraciones.
 
 La migración 011_optional_stock.sql añade configuracion_stock y operacion_stock, dos tablas técnicas descritas en 14.9 a 14.13. No cambia las entidades del modelo original. El estado inicial del control es activado.
 
 La secuencia continúa con 007_clients.sql (Zona, SubZona, Cliente, Cuenta_Cte y Pago_Cte), 008_wholesale_sales.sql (Remito, Detalle_Remito y remito_operacion), 009_movement_corrections.sql (movimiento_correccion) y 010_complete_sales.sql (ocho tablas aprobadas de minoristas, devoluciones y caja). Estas migraciones ya se aplicaron al entorno de desarrollo; evaluar el estado real antes de ejecutarlas en otra base.
 
 La migración 013 ya fue aplicada a la base de desarrollo. Error 1142 significa que la conexión no tiene permiso CREATE; usar una cuenta administradora para el cambio de esquema, sin ampliar los permisos normales de la aplicación. Error 1050 indica una tabla ya existente: inspeccionar las cinco tablas antes de repetir el script. No borrar tablas ni datos para resolver ese mensaje.
+
+La migración 015 agrega únicamente venta_minorista_correccion con claves a Venta_Minorista y Usuario. Se verifica el destino activo antes de ejecutarla: una recuperación anterior puede haber activado otra base de la familia de restauración. La cuenta habitual no recibe CREATE. La nueva versión de backups es 015 con 45 tablas; ver 32.11.
 
 ### 11.2 Procedimiento de la migración 003
 
@@ -691,7 +696,7 @@ Se preparó una copia local JSON de estructuras y filas antes de la limpieza, de
 
 ### 11.4 Estado actual y prevención de errores
 
-La migración 003 fue verificada durante octubre y la estructura vigente volvió a comprobarse al implementar identidad. Las primeras pruebas de identidad usaron cinco tablas; el esquema actual tiene 41 y conserva las identidades originales. La ejecución histórica de 004 no quedó confirmada. Antes de aplicar scripts en otra instancia, identificar servidor, base y estructura: no inferir su estado solo por el nombre de la conexión de Workbench.
+La migración 003 fue verificada durante octubre y la estructura vigente volvió a comprobarse al implementar identidad. Las primeras pruebas de identidad usaron cinco tablas; el esquema actual tiene 45 y conserva las identidades originales. La ejecución histórica de 004 no quedó confirmada. Antes de aplicar scripts en otra instancia, identificar servidor, base y estructura: no inferir su estado solo por el nombre de la conexión de Workbench.
 
 No repetir scripts porque aparezcan en una carpeta. La recuperación de una ejecución parcial requiere inspeccionar tablas y restricciones. El DDL puede confirmar cambios aunque el script falle después. Detener los procesos de desarrollo durante una modificación estructural evita mezclar dos versiones del esquema y del código.
 
@@ -1209,6 +1214,10 @@ Las pruebas cubren identidad MIN estable, precios exactos, descuentos, medios de
 
 Los remitos minoristas y mayoristas del historial se consultan en una ventana con Imprimir / Guardar PDF. El mismo DocumentView se usa al consultar un remito recién confirmado y las notas de crédito que lo reutilizan. El estilo de impresión oculta el listado y todos los botones y permite que un documento largo ocupe varias páginas. Ver 24.7.
 
+### 16.10 Correcciones y anulaciones minoristas
+
+La edición 1.14 permite Corregir / Anular desde el historial minorista a los dos roles administrativos. La ventana incluye motivo, revisión, ajustes por diferencias e historial de versiones. Conserva fecha y local, precios históricos de líneas existentes y cierres de caja; impide la operación si hay devoluciones. Los documentos anulados no afectan los totales vigentes. Ver capítulo 32 para tabla, transacción, cobros efectivos, stock opcional, API y pruebas.
+
 ## 17 Caja y cierres
 
 ### 17.1 Propiedad y permisos
@@ -1274,7 +1283,7 @@ WhatsApp aparece en el material como canal de colaboración con el mandatario; n
 
 La ruta local registrada es C:\Users\matia\OneDrive\Desktop\Proyecto Juan\del-sol. Antes de instalar dependencias debe verificarse la integridad de los archivos de raíz. No ejecutar git init para disimular una pérdida de metadatos ni generar otro package.json que pueda contradecir la versión remota.
 
-El repositorio utilizado durante el desarrollo fue https://github.com/MatiasYacob/del-sol y se cambió a público. El commit 5938ab8 se publicó en main tras recuperar el historial. Los cambios de auditoría de esta edición son locales y todavía no se publicaron con commit/push.
+El repositorio utilizado durante el desarrollo fue https://github.com/MatiasYacob/del-sol y se cambió a público. El commit 5938ab8 se publicó en main tras recuperar el historial. Esa referencia es histórica; las ampliaciones posteriores sí se publicaron y su evidencia vigente se identifica en 32.12 y CONTROL-DOCUMENTAL.md.
 
 ### 19.2 Configuración sin secretos
 
@@ -1335,6 +1344,8 @@ Solicita nombre, apellido, usuario y contraseña confirmada, sin mostrarla. Crea
 | change-password.integration.test.mjs | Cambio propio, tres roles, sesión, auditoría, concurrencia y rollback | Sí, base de pruebas |
 | cash-documents.test.mjs | Totales exactos, permisos, resumen conservado y lectura simulada | No |
 | cash-documents.integration.test.mjs | Documento completo, propiedad, cierre y lectura sin efectos | Sí, base de pruebas |
+| retail-corrections.rules.test.mjs | Entrada estricta, versión, motivo, anulación y JSON canónico | No |
+| retail-corrections.integration.test.mjs | Versiones, precios, stock, caja, devoluciones, permisos, reportes y rollback | Sí, base de pruebas |
 | Compilación TypeScript | Errores de tipos y generación | No para compilar |
 
 La prueba de integración crea una cuenta y un empleado temporales con nombres aleatorios. Levanta NestJS en un puerto asignado por el sistema y elimina las filas temporales al finalizar. No debe ejecutarse en producción ni suponerse completamente de solo lectura.
@@ -1347,13 +1358,13 @@ Se simulan ambos vencimientos modificando marcas de tiempo de sesiones temporale
 
 ### 20.3 Evidencia y límites de la edición
 
-La suite general del commit de referencia de esta edición comprende 60 pruebas: identidad, auditoría, productos, FIFO, ventas, caja, devoluciones, correcciones, proveedores, compras, presupuestos, reportes, gráficos, Excel, reglas de backups, seis pruebas del asistente con dobles, tres pruebas de cambio de contraseña propia y tres de comprobantes de caja. Otras dos pruebas dedicadas verifican stock opcional y backups/restauración en bases aisladas, para un total de 62. Se verifican precisión decimal, permisos, CSRF, rollback, concurrencia y reintentos. Las pruebas de integración requieren MySQL y crean datos temporales. El procedimiento acordado ejecuta la suite completa en GitHub Actions después del push y revisa el resultado; no se repite localmente por rutina ni se usa una base productiva.
+La suite general del commit de referencia de esta edición comprende 63 pruebas: identidad, auditoría, productos, FIFO, ventas, caja, devoluciones, correcciones, proveedores, compras, presupuestos, reportes, gráficos, Excel, reglas de backups, seis pruebas del asistente con dobles, tres pruebas de cambio de contraseña propia y tres de comprobantes de caja, además de dos reglas y una integración de correcciones minoristas. Otras dos pruebas dedicadas verifican stock opcional y backups/restauración en bases aisladas, para un total de 65. Se verifican precisión decimal, permisos, CSRF, rollback, concurrencia y reintentos. Las pruebas de integración requieren MySQL y crean datos temporales. El procedimiento acordado ejecuta la suite completa en GitHub Actions después del push y revisa el resultado; no se repite localmente por rutina ni se usa una base productiva.
 
-El recorrido de navegador contra API y MySQL reales verifica formularios, navegación exclusiva, confirmación visible, recuperación de respuesta perdida, remitos, devoluciones, cierre y pantalla móvil. El instalador limpio vigente fue comprobado en una base temporal independiente: 44 tablas, tres roles y ningún usuario de aplicación en el esquema inicial. Las pruebas no acreditan carga ni disponibilidad productiva. La edición 1.6 suma una prueba de integración dedicada al stock opcional, ejecutada aparte por modificar un ajuste global, y la revisión del estado visible solo en Administración.
+El recorrido de navegador contra API y MySQL reales verifica formularios, navegación exclusiva, confirmación visible, recuperación de respuesta perdida, remitos, devoluciones, cierre y pantalla móvil. El instalador limpio vigente fue comprobado en una base temporal independiente: 45 tablas, tres roles y ningún usuario de aplicación en el esquema inicial. Las pruebas no acreditan carga ni disponibilidad productiva. La edición 1.6 suma una prueba de integración dedicada al stock opcional, ejecutada aparte por modificar un ajuste global, y la revisión del estado visible solo en Administración.
 
 ### 20.4 Calidad pendiente
 
-La integración continua está configurada en .github/workflows/ci.yml y ejecuta las verificaciones con MySQL temporal en GitHub Actions. La evidencia histórica de ventanas está en 24.8; la referencia vigente de esta edición está en 31.8 y CONTROL-DOCUMENTAL.md. Las seis pruebas específicas del asistente usan dobles; su integración dedicada contra MySQL y su recorrido automatizado de navegador quedan por ampliar. La publicación productiva y las pruebas de carga continúan pendientes. Las pruebas futuras deberán cubrir autorización de cada módulo, transacciones concurrentes, idempotencia y recuperación de errores. Cada nuevo requisito debe vincularse con una prueba que compruebe comportamiento y no solo copie la implementación.
+La integración continua está configurada en .github/workflows/ci.yml y ejecuta las verificaciones con MySQL temporal en GitHub Actions. La evidencia histórica de ventanas está en 24.8; la referencia vigente de esta edición está en 32.12 y CONTROL-DOCUMENTAL.md. Las seis pruebas específicas del asistente usan dobles; su integración dedicada contra MySQL y su recorrido automatizado de navegador quedan por ampliar. La publicación productiva y las pruebas de carga continúan pendientes. Las pruebas futuras deberán cubrir autorización de cada módulo, transacciones concurrentes, idempotencia y recuperación de errores. Cada nuevo requisito debe vincularse con una prueba que compruebe comportamiento y no solo copie la implementación.
 
 ## 21 Mantenimiento y diagnóstico
 
@@ -1480,6 +1491,7 @@ No cambia ninguna tabla, migración, endpoint, regla FIFO ni permiso como consec
 | Auditoría | Ver detalle del evento | Actor, fecha, registro y comparación Antes y Después |
 | Caja | Abrir caja, Ver caja, Cerrar caja y comprobante | Fondo inicial, resumen por medio, movimientos completos, diferencia e impresión/PDF |
 | Remitos | Ver / Imprimir e Imprimir remito desde el historial | Comprobante minorista o mayorista e impresión o PDF |
+| Minoristas | Corregir / Anular, revisión e Historial de cambios | Motivo, versiones, precios históricos, cobros y diferencias de stock y caja |
 | Compras | Nueva orden, detalle, edición, anulación, recepción y vínculo de factura | Pendientes por producto, local de recepción e impresión |
 | Asistente | Menú guiado, Información ampliada y Ver movimientos | Listas dentro del buscador y resultados de solo lectura |
 | Cuenta propia | Cambiar mi contraseña desde la barra superior | Contraseña actual, nueva, confirmación y salida al login |
@@ -1596,7 +1608,7 @@ Un proveedor puede tener muchas órdenes; una orden tiene muchas líneas y puede
 
 ### 25.3 Tablas adicionales aprobadas
 
-La migración 013_purchases.sql crea cinco tablas: las dos originales y las tres de esta sección. Al publicar Compras, el instalador limpio incorporaba esas definiciones y creaba 41 tablas. El instalador vigente agrega las tres de Presupuestos: 44 en total. La aplicación no sincroniza ni crea el esquema al arrancar.
+La migración 013_purchases.sql crea cinco tablas: las dos originales y las tres de esta sección. Al publicar Compras, el instalador limpio incorporaba esas definiciones y creaba 41 tablas. Presupuestos agregó tres tablas, alcanzando 44. La edición 1.14 agrega la tabla técnica minorista de 015: el instalador vigente crea 45. La aplicación no sincroniza ni crea el esquema al arrancar.
 
 | Tabla adicional | Campos | Función |
 | --- | --- | --- |
@@ -2052,7 +2064,7 @@ Backups y restauración verificada se incorporan en el capítulo 28. El asistent
 
 ### 28.1 Alcance original y decisiones aprobadas
 
-El diagrama Administrador del sistema V3 de TALLER 2026 incluye Gestionar Back-Up, Realizar Back-Up Base de datos y Levantar Back-Up base de datos. El actor responsable es Administrador del Sistema. El diagrama físico no incorpora una entidad de respaldo ni establece formato de archivo, frecuencia o retención. La implementación conserva las 44 tablas del modelo vigente y sus ampliaciones aprobadas; no agrega una migración ni cambia columnas de negocio.
+El diagrama Administrador del sistema V3 de TALLER 2026 incluye Gestionar Back-Up, Realizar Back-Up Base de datos y Levantar Back-Up base de datos. El actor responsable es Administrador del Sistema. El diagrama físico no incorpora una entidad de respaldo ni establece formato de archivo, frecuencia o retención. Al incorporarse Backups se conservaron las 44 tablas entonces vigentes, sin tablas propias de respaldo ni cambios de negocio. La edición 1.14 respalda 45 tablas tras agregar el historial minorista; ver 32.11.
 
 El usuario aprobó un módulo con ventanas, respaldo completo, programación, historial y restauración en una base independiente antes de activarla. Se eligieron las herramientas nativas mysqldump y mysql para el contenido SQL, Node.js para procesos y flujos de archivos, y un catálogo privado fuera de MySQL. Esta separación permite conservar información de recuperación aunque la base de la aplicación no permita iniciar sesión.
 
@@ -2117,13 +2129,13 @@ Desde Administración, Backups y restauración, Crear copia abre una ventana con
 
 El proceso valida el esquema, ejecuta mysqldump para obtener una copia consistente de InnoDB, comprime el flujo y vuelve a comprobar que la estructura no haya cambiado. No deben ejecutarse migraciones ni DDL externos mientras se crea el respaldo. Las opciones evitan incluir tablas del sistema MySQL, tablespaces y estado GTID ajeno al objetivo de restaurar esta aplicación.
 
-El respaldo contiene estructura y datos de las 44 tablas, incluidos usuarios de la aplicación, hashes, sesiones, auditoría y configuración de stock. No contiene cuentas del servidor MySQL, la contraseña root, el código fuente ni el .env. La configuración de backups y su clave se conservan fuera de la base y necesitan resguardo separado.
+El respaldo vigente contiene estructura y datos de las 45 tablas, incluidos usuarios de la aplicación, hashes, sesiones, auditoría y configuración de stock. No contiene cuentas del servidor MySQL, la contraseña root, el código fuente ni el .env. La configuración de backups y su clave se conservan fuera de la base y necesitan resguardo separado.
 
 La copia se publica en el catálogo cuando su archivo completo supera la comprobación de integridad. Integridad comprobada significa que el paquete es completo y auténtico para esta instalación; no sustituye una restauración de prueba. Descargar vuelve a verificar el paquete y registra la acción de auditoría.
 
 ### 28.6 Formato del paquete e integridad
 
-Un archivo .dsbackup es un paquete propio del módulo: cabecera identificadora, manifiesto autenticado y carga SQL comprimida con gzip. El manifiesto conserva identificador, fecha, versión de esquema 014, huella de estructura, nombres de tablas, tamaño, origen y SHA-256 del contenido comprimido. La autenticación utiliza HMAC-SHA256 con la clave privada de la instalación.
+Un archivo .dsbackup es un paquete propio del módulo: cabecera identificadora, manifiesto autenticado y carga SQL comprimida con gzip. El manifiesto conserva identificador, fecha, versión de esquema 015, huella de estructura, nombres de tablas, tamaño, origen y SHA-256 del contenido comprimido. La autenticación utiliza HMAC-SHA256 con la clave privada de la instalación.
 
 ```typescript
 createHmac("sha256", privateKey)
@@ -2147,7 +2159,7 @@ La recuperación en otro equipo requiere preparar MySQL, la aplicación y sus cu
 
 Preparar restauración abre una ventana que explica que se utilizará otra base. El proceso valida el paquete y su compatibilidad, genera un nombre dentro de la familia autorizada y crea la base candidata. Ejecuta mysql para importar allí el contenido, sin borrar ni renombrar las tablas de la base utilizada por la aplicación.
 
-Se comprueban las 44 tablas InnoDB, columnas, claves, restricciones e índices. La huella también contempla la configuración de mayúsculas de MySQL: no se promete portabilidad automática entre servidores con convenciones incompatibles. Se recorren las relaciones para detectar referencias huérfanas y se exige al menos un administrador activo con un hash Argon2id compatible.
+Se comprueban las 45 tablas InnoDB, columnas, claves, restricciones e índices. La huella también contempla la configuración de mayúsculas de MySQL: no se promete portabilidad automática entre servidores con convenciones incompatibles. Se recorren las relaciones para detectar referencias huérfanas y se exige al menos un administrador activo con un hash Argon2id compatible.
 
 Después se eliminan las sesiones de la candidata y se comprueba que la cuenta habitual de la aplicación pueda consultarla. Solo una preparación completada y todavía no consumida puede activarse. La fila del catálogo informa Restauración de prueba verificada y la tarea queda pendiente de activación. Los datos comerciales activos siguen en la base anterior; las acciones administrativas sí se registran en auditoría.
 
@@ -2241,11 +2253,11 @@ backups.rules.test.mjs comprueba firmas, nombres permitidos, bloqueo, drenaje, a
 
 backups.flow.mjs recorre creación, progreso, detalle, descarga, programación, importación y ancho móvil con Chromium. El primer recorrido detectó que Completada se publicaba antes de salir de mantenimiento; se corrigió el orden y se mantuvo la comprobación. El navegador también identificó una etiqueta de Motivo ambigua por incluir el contenido inicial del textarea; se asoció explícitamente con su campo. No se eliminaron las verificaciones para obtener el resultado verde.
 
-CI prepara cuatro bases de 44 tablas y cuentas técnicas limitadas a la familia de recuperación de su prueba. El contenedor, sus credenciales y las bases creadas se descartan al terminar; no se usa el MySQL local del usuario. Las pruebas completas continúan ejecutándose después del push en GitHub Actions; la generación y revisión visual del manual son tareas documentales separadas.
+La referencia histórica anterior utilizó cuatro bases de 44 tablas. La edición 1.14 prepara 45 tablas en cada base inicial y conserva las cuentas técnicas limitadas a la familia de recuperación de su prueba. El contenedor, sus credenciales y las bases creadas se descartan al terminar; no se usa el MySQL local del usuario. Las pruebas completas continúan ejecutándose después del push en GitHub Actions; la generación y revisión visual del manual son tareas documentales separadas.
 
 ### 28.15 Límites y preparación productiva
 
-El esquema admitido es la versión 014 con 44 tablas InnoDB, sin vistas, eventos, rutinas o triggers adicionales admitidos por este formato. Una estructura distinta requiere evaluar compatibilidad, no forzar su importación. Cada ejecución nativa tiene un máximo de quince minutos, el drenaje admite hasta dos minutos y el contenido descomprimido está limitado a 4 GiB. Estos límites no acreditan tiempos de recuperación para una base grande.
+El esquema admitido es la versión 015 con 45 tablas InnoDB, sin vistas, eventos, rutinas o triggers adicionales admitidos por este formato. Una estructura distinta requiere evaluar compatibilidad, no forzar su importación. Cada ejecución nativa tiene un máximo de quince minutos, el drenaje admite hasta dos minutos y el contenido descomprimido está limitado a 4 GiB. Estos límites no acreditan tiempos de recuperación para una base grande.
 
 No hay cifrado del archivo, almacenamiento externo automático, recuperación hasta una transacción mediante binlogs, copias incrementales, replicación ni alta disponibilidad. El respaldo descargado no cubre por sí solo un fallo total del equipo: necesita otra ubicación y custodia separada de clave y configuración. La coordinación actual usa el directorio privado compartido del servidor; varios nodos con discos independientes exigirían otra coordinación.
 
@@ -2258,7 +2270,7 @@ La activación es una decisión administrativa que vuelve los datos al instante 
 
 El asistente permite consultar precios, existencias, información de clientes y cuentas corrientes desde un menú guiado. Se abre en Administración, Asistente de consultas. Respeta el diagrama conversacional y el diagrama de estados del material TALLER 2026, dentro de Diagramas CHATBOT. Conserva los caminos Productos, Clientes, otra consulta y salida, con mensajes de búsqueda y resultado no encontrado.
 
-El dibujo original menciona CUIL. El usuario aprobó utilizar el CUIT existente en Cliente y permitir también búsqueda por nombre. No se agregó un campo CUIL ni se alteraron las relaciones académicas. El esquema conserva sus 44 tablas hasta 014_quotes.sql. El módulo no requiere migraciones, cuentas técnicas nuevas, dependencias adicionales ni una clave de proveedor externo.
+El dibujo original menciona CUIL. El usuario aprobó utilizar el CUIT existente en Cliente y permitir también búsqueda por nombre. No se agregó un campo CUIL ni se alteraron las relaciones académicas. Cuando se incorporó el asistente, el esquema tenía 44 tablas hasta 014_quotes.sql. La tabla técnica minorista de 015 lleva la versión vigente a 45; el asistente no requiere migraciones propias, cuentas técnicas nuevas, dependencias adicionales ni una clave de proveedor externo.
 
 Se eligió una máquina de estados con opciones cerradas porque las preguntas previstas tienen respuestas concretas en la base. El texto ingresado se interpreta como código, nombre o CUIT; no se ejecuta como una instrucción. No hay modelo generativo, SQL producido por IA, chat libre ni integración con WhatsApp.
 
@@ -2666,3 +2678,177 @@ cash-documents.test.mjs comprueba agregados de gran magnitud, netos negativos, c
 cash-documents.flow.mjs forma parte del recorrido Chromium antes del cambio de contraseña. Comprueba una pantalla paginada de diez filas y un documento de trece, arqueo provisorio, cierre definitivo, botón posterior al cierre, ventanas, móvil, ocultación del fondo y PDFs de varias páginas. Las filas pertenecen exclusivamente a la prueba y se eliminan al finalizar.
 
 El documento es interno y no fiscal. No incorpora conteo por denominaciones, firmas digitales, envío automático, registro de quién imprimió ni archivo persistente de cada copia. El cierre sigue siendo la operación comercial existente; imprimir no lo confirma otra vez. Antes de producción corresponde validar el resultado con las impresoras y formatos de papel reales de los locales.
+
+## 32 Correcciones y anulaciones de ventas minoristas
+
+### 32.1 Alcance aprobado y relación con el modelo original
+
+El circuito permite corregir errores de carga de una venta minorista ya confirmada o anularla por completo. Se conserva Venta_Minorista como cabecera, Detalle_Venta_Minorista como detalle vigente y Cobro_Minorista como soporte de cobros. No se reutilizan Remito ni movimiento_correccion, que corresponden al circuito mayorista y a movimientos de cuentas de clientes. Tampoco se presenta esta ampliación como una entidad que ya figuraba en el diagrama académico.
+
+El usuario aprobó la estructura de una tabla técnica antes de implementarla y luego probó la función y el ajuste de botones. La fecha, el local, el usuario creador, el identificador y la solicitud de alta de la venta no se modifican. Los importes siguen siendo DECIMAL(22,2); el backend calcula en centavos con BigInt y transmite dinero como texto decimal. Las ventas minoristas continúan totalmente cobradas: cambiar el cliente asociado no genera deuda ni un movimiento de cuenta corriente.
+
+No se permite corregir o anular una venta que ya tenga una Nota_Credito, aunque se pretenda cambiar solo una observación. Esto evita invalidar cantidades devueltas, reintegros o referencias a detalles. Una venta anulada no se reactiva desde esta ventana. La corrección mayorista conserva su circuito anterior y sus reglas.
+
+### 32.2 Tabla técnica y conservación de versiones
+
+La migración 015_retail_corrections.sql crea venta_minorista_correccion. El instalador limpio incorpora la misma definición y produce 45 tablas. La aplicación no ejecuta CREATE al arrancar; la migración de una base existente se realiza una vez desde una conexión administradora, sin dar permisos DDL a la cuenta habitual.
+
+| Campo o restricción | Tipo o relación | Propósito |
+| --- | --- | --- |
+| id | INT, clave primaria autoincremental | Identificar la operación técnica |
+| venta_id | INT, FK a Venta_Minorista.Id | Relacionar cada versión con su venta |
+| version | INT positivo | Contar correcciones desde 1; la venta original tiene versión 0 implícita |
+| estado | VARCHAR(10), ASCII binario | Admitir únicamente corregida o anulada |
+| motivo | VARCHAR(200), no vacío | Explicar la operación confirmada |
+| datos_antes y datos_despues | JSON | Conservar las dos representaciones completas |
+| solicitud | JSON | Conservar la solicitud normalizada para reintentos |
+| efectos | JSON | Referenciar stock, auditorías y movimientos compensatorios de caja |
+| editor_id | INT, FK a Usuario.Id | Identificar al usuario que confirmó |
+| fecha_ms | BIGINT UNSIGNED | Guardar el instante de la corrección |
+| request_id | CHAR(36), ASCII binario | UUID v4 de la operación |
+| uq_correccion_venta_version | UNIQUE(venta_id, version) | Evitar dos filas para una misma versión |
+| uq_correccion_editor_request | UNIQUE(editor_id, request_id) | Evitar aplicar dos veces una solicitud del mismo editor |
+
+Cada confirmación agrega una fila; las filas técnicas anteriores no se sobrescriben desde el módulo. Una corrección actualiza la cabecera y los detalles vigentes. Los detalles que permanecen conservan su identificador; los productos agregados reciben un detalle nuevo y los retirados se quitan de la relación vigente, conservados en el JSON anterior. El bloqueo de ventas con notas de crédito evita borrar un detalle ya referenciado por una devolución.
+
+Los cobros anteriores no se borran ni se modifican porque respaldan Movimiento_Caja. Cuando cambia su distribución o referencia se agregan los cobros necesarios y datos_despues.payments identifica el conjunto vigente. Por eso no debe calcularse el cobro actual sumando indiscriminadamente todas las filas históricas de Cobro_Minorista. retail-state.ts resuelve la versión y los cobros efectivos; antes de la primera corrección consulta los cobros originales.
+
+### 32.3 Organización por capas
+
+| Archivo o componente | Responsabilidad |
+| --- | --- |
+| commerce.controller.ts y commerce.api-models.ts | Rutas, sesión, CSRF, roles y contrato Swagger |
+| retail-corrections.validation.ts | Entrada estricta, motivo, versión, líneas, cobros, UUID y JSON canónico |
+| retail-corrections.service.ts | Vista previa, aplicación transaccional e historial |
+| retail-state.ts | Estado y cobros vigentes compartidos con documentos y reportes |
+| commerce.service.ts | Planilla minorista, documento consistente y bloqueo de devoluciones sobre ventas anuladas |
+| cash.core.ts y stock-policy.ts | Caja propia abierta, diferencias de caja y política de existencias |
+| audit.writer.ts | Auditorías de stock y de la edición o anulación |
+| reports.sql.ts | Excluir anulaciones y utilizar cantidades e importes vigentes |
+| RetailCorrections.tsx | Ventanas de edición, confirmación e historial de cambios |
+| RetailHistory.tsx y RemittanceHistory.tsx | Acciones compactas dentro de los listados |
+| SalesDocument.tsx | Versión, motivo, estado anulado e impresión/PDF |
+
+La separación mantiene las validaciones de negocio en el servidor. React propone productos, cantidades y medios de pago; no envía precios, totales, fecha ni local para alterar el comprobante. Las mismas reglas de preparación se ejecutan al previsualizar y al guardar.
+
+### 32.4 Operación desde las ventanas
+
+Ingresar con Administrador del sistema o Administrativo general. Ir a Ventas, Historial de remitos y seleccionar Minoristas. Corregir / Anular abre una ventana amplia, conservando el listado y sus filtros como contexto. Allí se puede cambiar cliente, observación, productos, cantidades, bonificaciones y distribución de cobros.
+
+Los productos ya incluidos conservan el precio unitario histórico. Los nuevos utilizan el precio minorista actual del catálogo. Si hay un único cobro, Usar el total propuesto completa su importe; con cobros divididos se ajusta cada parte hasta cubrir exactamente el total. No se considera automáticamente que toda diferencia pertenece al efectivo.
+
+Ingresar un motivo obligatorio y, cuando cambien importes por medio de pago, elegir una caja propia abierta del mismo local. Revisar corrección abre una segunda ventana con Antes, Después, diferencias de total, unidades afectadas y movimientos de caja. La confirmación exige marcar la casilla de revisión. Volver a editar conserva el borrador; preparar otra vista previa vuelve a consultar y validar los datos.
+
+Anular venta se encuentra dentro de la ventana de corrección. Utiliza el motivo y la caja indicados, pero no aplica las modificaciones aún no guardadas de la grilla. La revisión compara la venta vigente con su anulación completa. Al terminar se muestra el resultado, la versión y Ver / Imprimir remito. Historial de cambios abre otra ventana con fecha, editor, motivo, instantáneas y efectos de cada versión.
+
+Las acciones de los historiales minorista y mayorista se distribuyen en dos columnas, con separación, tamaño compacto y texto en negrita. Devolver y Ver cambios evitan repetir números largos dentro del botón; los nombres accesibles conservan su identificación. En dispositivos táctiles se mantiene una altura mínima de 44 píxeles. El contenedor de la tabla admite desplazamiento horizontal en pantallas estrechas.
+
+### 32.5 Contrato HTTP y permisos
+
+| Método y ruta bajo /api | Acceso | Resultado |
+| --- | --- | --- |
+| GET /ventas-minoristas/:id | Tres roles operativos | Documento vigente, versión, estado y cobros efectivos |
+| GET /ventas-minoristas/:id/correcciones | Tres roles operativos | Historial de versiones con sus instantáneas y efectos |
+| POST /ventas-minoristas/:id/correcciones/preview | Administrador del sistema y Administrativo general | Validar y mostrar cambios sin persistirlos |
+| POST /ventas-minoristas/:id/correcciones | Administrador del sistema y Administrativo general | Confirmar la vista previa en una transacción |
+
+Ambos POST requieren sesión vigente, origen autorizado y X-CSRF-Token. El servicio revalida la cuenta y su rol dentro de la transacción, además del control del endpoint y de los botones visibles. Administrativo de ventas puede consultar e imprimir, pero no corregir ni anular. El historial no constituye un acceso público.
+
+Ejemplo de estructura de una corrección, usando identificadores obtenidos del sistema:
+
+```json
+{
+  "version": 0,
+  "cancel": false,
+  "reason": "Cantidad ingresada por error",
+  "clientId": null,
+  "note": "Observación corregida",
+  "tillId": 12,
+  "items": [{ "productId": 25, "quantity": 1, "discount": "0.00" }],
+  "payments": [{ "amount": "100.25", "method": "efectivo", "reference": "" }],
+  "requestId": "UUID v4 generado una sola vez para la operación"
+}
+```
+
+El UUID del ejemplo es explicativo y debe reemplazarse por un UUID v4 real. El importe también debe coincidir con el total calculado por el servidor. Primero se envía el cuerpo a preview y luego se confirma el mismo cuerpo agregando previewToken recibido. Para anular se envían únicamente version, cancel=true, reason, tillId si corresponde, requestId y previewToken al confirmar. Agregar líneas, cliente u observación a una solicitud de anulación se rechaza, incluso si esos valores están vacíos.
+
+### 32.6 Cálculo de precios y descuentos
+
+El precio histórico se obtiene del detalle vigente, no de un campo editable del formulario. Si el producto no estaba en la venta, se consulta el precio minorista del catálogo y se exige que sea positivo. Un producto nuevo debe estar activo. Cambiar existencias de un producto inactivo requiere reactivarlo.
+
+```ts
+const unitPrice = old?.unitPrice ?? product?.price;
+const amounts = lineAmounts(unitPrice, next.quantity, next.discount);
+total += cents(amounts.total);
+discount += cents(amounts.totalDiscount);
+```
+
+old representa la línea anterior y next la cantidad y bonificación propuestas. lineAmounts calcula bruto, bonificación redondeada a centavos y neto con BigInt. No se utiliza coma flotante para obtener el total. assertTotal exige que la suma de cobros coincida exactamente; también se controlan la capacidad de DECIMAL(22,2), cantidades positivas, productos duplicados, hasta 50 líneas y hasta diez partes de cobro.
+
+### 32.7 Transacción concurrencia y reintentos
+
+ClientsRepository.transaction utiliza READ COMMITTED y revalida al editor. Luego se bloquea la venta con SELECT ... FOR UPDATE, se revisa un posible reintento, se consulta la versión actual y se comprueba que no existan notas de crédito. Preparar bloquea configuración, caja y productos necesarios, siguiendo para caja y productos el mismo orden de una venta nueva. Los cambios simultáneos o bloqueos incompatibles generan un conflicto; no se completa parcialmente una venta.
+
+```ts
+const plan = await this.prepare(c, actor, before, input);
+const previewToken = createHash("sha256")
+  .update(canonicalRetailJson({ input: { ...input, previewToken: undefined }, plan }))
+  .digest("hex");
+```
+
+La huella relaciona la solicitud normalizada con lo que se calculó para revisar. Al confirmar se recalcula el plan; si cambió el precio de un producto nuevo, la versión, las existencias relevantes u otro dato del plan, se rechaza esa vista previa y se exige volver a revisarla. La huella no sustituye autenticación, permisos o validaciones del servidor.
+
+JSON canónico ordena las claves de objetos para que la comparación no dependa de cómo MySQL almacena JSON. La solicitud del mismo editor y UUID puede repetirse sin duplicar efectos: si coincide con lo confirmado, devuelve su resultado anterior; si sus datos son diferentes, se rechaza. Una solicitud de versión antigua también se rechaza. El frontend conserva el cuerpo de una confirmación sin respuesta y ofrece Reintentar la misma operación, en vez de inventar otro UUID.
+
+Stock, cabecera, detalles, cobros vigentes, diferencias de caja, fila técnica y auditorías se confirman juntos. Si falla una escritura o auditoría, se revierte la transacción completa. La anulación conserva las filas de venta y sus importes como referencia; no asigna cero a Monto_Total, que mantiene su restricción positiva.
+
+### 32.8 Existencias y control opcional de stock
+
+La diferencia por producto es cantidad anterior menos cantidad nueva. Un resultado positivo repone unidades y uno negativo consume existencias. En una anulación la cantidad nueva efectiva es cero. Se aplica únicamente en el local original, con control global activado y una operación que conservaba seguimiento de stock. Antes de actualizar se comprueban disponibilidad, fila de stock, estado del producto y límites enteros.
+
+```ts
+const delta = (old?.quantity ?? 0) - (next?.quantity ?? 0);
+const after = Number(stock.Stock) + delta;
+```
+
+La actualización usa un valor calculado bajo bloqueo y genera auditoría de ingreso o egreso. efectos.stock conserva el identificador de stock, cantidades anterior y posterior, diferencia y referencia de la auditoría.
+
+Con el control desactivado no se modifican existencias. Si se cambian cantidades en ese modo, la venta queda sin seguimiento para evitar reponer más tarde unidades que no fueron descontadas conforme a su nueva composición. Cambiar solo una nota o un cobro no pierde el seguimiento de las unidades originales. Una venta realizada sin control no inventa movimientos de stock al anularse después de reactivarlo. La advertencia del modo desactivado sigue limitada a Administración.
+
+### 32.9 Caja y conservación de cierres
+
+La compensación se calcula por medio de pago, no solamente por la diferencia del total. Para cada medio se resta el importe anterior al nuevo: un resultado positivo crea un ingreso y uno negativo un egreso. Cambiar efectivo por transferencia puede generar dos movimientos aunque el total de la venta no cambie.
+
+```ts
+const delta = sumMethod(payments, method) - sumMethod(before.payments, method);
+```
+
+Si existe una diferencia se exige una caja propia abierta del local original. Para un egreso en efectivo se comprueba que el saldo disponible alcance. Cada Movimiento_Caja utiliza una clave de operación por venta, versión y medio, referencia un cobro conservado o nuevo y guarda el motivo. efectos.cash conserva los identificadores de esos movimientos y cobros. Editar solo una observación o referencia sin cambiar los importes por medio no crea una compensación monetaria ni exige caja.
+
+Los ingresos originales no se editan y los cierres no se recalculan. Corregir una venta de una caja ya cerrada afecta una caja abierta actual; Resumen_Cierre anterior permanece igual. El arqueo actual incorpora las compensaciones como movimientos propios, mientras que la venta conserva su fecha original. Registrar la compensación no ejecuta una transferencia, un reembolso de tarjeta ni una conciliación bancaria externos.
+
+### 32.10 Documentos reportes y auditoría
+
+El remito vigente utiliza la cabecera y los detalles actuales y agrega estado, versión y motivo desde la tabla técnica. La consulta pública del documento reúne esas lecturas en un snapshot READ ONLY, para evitar mezclar cabecera de una versión con detalles de otra. Las consultas internas de corrección y devolución participan de su transacción y del bloqueo de la venta.
+
+Una anulación se identifica como ANULADO y su importe impreso como Total de referencia (anulado). En la planilla se conserva la fila y se aclara que no afecta totales. Una corrección conserva el número MIN original y muestra su nueva versión. El PDF se obtiene mediante la impresión del navegador, sin crear un archivo comercial nuevo en el servidor.
+
+Ventas y productos en reportes leen los valores vigentes y excluyen las anulaciones con la misma expresión compartida. Por eso una corrección puede cambiar el resultado de un período anterior: no se ofrece aquí un informe histórico al instante previo a cada corrección. Las devoluciones siguen su fecha propia y no se permiten sobre una venta anulada. La auditoría de ventas_minoristas registra editar o anular, con motivo, versión y efectos; las diferencias de stock tienen además sus auditorías de ingreso o egreso.
+
+### 32.11 Migración y compatibilidad de backups
+
+En Workbench se debe identificar la base realmente activa. Después de una restauración puede ser una base de recuperación distinta de DB_NAME. Antes de aplicar 015 se consulta ese destino y se usa una conexión administradora. Error 1142 indica falta de CREATE; Error 1050 indica que debe inspeccionarse una tabla ya existente, no borrarla para repetir la migración. La cuenta de la aplicación continúa limitada a operaciones de datos.
+
+La versión de respaldo pasa de 014 con 44 tablas a 015 con 45 tablas InnoDB. Las copias nuevas incluyen venta_minorista_correccion y toda su trazabilidad. Las copias anteriores se conservan en disco y catálogo, pero no se admite su restauración sobre esta versión: la comprobación de versión y estructura evita activar una base sin la tabla requerida. No hay conversión automática de copias antiguas. Crear y verificar una copia nueva después de migrar.
+
+Este cambio no concede permisos nuevos a root, no agrega cuentas técnicas ni dependencias. El ajuste del instalador, del conteo de CI y de la compatibilidad del manifiesto acompaña a la nueva tabla; no se debilitan los controles de firma, tamaño, integridad o estructura.
+
+### 32.12 Validación y límites de esta entrega
+
+El commit 19248cbaf7c3cac15b69136147753840c7bc1649 aprobó GitHub Actions en https://github.com/MatiasYacob/del-sol/actions/runs/52874427558: dependencias, tipos, compilación, 63 pruebas generales, una de backups/restauración, una de stock opcional y Chromium. Son 65 pruebas backend sin fallos. El primer recorrido completó las correcciones y detectó que la prueba siguiente debía abrir Administración antes de Backups; se corrigió la navegación y se repitió el flujo completo, sin quitar comprobaciones.
+
+retail-corrections.rules.test.mjs cubre versión, motivo, forma estricta de la anulación, dinero textual, productos repetidos, rechazo de precios enviados y JSON canónico. retail-corrections.integration.test.mjs comprueba permisos HTTP y del servicio, precio histórico y de catálogo, vista previa sin escrituras, reintentos, versión antigua, cierre conservado, diferencias por medio, anulación, reportes, bloqueo por devoluciones, efectivo insuficiente y rollback ante un fallo de auditoría.
+
+stock-mode.integration.mjs amplía la prueba aislada del modo global: corrección sin modificar existencias, anulación tras reactivar el control y conservación del seguimiento al editar solo una observación. retail-corrections.flow.mjs agrega ventanas reales, revisión, respuesta perdida sin duplicación, historial, PDF, anulación y pantalla móvil al recorrido Chromium. Las pruebas completas se ejecutan en GitHub después del push; revisar HTML, PDF e índice del manual es una tarea documental separada y no modifica la base del usuario.
+
+No se implementan reactivación de ventas anuladas, correcciones sobre ventas con devoluciones, alteración de fecha o local originales, precios libres, cambios de movimientos cerrados ni integración fiscal ARCA. Se mantienen pendientes las pruebas de carga, validación de impresoras reales, despliegue productivo y los límites documentados de otros módulos. Una referencia de CI identifica exactamente el código probado y no acredita escenarios que esas pruebas no cubren.

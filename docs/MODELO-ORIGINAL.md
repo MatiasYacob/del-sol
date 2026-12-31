@@ -43,3 +43,7 @@ Se conservan Id, nombre de acceso, hash, rol, estado y fechas del administrador,
 Las tablas anteriores se renombran con el prefijo `legacy_` y el sufijo `_003`, incluidas las asignaciones y locales añadidos previamente. La aplicación deja de utilizarlas. Estos archivos de transición no constituyen el modelo de negocio vigente. No borrar las tablas archivadas hasta validar el acceso y decidir una política de conservación; contienen información sensible, incluidos hashes y sesiones anteriores.
 
 DDL en MySQL no se revierte con ROLLBACK. Si se interrumpe la ejecución, revisar el estado antes de repetir. Una vez aplicada la migración, comprobar preservación y estructura, ejecutar las pruebas de login y reiniciar `npm run dev`.
+
+## Ampliación técnica de correcciones minoristas
+
+El usuario aprobó antes de implementar la estructura de `venta_minorista_correccion` en `015_retail_corrections.sql`. Es una tabla técnica adicional, no una entidad atribuida al diagrama original. Referencia Venta_Minorista.Id y Usuario.Id; conserva versiones, estado corregida/anulada, motivo, instantáneas, solicitud, efectos, editor, fecha y UUID. La versión original es 0 implícita. No reemplaza las entidades mayoristas ni las cuentas corrientes. Se conservan fecha, local, creador y solicitud de alta minorista; los cobros y cierres anteriores no se reescriben. La migración lleva el esquema a 45 tablas y el formato de backup a 015. Ver capítulo 32 del manual para alcance, límites y evidencia de CI.

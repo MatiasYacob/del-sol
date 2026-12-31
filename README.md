@@ -40,7 +40,7 @@ La ruta de salud solo comprueba que la API responde; no comprueba conexión con 
 
 Se verificó la conexión a `del_sol_dev` en MySQL Community Server 8.0.45. La instalación de XAMPP corresponde a MariaDB y no es la base elegida para este proyecto.
 
-El módulo DatabaseModule administra conexiones mediante mysql2. El esquema vigente conserva Usuario, Empleado y Rol del modelo original, junto con catálogo, clientes, cuentas, ventas y caja: 44 tablas vigentes, incluidas las extensiones aprobadas y tablas técnicas. Para una base vacía usar el instalador limpio; para una base existente revisar las migraciones pendientes con una cuenta administradora en Workbench. Consultar [configuración y migraciones](database/README.md) y [alta del administrador](docs/LOGIN.md). El acceso a datos utiliza mysql2 y SQL parametrizado, sin ORM.
+El módulo DatabaseModule administra conexiones mediante mysql2. El esquema vigente conserva Usuario, Empleado y Rol del modelo original, junto con catálogo, clientes, cuentas, ventas y caja: 45 tablas vigentes, incluidas las extensiones aprobadas y tablas técnicas. Para una base vacía usar el instalador limpio; para una base existente revisar las migraciones pendientes con una cuenta administradora en Workbench. Consultar [configuración y migraciones](database/README.md) y [alta del administrador](docs/LOGIN.md). El acceso a datos utiliza mysql2 y SQL parametrizado, sin ORM.
 
 Copiar `apps/backend/.env.example` a `apps/backend/.env` y completar las credenciales locales antes de iniciar la API. Nunca subir ese archivo ni contraseñas al repositorio. La API utiliza estas variables para acceder a MySQL.
 
@@ -57,7 +57,7 @@ Copiar `apps/backend/.env.example` a `apps/backend/.env` y completar las credenc
 - [Productos y stock](docs/PRODUCTOS-STOCK.md)
 - [Control de stock opcional](docs/CONTROL-STOCK.md)
 - [Proveedores y obligaciones, para prueba funcional](docs/PROVEEDORES.md)
-- [Manual técnico integrado, edición 1.13](docs/manual/manual.html)
+- [Manual técnico integrado, edición 1.14](docs/manual/manual.html)
 - [Reporte de avances del 19/12/2026](docs/reportes/2026-12-19-avances.md)
 
 ## Trabajo con Git
@@ -69,3 +69,5 @@ No subir secretos, datos reales de clientes ni backups de producción. Los docum
 ## Verificaciones automáticas
 
 Cada push y pull request hacia main ejecuta tipos, compilación, auditoría de dependencias, las pruebas backend y el recorrido Chromium con MySQL temporal. Revisar la pestaña Actions y el artefacto resultados-pruebas para ver los errores y las capturas. El flujo usa bases aisladas y credenciales ficticias; no se conecta al MySQL local. Ver docs/CI.md para seguir cada paso y ejecutar el flujo manualmente.
+
+Las ventas minoristas admiten correcciones y anulaciones desde ventanas del historial: motivo, vista previa, versiones, stock y compensaciones de caja sin alterar cierres. La migración 015 agrega una tabla técnica aprobada; esquema vigente de 45 tablas y backups 015. Las copias de esquema 014 se conservan pero no se restauran sobre esta versión. Ver capítulo 32 del manual.

@@ -1,35 +1,33 @@
 # Control documental
 
-Edición 1.13 - 30 de diciembre de 2026.
+Edición 1.14 - 30 de diciembre de 2026.
 
 ## Alcance autorizado
 
-El usuario probó la impresión de arqueo y cierre de caja, confirmó su funcionamiento y autorizó commit, push, verificación en GitHub Actions y actualización posterior del manual. El código aprobó antes de integrar esta edición. El PDF tiene 103 páginas, 31 capítulos y 225 apartados.
+El usuario aprobó la tabla técnica antes de implementar correcciones y anulaciones minoristas. Probó el módulo y el tamaño compacto de botones, y autorizó commit, push, GitHub Actions en verde y actualización posterior del manual. El software aprobó antes de integrar esta edición. El PDF tiene 111 páginas, 32 capítulos y 238 apartados.
 
 ## Evidencia de código
 
-Referencia: ced47a6a948eaeddb55021e09beda45083bdcadb. GitHub Actions terminó en success en https://github.com/MatiasYacob/del-sol/actions/runs/52786512659. Aprobaron dependencias, tipos, compilación, 60 pruebas generales, una de backups/restauración, una de stock opcional y Chromium. Son 62 pruebas backend sin fallos. La evidencia precede al commit documental.
+Referencia: 19248cbaf7c3cac15b69136147753840c7bc1649. GitHub Actions terminó en success en https://github.com/MatiasYacob/del-sol/actions/runs/52874427558. Aprobaron dependencias, tipos, compilación, cuatro bases iniciales de 45 tablas, 63 pruebas generales, una de backups/restauración, una de stock opcional y Chromium: 65 pruebas backend sin fallos. Esta evidencia corresponde al código funcional y precede al commit documental.
 
-La impresión de caja agrega dos pruebas de reglas y una de integración: precisión de agregados, caja vacía, permisos, cierre conservado, trece movimientos y lectura sin escrituras. La integración usa MySQL temporal y comprueba acceso propio y administrativo, sesión, respuesta sin caché, cierre y reimpresión sin efectos. Chromium comprueba diez filas paginadas y trece impresas, ventana y móvil, arqueo, cierre, botón posterior, ocultación del fondo y PDF multipágina. Los registros pertenecen solo a la prueba y se eliminan al finalizar.
+El primer push d97c806 completó las 65 pruebas de backend y el recorrido minorista, pero el navegador encontró la sección Administración cerrada al continuar con Backups. Se corrigió la navegación de la prueba en 19248cb y se repitió el flujo completo, sin omitir comprobaciones. Las reglas minoristas cubren entradas estrictas, versión, motivo y JSON canónico; la integración cubre precios, adición y retiro de productos, cobros, stock, permisos, concurrencia por versión, reintentos, cierre conservado, anulaciones, reportes, devoluciones bloqueadas y rollback. El modo global se prueba en otra base. Chromium revisa ventanas, vista previa, respuesta perdida sin duplicación, historial, PDF, anulación y móvil.
 
-La suite completa se ejecutó en GitHub, sin repetirla localmente. La revisión del manual usa comprobaciones propias de HTML, índice y PDF y no modifica la base. La cobertura específica pendiente del asistente permanece en 29.12.
+La suite de aplicación se ejecutó en GitHub, sin repetirla localmente. Las comprobaciones de estructura HTML, paginación, enlaces, índice y PDF del manual son documentales y no modifican la base del usuario. La cobertura específica pendiente del asistente permanece en 29.12.
 
-Referencia histórica del capítulo 30: el cambio de contraseña del commit 59f895070918cc9d52249db01476c43ba7ffd79d aprobó https://github.com/MatiasYacob/del-sol/actions/runs/52776549122 con 59 pruebas backend y Chromium. Esa ejecución no se presenta como una prueba nueva del código de impresión.
+Referencia histórica de la edición 1.13: ced47a6a948eaeddb55021e09beda45083bdcadb aprobó https://github.com/MatiasYacob/del-sol/actions/runs/52786512659 con 62 pruebas backend y Chromium. No se presenta esa ejecución anterior como prueba de correcciones minoristas.
 
 ## Contenido integrado
 
-El capítulo 31 documenta operación de ventanas, correspondencia con el caso de uso original, importes y medios, archivos por capa, API, permisos, snapshot READ ONLY, resumen de cierre, precisión, movimientos completos, impresión multipágina y límites. Incluye fragmentos de código explicados. Se actualizaron portada, API, Caja, calidad, tabla de ventanas, README, docs/ESTADO.md y docs/CI.md.
+El capítulo 32 explica correspondencia con el modelo aprobado, los doce campos y claves de venta_minorista_correccion, capas y archivos, ventanas, roles, tres rutas nuevas, cálculo decimal, bloqueo de versión, huella de revisión, reintentos, stock opcional, compensaciones de caja, conservación de cierres, documento y reportes vigentes, auditorías, migración y compatibilidad de backups. Incluye fragmentos de código explicados y límites de operación.
 
-Se mantienen las 44 tablas y no se agregan credenciales o dependencias. El documento utiliza datos autorizados y omite identificadores técnicos de reintento. El nombre del operador se consulta desde su ficha actual; los totales del cierre se conservan en Resumen_Cierre. No se promete una copia histórica del nombre de usuario.
+Se actualizaron portada, contrato HTTP, migraciones, Ventas, calidad, tabla de ventanas, Backups, notas históricas de esquema, README, estado, CI y guía de base. El esquema vigente incorpora una tabla técnica, aprobada por el usuario: 45 tablas y manifiesto 015. Las copias anteriores se conservan pero no se restauran sobre esta versión. No se agregan dependencias ni se versionan credenciales.
 
 ## Verificación documental
 
-Markdown, HTML y PDF corresponden a la edición 1.13. Se recalculó el índice y se verificaron los 31 títulos contra la paginación final y el SHA-256 de la fuente. Se revisaron portada, enlaces, búsqueda, ancho móvil y páginas renderizadas, especialmente el capítulo 31. Se ajustó únicamente el espaciado del índice impreso para que sus 31 entradas y explicación quepan en una página legible.
+Markdown, HTML y PDF corresponden a la edición 1.14. El índice se recalcula desde el PDF y queda vinculado al SHA-256 de la fuente. Se comprueban sus 32 capítulos y las posiciones de comienzo. Se revisan portada, índice, enlaces, búsqueda, ancho móvil, hojas de contacto y páginas renderizadas del capítulo 32. No se promete validación de impresoras reales.
 
-El inventario excluye .env, credenciales, claves privadas, copias y datos operativos. La copia vigente del escritorio se sincroniza conservando la edición anterior en historial. El push documental tiene su propia ejecución de CI, revisada antes de finalizar el trabajo.
+El inventario excluye el propio manual, .env, secretos, copias y datos operativos. La copia vigente del escritorio se sincroniza conservando la edición anterior en historial y comprobando igualdad de archivos. El push documental tiene su propia ejecución de CI, que se revisa antes de cerrar el trabajo.
 
-## Límites y mantenimiento
+## Límites
 
-El documento es interno, no fiscal. No registra quién imprimió, no archiva cada PDF ni incorpora conteo por denominaciones, firmas digitales o envíos automáticos. Una reimpresión puede tener otra fecha de consulta. El libro se consulta desde la base y no reconstruye cambios realizados por fuera de la API. La validación con impresoras y papel reales permanece pendiente. Ver 31.8.
-
-Editar la fuente y regenerar HTML, PDF e índice como un conjunto. Conservar la evidencia de cada entrega asociada al commit probado y mantener los ejemplos libres de secretos.
+No se implementan cambios de fecha o local originales, precios libres, anulación o corrección con devoluciones previas, reactivación de ventas anuladas, conversión automática de backups antiguos, reversión de cierres, corte histórico de reportes, emisión fiscal o reembolsos bancarios automáticos. Consultar 32.12 y los límites de los demás capítulos. Mantener separados lo aprobado, lo implementado y lo demostrado por cada prueba.
